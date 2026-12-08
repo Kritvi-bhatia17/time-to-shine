@@ -136,9 +136,9 @@ html{background:var(--bg)}
     </section>
     <section class="sec">
       <div class="lab"><b>2 / 4</b> Words</div>
-      <h2>Pick up to three words that sound like me</h2>
+      <h2>Pick at least three words that sound like me</h2>
       <div class="chips" id="chips" style="margin-top:14px"></div>
-      <p class="count" id="chipcount">0 of 3 picked</p>
+      <p class="count" id="chipcount">0 picked. Pick at least three, as many as you like.</p>
     </section>
     <section class="sec">
       <div class="lab"><b>3 / 4</b> Notes</div>
@@ -264,7 +264,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid',"Chef's kiss",'Legend'],
   }
   function syncChips(){
     Object.keys(chipEls).forEach(function(w){chipEls[w].setAttribute('aria-pressed',String(state.words.has(w)))});
-    $('chipcount').textContent=state.words.size+' of 3 picked';
+    var n=state.words.size;$('chipcount').textContent=n<3?(n+' picked. Pick '+(3-n)+' more (minimum three, choose as many as you like).'):(n+' picked. Add as many more as you like.');
   }
   function buildChips(){
     var box=$('chips');
@@ -272,8 +272,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid',"Chef's kiss",'Legend'],
       var b=h('button',{type:'button',class:'chip','aria-pressed':'false'},w);
       b.addEventListener('click',function(){
         if(state.words.has(w))state.words.delete(w);
-        else if(state.words.size<3)state.words.add(w);
-        else{$('chipcount').textContent=T.three;return}
+        else state.words.add(w);
         syncChips();
       });
       chipEls[w]=b;box.append(b);
@@ -292,7 +291,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid',"Chef's kiss",'Legend'],
     };
     var missing=CH.filter(function(c){return !r[c.k]});
     if(missing.length){msg(T.needSlide||('Please move all five faders ('+missing.length+' to go).'),'err');$('desk').scrollIntoView({behavior:'smooth',block:'center'});return}
-    if(!state.words.size){msg(T.needWord||'Please pick at least one word.','err');$('chips').scrollIntoView({behavior:'smooth',block:'center'});return}
+    if(state.words.size<3){msg(T.needWord||'Please pick at least three words.','err');$('chips').scrollIntoView({behavior:'smooth',block:'center'});return}
     if(window.__sent){msg(T.already,'ok');return}
     btn.disabled=true;btn.textContent=T.sending;msg('');
     fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(data)})

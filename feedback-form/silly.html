@@ -126,14 +126,14 @@ h1 span{animation:bob 4s ease-in-out infinite}
     <section class="sec">
       <span class="lab">Round 1</span>
       <h2>Rate me on each of these</h2>
-      <p class="sub">Drag each icon up or down, top is 10. (Sunny means great, rainy means I have homework.)</p>
+      <p class="sub">Drag each icon up or down, top is 10. (Sunny means great, rainy means I have homework)</p>
       <div class="desk" id="desk"></div>
     </section>
     <section class="sec">
       <span class="lab">Round 2</span>
-      <h2>Three words, no more</h2>
+      <h2>Pick at least three words</h2>
       <div class="chips" id="chips" style="margin-top:14px"></div>
-      <p class="count" id="chipcount">0 of 3 picked</p>
+      <p class="count" id="chipcount">0 picked. Pick at least three, as many as you like.</p>
     </section>
     <section class="sec">
       <span class="lab">Round 3</span>
@@ -168,7 +168,7 @@ h1 span{animation:bob 4s ease-in-out infinite}
 </div>
 <script>
 window.SIGNAL_LABELS={helpful:['Helpful','saves the day (usually)'],clarity:['Clear','less mumbling, more words'],innovative:['Innovative','big brain energy'],reliable:['Reliable','shows up when promised'],knowledgeable:['Knowledgeable','knows everything']};
-window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend'],sending:'Launching...',btn:'Fire it off',sent:'Received! My ego has been gently adjusted. Thank you!',fail:'A pigeon dropped it. Try again?',empty:'Wiggle a fader, pick a word or write something first.',three:'Three words max. Choose wisely, bard.',already:'Already sent. You are a legend.',needSlide:'Please set all five ratings.',workOn:'🫂 Thank you for being honest. I will def work on it!',needWord:'Pick at least one word, please.'};
+window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend'],sending:'Launching...',btn:'Fire it off',sent:'Received! My ego has been gently adjusted. Thank you!',fail:'A pigeon dropped it. Try again?',empty:'Wiggle a fader, pick a word or write something first.',three:'Three words max. Choose wisely, bard.',already:'Already sent. You are a legend.',needSlide:'Please set all five ratings.',workOn:'🫂 Thank you for being honest. I will def work on it!',needWord:'Pick at least three words, please.'};
 (function(){
   var CH=[
     {k:'helpful',n:'Helpful',h:'easy to ask for help'},
@@ -259,7 +259,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
   }
   function syncChips(){
     Object.keys(chipEls).forEach(function(w){chipEls[w].setAttribute('aria-pressed',String(state.words.has(w)))});
-    $('chipcount').textContent=state.words.size+' of 3 picked';
+    var n=state.words.size;$('chipcount').textContent=n<3?(n+' picked. Pick '+(3-n)+' more (minimum three, choose as many as you like).'):(n+' picked. Add as many more as you like.');
   }
   function buildChips(){
     var box=$('chips');
@@ -267,8 +267,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
       var b=h('button',{type:'button',class:'chip','aria-pressed':'false'},w);
       b.addEventListener('click',function(){
         if(state.words.has(w))state.words.delete(w);
-        else if(state.words.size<3)state.words.add(w);
-        else{$('chipcount').textContent=T.three;return}
+        else state.words.add(w);
         syncChips();
       });
       chipEls[w]=b;box.append(b);
@@ -288,7 +287,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     };
     var missing=CH.filter(function(c){return !r[c.k]});
     if(missing.length){msg(T.needSlide||('Please move all five faders ('+missing.length+' to go).'),'err');$('desk').scrollIntoView({behavior:'smooth',block:'center'});return}
-    if(!state.words.size){msg(T.needWord||'Please pick at least one word.','err');$('chips').scrollIntoView({behavior:'smooth',block:'center'});return}
+    if(state.words.size<3){msg(T.needWord||'Please pick at least three words.','err');$('chips').scrollIntoView({behavior:'smooth',block:'center'});return}
     if(window.__sent){msg(T.already,'ok');return}
     btn.disabled=true;btn.textContent=T.sending;msg('');
     fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(data)})
@@ -300,13 +299,13 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     if(hd){var s=document.createElement('span');s.textContent=' *';s.setAttribute('aria-hidden','true');s.title='Required';hd.append(s)}
   });
   buildDesk();buildChips();syncChips();
-  function ready(){return CH.every(function(c){return !!state.ratings[c.k]})&&state.words.size>0}
+  function ready(){return CH.every(function(c){return !!state.ratings[c.k]})&&state.words.size>=3}
   function refresh(){
     var btn=$('send');
     if(window.__sent||btn.textContent===T.sending)return;
     var ok=ready();
     btn.setAttribute('aria-disabled',ok?'false':'true');
-    var w=$('ctawrap'),TIP=T.hold||'Set all five ratings and pick at least one word to send.';
+    var w=$('ctawrap'),TIP=T.hold||'Set all five ratings and pick at least three words to send.';
     if(ok)w.removeAttribute('data-tip');else w.setAttribute('data-tip',TIP);
     var m=$('msg');
     if(m.getAttribute('data-hint')){m.textContent='';m.removeAttribute('data-hint')}
