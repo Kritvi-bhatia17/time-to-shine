@@ -104,6 +104,8 @@ h1 span{animation:bob 4s ease-in-out infinite}
 }
 .lab{transform:rotate(-2deg)!important;transform-origin:center;margin-bottom:14px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{background:#6FDCAE;color:#0E2A20}:root:not([data-theme="light"]) .go:disabled{background:#3A5A4E;color:#9DB8AC}}
+.ctawrap{display:inline-block;cursor:not-allowed}
+.ctawrap .go:not(:disabled){cursor:pointer}
 </style>
 </head>
 <body>
@@ -152,7 +154,7 @@ h1 span{animation:bob 4s ease-in-out infinite}
       </div>
       <p class="privacy">Only I can read the answers. Leave the name blank and even I won't know who to thank.</p>
       <div class="actions">
-        <button class="go" id="send" type="button">Fire it off</button>
+        <span class="ctawrap" id="ctawrap"><button class="go" id="send" type="button">Fire it off</button></span>
         <p class="msg" id="msg" role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -297,6 +299,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     if(window.__sent||btn.textContent===T.sending)return;
     var ok=ready();
     btn.disabled=!ok;
+    var w=$('ctawrap');if(ok)w.removeAttribute('title');else{var miss=CH.filter(function(c){return !state.ratings[c.k]}).length;w.title=(miss?miss+' of 5 ratings still to set':'')+(miss&&!state.words.size?' and ':'')+(!state.words.size?'pick at least one word':'');w.title=w.title.charAt(0).toUpperCase()+w.title.slice(1)+'.'}
     var m=$('msg');
     if(!ok&&(m.textContent===''||m.getAttribute('data-hint'))){m.textContent=T.hold||'Set all five ratings and pick at least one word to send.';m.className='msg';m.setAttribute('data-hint','1')}
     if(ok&&m.getAttribute('data-hint')){m.textContent='';m.removeAttribute('data-hint')}

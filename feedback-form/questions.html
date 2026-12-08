@@ -110,41 +110,80 @@ h1 span{animation:bob 4s ease-in-out infinite}
 .big{min-height:170px;line-height:1.5}
 .cc{display:block;text-align:right;font-size:.8rem;color:var(--ink2);margin-top:4px}
 .field-err{outline:3px solid var(--err);outline-offset:2px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px var(--shadow);padding:28px 28px 26px;margin-top:36px}
+.prog{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.dot{flex:1;height:6px;border-radius:6px;background:var(--seg-off);transition:background .2s}
+.dot.on{background:#1B8556}
+.stepno{font:500 .8rem var(--body);color:var(--ink2);margin-left:6px;white-space:nowrap}
+.step[hidden]{display:none}
+.step h2{font-size:1.7rem;margin:0 0 6px}
+.ask{color:var(--ink2);margin:0 0 20px;font-size:1rem}
+.grp{font:600 .78rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:20px 0 10px}
+.chips{gap:10px}
+.chip.good[aria-pressed="true"]{background:#1B8556;border-color:#1B8556;color:#fff}
+.chip.grow[aria-pressed="true"]{background:#E7A33E;border-color:#E7A33E;color:#2A1F08}
+.chip[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.one{margin-top:20px}
+.one input,.one textarea{min-height:0}
+.one textarea{min-height:76px}
+.nav{display:flex;align-items:center;gap:16px;margin-top:28px;flex-wrap:wrap}
+.back{font:600 1rem var(--body);background:none;border:0;color:var(--ink2);cursor:pointer;padding:10px 4px}
+.back[hidden]{display:none}
+.hintline{font-size:.88rem;color:var(--ink2);margin:0;flex:1 1 200px}
+.done{text-align:center;padding:30px 0}
+.done h2{font-size:2rem}
+@media (max-width:560px){.card{padding:22px 18px}}
+.ctawrap{display:inline-block;cursor:not-allowed}
+.ctawrap .go:not(:disabled){cursor:pointer}
+.go{background:#1B8556;color:#fff}
+.go:disabled{background:#9DB8AC;color:#fff;box-shadow:none;cursor:not-allowed;transform:none;filter:none;opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{background:#6FDCAE;color:#0E2A20}:root:not([data-theme="light"]) .go:disabled{background:#3A5A4E;color:#9DB8AC}}
+.fl .opt{font-size:.9em}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" style="max-width:760px">
   <header>
-    <span class="sticker">takes about 3 minutes</span>
+    <span class="sticker">3 quick questions, about 2 minutes</span>
     <h1>How am I doing?</h1>
     <p class="lede">Thanks for taking a minute.<br>Be honest, I promise not to cry (much).</p>
   </header>
-  <main>
-    <section class="sec">
-      <span class="lab">Question 1 of 3</span>
-      <h2 class="q">Contributions and impact <span aria-hidden="true">*</span></h2>
-      <p class="qhelp">Describe the contributions and impact this individual has had through their work (<b>clients, customers, capability, culture, and developing others</b>).</p>
-      <textarea id="contributions" class="big" maxlength="1900" aria-label="Contributions and impact" placeholder="Examples help most: what happened and what changed because of it."></textarea>
-      <span class="cc" id="cc1">0 / 1900</span>
+
+  <div class="card" id="card">
+    <div class="prog" aria-hidden="true"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="stepno" id="stepno">1 of 4</span></div>
+
+    <section class="step" id="s1" aria-labelledby="h1q">
+      <h2 id="h1q" tabindex="-1">What has my work changed? <span aria-hidden="true">*</span></h2>
+      <p class="ask">Think about the contributions and impact I have had. Tap everywhere you have seen it.</p>
+      <div class="chips" id="areas" role="group" aria-label="Areas of impact"></div>
+      <div class="grp">How big was the impact?</div>
+      <div class="chips" id="size" role="group" aria-label="Size of impact"></div>
+      <div class="one"><label class="fl" for="ex1">One example <span class="opt">(Optional, but really helpful)</span></label>
+        <textarea id="ex1" maxlength="600" placeholder="A sentence is plenty: what happened and what changed."></textarea></div>
     </section>
-    <section class="sec">
-      <span class="lab">Question 2 of 3</span>
-      <h2 class="q">Behaviors <span aria-hidden="true">*</span></h2>
-      <p class="qhelp">What behaviors did this individual demonstrate while delivering this work, both <b>strengths and growth areas</b>?</p>
-      <textarea id="behaviors" class="big" maxlength="1900" aria-label="Behaviors: strengths and growth areas" placeholder="What did I do well, and what could I do differently?"></textarea>
-      <span class="cc" id="cc2">0 / 1900</span>
+
+    <section class="step" id="s2" aria-labelledby="h2q" hidden>
+      <h2 id="h2q" tabindex="-1">How did I show up? <span aria-hidden="true">*</span></h2>
+      <p class="ask">The behaviors you saw while I delivered the work. Pick up to three of each.</p>
+      <div class="grp">Strengths</div>
+      <div class="chips" id="strengths" role="group" aria-label="Strengths"></div>
+      <div class="grp">Growth areas</div>
+      <div class="chips" id="growth" role="group" aria-label="Growth areas"></div>
+      <div class="one"><label class="fl" for="ex2">Anything to add <span class="opt">(Optional, but really helpful)</span></label>
+        <textarea id="ex2" maxlength="600" placeholder="One line on a strength or something to try next time."></textarea></div>
     </section>
-    <section class="sec">
-      <span class="lab">Question 3 of 3</span>
-      <h2 class="q">Anything else? <span class="opt">(Optional, but really helpful)</span></h2>
-      <p class="qhelp">Is there any additional feedback or do you have other comments you would like to share with me?</p>
-      <textarea id="additional" class="big" maxlength="1900" aria-label="Additional feedback or comments" placeholder="Anything that did not fit above."></textarea>
-      <span class="cc" id="cc3">0 / 1900</span>
+
+    <section class="step" id="s3" aria-labelledby="h3q" hidden>
+      <h2 id="h3q" tabindex="-1">Anything else? <span class="opt">(Optional, but really helpful)</span></h2>
+      <p class="ask">Is there any additional feedback or any other comments you would like to share with me?</p>
+      <textarea id="ex3" maxlength="900" style="min-height:130px" aria-label="Additional feedback or comments" placeholder="Totally fine to skip."></textarea>
     </section>
-    <section class="sec">
-      <span class="lab">Last step</span>
-      <h2>Sign it, or stay anonymous <span class="opt">(Optional, but really helpful)</span></h2>
-      <div class="two" style="margin-top:14px">
+
+    <section class="step" id="s4" aria-labelledby="h4q" hidden>
+      <h2 id="h4q" tabindex="-1">Last step <span class="opt">(Optional, but really helpful)</span></h2>
+      <p class="ask">Sign it or stay anonymous. Only I can read the answers.</p>
+      <div class="two">
         <div><label class="fl" for="nm">Your name</label><input id="nm" type="text" maxlength="60" autocomplete="off" placeholder="Leave blank to stay anonymous"></div>
         <div><label class="fl" for="rel">How often we work together</label>
           <select id="rel">
@@ -155,47 +194,120 @@ h1 span{animation:bob 4s ease-in-out infinite}
             <option value="Rarely">Rarely</option>
           </select></div>
       </div>
-      <p class="privacy">Only I can read the answers. Leave the name blank and even I won't know who sent it.</p>
-      <div class="actions">
-        <button class="go" id="send" type="button">Send feedback</button>
-        <p class="msg" id="msg" role="status" aria-live="polite"></p>
-      </div>
     </section>
-  </main>
+
+    <div class="nav" id="nav">
+      <button class="back" id="back" type="button" hidden>Back</button>
+      <span class="ctawrap" id="ctawrap"><button class="go" id="next" type="button" disabled aria-describedby="hint">Next</button></span>
+      <p class="hintline" id="hint" role="status" aria-live="polite"></p>
+    </div>
+
+    <section class="done" id="done" hidden aria-live="polite">
+      <h2 id="doneh" tabindex="-1">Thank you!</h2>
+      <p class="lede" style="margin:0 auto">Received. I really appreciate you taking the time to tell me.</p>
+    </section>
+  </div>
 </div>
 <script>
 (function(){
   var WEBHOOK_URL='https://hooks.zapier.com/hooks/catch/29662991/6YlTx7nSevd187cq/';
   var $=function(id){return document.getElementById(id)};
-  var sent=false;
-  ['contributions','behaviors','additional'].forEach(function(id,i){
-    var el=$(id),cc=$('cc'+(i+1));
-    el.addEventListener('input',function(){cc.textContent=el.value.length+' / 1900';el.classList.remove('field-err')});
+  var AREAS=['Clients','Customers','Capability','Culture','Developing others'];
+  var SIZES=['Small','Solid','Big','Game-changing'];
+  var STR=['Collaborative','Reliable','Strategic','Clear communicator','Curious','Supportive','Takes ownership','Creative'];
+  var GRO=['Delegating','Prioritising','Speaking up','Listening','Giving feedback','Slowing down','Documenting','Saying no'];
+  var sel={areas:new Set(),size:null,str:new Set(),gro:new Set()};
+  var step=1,TOTAL=4,sent=false;
+
+  function chip(label,cls,onclick){
+    var b=document.createElement('button');b.type='button';b.className='chip '+(cls||'');b.textContent=label;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){onclick(b,label)});return b;
+  }
+  function multi(id,list,set,cls,max){
+    var box=$(id);
+    list.forEach(function(l){
+      box.appendChild(chip(l,cls,function(b){
+        if(set.has(l)){set.delete(l);b.setAttribute('aria-pressed','false')}
+        else{
+          if(max&&set.size>=max)return;
+          set.add(l);b.setAttribute('aria-pressed','true')
+        }
+        if(max){Array.prototype.forEach.call(box.children,function(c){
+          var on=c.getAttribute('aria-pressed')==='true';
+          c.setAttribute('aria-disabled',(!on&&set.size>=max)?'true':'false')})}
+        refresh();
+      }));
+    });
+  }
+  multi('areas',AREAS,sel.areas,'good');
+  multi('strengths',STR,sel.str,'good',3);
+  multi('growth',GRO,sel.gro,'grow',3);
+  SIZES.forEach(function(l){
+    $('size').appendChild(chip(l,'good',function(b){
+      sel.size=(sel.size===l)?null:l;
+      Array.prototype.forEach.call($('size').children,function(c){c.setAttribute('aria-pressed',c.textContent===sel.size?'true':'false')});
+      refresh();
+    }));
   });
-  function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg'+(c?' '+c:'')}
-  $('send').addEventListener('click',function(){
-    if(sent){msg('Already sent. Thank you!','ok');return}
-    var c=$('contributions'),b=$('behaviors');
-    var bad=[c,b].filter(function(e){return !e.value.trim()});
-    if(bad.length){
-      bad.forEach(function(e){e.classList.add('field-err')});
-      msg('Please answer questions 1 and 2. Question 3 is optional.','err');
-      bad[0].scrollIntoView({behavior:'smooth',block:'center'});bad[0].focus({preventScroll:true});return;
-    }
+
+  function ready(){
+    if(step===1)return sel.areas.size>0;
+    if(step===2)return sel.str.size>0&&sel.gro.size>0;
+    return true;
+  }
+  var HINTS={1:'Pick at least one area to continue.',2:'Pick at least one strength and one growth area.'};
+  function refresh(){
+    if(sent)return;
+    var ok=ready(),n=$('next');
+    n.disabled=!ok;
+    $('hint').textContent=ok?'':(HINTS[step]||'');
+    if(ok)$('ctawrap').removeAttribute('title');else $('ctawrap').title=HINTS[step]||'';
+  }
+  function show(n){
+    step=n;
+    for(var i=1;i<=TOTAL;i++)$('s'+i).hidden=(i!==n);
+    Array.prototype.forEach.call(document.querySelectorAll('.dot'),function(d,i){d.classList.toggle('on',i<n)});
+    $('stepno').textContent=n+' of '+TOTAL;
+    $('back').hidden=(n===1);
+    $('next').textContent=(n===TOTAL)?'Send feedback':(n===3?'Next (or skip)':'Next');
+    refresh();
+    var h=$('s'+n).querySelector('h2');if(h)h.focus({preventScroll:true});
+    $('card').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('back').addEventListener('click',function(){if(step>1)show(step-1)});
+  $('next').addEventListener('click',function(){
+    if(!ready())return;
+    if(step<TOTAL){show(step+1);return}
+    send();
+  });
+
+  function list(set){return Array.from(set).join(', ')}
+  function send(){
+    var parts1=['Areas: '+list(sel.areas)];
+    if(sel.size)parts1.push('Impact size: '+sel.size);
+    if($('ex1').value.trim())parts1.push('Example: '+$('ex1').value.trim());
+    var parts2=['Strengths: '+list(sel.str),'Growth areas: '+list(sel.gro)];
+    if($('ex2').value.trim())parts2.push('Note: '+$('ex2').value.trim());
     var data={
       name:$('nm').value.trim(),
-      contributions:c.value.trim(),
-      behaviors:b.value.trim(),
-      additional:$('additional').value.trim(),
+      contributions:parts1.join('\n'),
+      behaviors:parts2.join('\n'),
+      additional:$('ex3').value.trim(),
       worked_together:$('rel').value,
       form:'questions',
       submitted_at:new Date().toISOString()
     };
-    $('send').disabled=true;msg('Sending...');
+    var n=$('next');n.disabled=true;n.textContent='Sending...';$('hint').textContent='';
     fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(data)})
-      .then(function(){sent=true;msg('Received. Thank you so much for taking the time!','ok');$('send').textContent='Sent'})
-      .catch(function(){$('send').disabled=false;msg('Something went wrong. Please try again.','err')});
-  });
+      .then(function(){
+        sent=true;
+        Array.prototype.forEach.call(document.querySelectorAll('.step,.prog'),function(e){e.hidden=true});
+        $('nav').hidden=true;$('done').hidden=false;$('doneh').focus({preventScroll:true});
+      })
+      .catch(function(){n.disabled=false;n.textContent='Send feedback';$('hint').textContent='Something went wrong. Please try again.'});
+  }
+  show(1);
+  window.scrollTo(0,0);
 })();
 </script>
 </body>
