@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How am I doing?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Quicksand:wght@400;500;600;700&display=swap">
 <style>
 /* Soft pastel weather-forecast mixing desk: knobs show sun / partly cloudy / rain as the score changes. */
 :root{
@@ -13,8 +13,8 @@
   --orange:#5B6CF0; --yellow:#FFF1B8; --teal:#CDEFE6; --pink:#E4E8FF;
   --shadow:rgba(80,60,110,.16); --seg-off:#E3EBF7; --rail:#C9D6EE; --focus:#5B7FE8;
   --ok:#2F8F6B; --err:#C2413B; --knob:#FFFFFF;
-  --disp:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
-  --body:'DM Sans','Trebuchet MS',system-ui,sans-serif;
+  --disp:'Chewy','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;
+  --body:'Quicksand','Trebuchet MS',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -106,6 +106,9 @@ h1 span{animation:bob 4s ease-in-out infinite}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{background:#6FDCAE;color:#0E2A20}:root:not([data-theme="light"]) .go:disabled{background:#3A5A4E;color:#9DB8AC}}
 .ctawrap{display:inline-block;cursor:not-allowed}
 .ctawrap .go:not(:disabled){cursor:pointer}
+h1,h2,.out,.nm,.go{font-weight:400!important;letter-spacing:.01em}
+h1{font-size:clamp(2.4rem,9.5vw,4.2rem)!important}
+body{font-weight:500}
 </style>
 </head>
 <body>
