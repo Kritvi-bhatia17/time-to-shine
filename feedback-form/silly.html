@@ -78,10 +78,10 @@ textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--
 textarea{min-height:90px;resize:vertical}
 .privacy{font-size:.92rem;color:var(--ink2);margin:16px 0 0}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:30px}
-.go{font:600 1.1rem var(--disp);background:var(--orange);color:#fff;border:0;border-radius:999px;padding:14px 30px;cursor:pointer;box-shadow:0 8px 20px var(--shadow)}
+.go{font:600 1.1rem var(--disp);background:#1B8556;color:#fff;border:0;border-radius:999px;padding:14px 30px;cursor:pointer;box-shadow:0 8px 20px var(--shadow)}
 .go:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .go:active{transform:translateY(1px)}
-.go:disabled{opacity:.6;cursor:default}
+.go:disabled{background:#9DB8AC;color:#fff;box-shadow:none;cursor:not-allowed;filter:none;transform:none;opacity:1}
 .msg{font-size:1rem;color:var(--ink2);min-height:1.4em;margin:0;flex:1 1 220px}
 .msg.err{color:var(--err)}.msg.ok{color:var(--ok);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.knob{transition:top .08s ease-out}.go{transition:transform .12s,filter .12s}}
@@ -103,6 +103,7 @@ h1 span{animation:bob 4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 }
 .lab{transform:rotate(-2deg)!important;transform-origin:center;margin-bottom:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{background:#6FDCAE;color:#0E2A20}:root:not([data-theme="light"]) .go:disabled{background:#3A5A4E;color:#9DB8AC}}
 </style>
 </head>
 <body>
@@ -290,6 +291,21 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     if(hd){var s=document.createElement('span');s.textContent=' *';s.setAttribute('aria-hidden','true');s.title='Required';hd.append(s)}
   });
   buildDesk();buildChips();syncChips();
+  function ready(){return CH.every(function(c){return !!state.ratings[c.k]})&&state.words.size>0}
+  function refresh(){
+    var btn=$('send');
+    if(window.__sent||btn.textContent===T.sending)return;
+    var ok=ready();
+    btn.disabled=!ok;
+    var m=$('msg');
+    if(!ok&&(m.textContent===''||m.getAttribute('data-hint'))){m.textContent=T.hold||'Set all five ratings and pick at least one word to send.';m.className='msg';m.setAttribute('data-hint','1')}
+    if(ok&&m.getAttribute('data-hint')){m.textContent='';m.removeAttribute('data-hint')}
+  }
+  var mo=new MutationObserver(refresh);
+  mo.observe($('desk'),{subtree:true,attributes:true,attributeFilter:['class','data-mood','style']});
+  mo.observe($('chips'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+  $('desk').addEventListener('pointerup',refresh);$('desk').addEventListener('keyup',refresh);$('chips').addEventListener('click',refresh);
+  refresh();
   $('send').addEventListener('click',send);
 })();
 </script>
