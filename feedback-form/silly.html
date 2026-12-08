@@ -167,7 +167,7 @@ h1 span{animation:bob 4s ease-in-out infinite}
     </section>
   </main>
   <section class="thanks" id="thanks" tabindex="-1" hidden aria-live="polite">
-    <div class="heart" aria-hidden="true">💙</div>
+    <div class="heart" aria-hidden="true">🫂</div>
     <h2>Thank you, truly!</h2>
     <p>Your feedback is in, and it genuinely means a lot to me.<br>I will read every word and put it to good use.</p>
   </section>
@@ -297,7 +297,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     if(window.__sent){msg(T.already,'ok');return}
     btn.disabled=true;btn.textContent=T.sending;msg('');
     fetch(WEBHOOK_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(data)})
-    .then(function(){window.__sent=true;btn.textContent='Sent';msg('');['nm','keep','start','stop','rel'].forEach(function(i){$(i).value=''});state.ratings={};state.words.clear();var g=$('give'),t=$('thanks');g.hidden=true;t.hidden=false;var ld=document.querySelector('.lede');if(ld)ld.hidden=true;window.scrollTo({top:0,behavior:'smooth'});try{t.focus({preventScroll:true})}catch(e){}})
+    .then(function(){window.__sent=true;btn.textContent='Sent';msg('');['nm','keep','start','stop','rel'].forEach(function(i){$(i).value=''});state.ratings={};state.words.clear();var g=$('give'),t=$('thanks');g.hidden=true;t.hidden=false;var hd=document.querySelector('header');if(hd)hd.hidden=true;window.scrollTo({top:0,behavior:'smooth'});try{t.focus({preventScroll:true})}catch(e){}})
     .catch(function(){btn.disabled=false;btn.textContent=T.btn;msg(T.fail,'err')});
   }
   ['desk','chips'].forEach(function(id){
