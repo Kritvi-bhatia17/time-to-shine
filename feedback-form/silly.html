@@ -299,10 +299,10 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     if(window.__sent||btn.textContent===T.sending)return;
     var ok=ready();
     btn.disabled=!ok;
-    var w=$('ctawrap');if(ok)w.removeAttribute('title');else{var miss=CH.filter(function(c){return !state.ratings[c.k]}).length;w.title=(miss?miss+' of 5 ratings still to set':'')+(miss&&!state.words.size?' and ':'')+(!state.words.size?'pick at least one word':'');w.title=w.title.charAt(0).toUpperCase()+w.title.slice(1)+'.'}
+    var w=$('ctawrap'),TIP=T.hold||'Set all five ratings and pick at least one word to send.';
+    if(ok)w.removeAttribute('title');else w.title=TIP;
     var m=$('msg');
-    if(!ok&&(m.textContent===''||m.getAttribute('data-hint'))){m.textContent=T.hold||'Set all five ratings and pick at least one word to send.';m.className='msg';m.setAttribute('data-hint','1')}
-    if(ok&&m.getAttribute('data-hint')){m.textContent='';m.removeAttribute('data-hint')}
+    if(m.getAttribute('data-hint')){m.textContent='';m.removeAttribute('data-hint')}
   }
   var mo=new MutationObserver(refresh);
   mo.observe($('desk'),{subtree:true,attributes:true,attributeFilter:['class','data-mood','style']});
