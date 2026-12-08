@@ -106,6 +106,13 @@ h1 span{animation:bob 4s ease-in-out infinite}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{background:#6FDCAE;color:#0E2A20}:root:not([data-theme="light"]) .go:disabled{background:#3A5A4E;color:#9DB8AC}}
 .ctawrap{display:inline-block;cursor:not-allowed}
 .ctawrap .go:not(:disabled){cursor:pointer}
+
+.ctawrap{position:relative;display:inline-block;cursor:not-allowed}
+.ctawrap .go:not([aria-disabled="true"]){cursor:pointer}
+.go[aria-disabled="true"]{background:#9DB8AC;color:#fff;box-shadow:none;cursor:not-allowed;transform:none;filter:none;opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go[aria-disabled="true"]{background:#3A5A4E;color:#9DB8AC}}
+.ctawrap[data-tip]::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 10px);width:max-content;max-width:min(300px,80vw);background:var(--ink);color:var(--card);padding:9px 13px;border-radius:12px;font:500 .85rem/1.35 var(--body);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:20;box-shadow:0 6px 18px var(--shadow)}
+.ctawrap[data-tip]:hover::after,.ctawrap[data-tip]:focus-within::after{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -271,6 +278,7 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
   function msg(text,kind){var m=$('msg');m.textContent=text;m.className='msg'+(kind?' '+kind:'')}
   function send(){
     var btn=$('send'),r=state.ratings;
+    if(btn.getAttribute('aria-disabled')==='true')return;
     var data={
       name:$('nm').value.trim(),
       helpful:r.helpful||'',clarity:r.clarity||'',innovative:r.innovative||'',reliable:r.reliable||'',knowledgeable:r.knowledgeable||'',
@@ -298,9 +306,9 @@ window.SIGNAL_TEXT={tags:['Potato','Needs work','Solid','Chef\'s kiss','Legend']
     var btn=$('send');
     if(window.__sent||btn.textContent===T.sending)return;
     var ok=ready();
-    btn.disabled=!ok;
+    btn.setAttribute('aria-disabled',ok?'false':'true');
     var w=$('ctawrap'),TIP=T.hold||'Set all five ratings and pick at least one word to send.';
-    if(ok)w.removeAttribute('title');else w.title=TIP;
+    if(ok)w.removeAttribute('data-tip');else w.setAttribute('data-tip',TIP);
     var m=$('msg');
     if(m.getAttribute('data-hint')){m.textContent='';m.removeAttribute('data-hint')}
   }

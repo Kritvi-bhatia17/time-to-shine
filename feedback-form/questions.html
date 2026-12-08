@@ -140,6 +140,13 @@ h1 span{animation:bob 4s ease-in-out infinite}
 .go:disabled{background:#9DB8AC;color:#fff;box-shadow:none;cursor:not-allowed;transform:none;filter:none;opacity:1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{background:#6FDCAE;color:#0E2A20}:root:not([data-theme="light"]) .go:disabled{background:#3A5A4E;color:#9DB8AC}}
 .fl .opt{font-size:.9em}
+
+.ctawrap{position:relative;display:inline-block;cursor:not-allowed}
+.ctawrap .go:not([aria-disabled="true"]){cursor:pointer}
+.go[aria-disabled="true"]{background:#9DB8AC;color:#fff;box-shadow:none;cursor:not-allowed;transform:none;filter:none;opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go[aria-disabled="true"]{background:#3A5A4E;color:#9DB8AC}}
+.ctawrap[data-tip]::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 10px);width:max-content;max-width:min(300px,80vw);background:var(--ink);color:var(--card);padding:9px 13px;border-radius:12px;font:500 .85rem/1.35 var(--body);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:20;box-shadow:0 6px 18px var(--shadow)}
+.ctawrap[data-tip]:hover::after,.ctawrap[data-tip]:focus-within::after{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -198,7 +205,7 @@ h1 span{animation:bob 4s ease-in-out infinite}
 
     <div class="nav" id="nav">
       <button class="back" id="back" type="button" hidden>Back</button>
-      <span class="ctawrap" id="ctawrap"><button class="go" id="next" type="button" disabled aria-describedby="hint">Next</button></span>
+      <span class="ctawrap" id="ctawrap"><button class="go" id="next" type="button" aria-disabled="true" aria-describedby="hint">Next</button></span>
       <p class="hintline" id="hint" role="status" aria-live="polite"></p>
     </div>
 
@@ -259,9 +266,9 @@ h1 span{animation:bob 4s ease-in-out infinite}
   function refresh(){
     if(sent)return;
     var ok=ready(),n=$('next');
-    n.disabled=!ok;
+    n.setAttribute('aria-disabled',ok?'false':'true');
     $('hint').textContent=ok?'':(HINTS[step]||'');
-    if(ok)$('ctawrap').removeAttribute('title');else $('ctawrap').title=HINTS[step]||'';
+    if(ok)$('ctawrap').removeAttribute('data-tip');else $('ctawrap').setAttribute('data-tip',HINTS[step]||'');
   }
   function show(n){
     step=n;
