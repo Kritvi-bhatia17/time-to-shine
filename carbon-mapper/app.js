@@ -80,7 +80,7 @@ function stage(scr, gs) {
   }
   const area = b => b[2] * b[3];
   lay.querySelector('.bxs').innerHTML = s.items.map((it, i) => [it, i]).filter(x => x[0].box && x[0].box[2] > 2).sort((a, b) => area(b[0].box) - area(a[0].box)).map(([it, i], z) => { const [g, n] = by[s.id + ':' + i] || []; if (!g || g.skip) return ''; const b = it.box, p = (v, t) => (Math.max(0, Math.min(1, v / t)) * 100).toFixed(2) + '%'; return `<button class="bx s-${g.st}${g.key === sel ? ' on' : ''}${flt && flt !== g.st ? ' dim' : ''}${b[0] > s.w * .02 && b[1] > s.h * .02 ? ' sh' : ''}" data-g="${E(g.key)}" title="${E(C[g.id].name + (it.label ? ': ' + it.label : ''))}" style="left:${p(b[0], s.w)};top:${p(b[1], s.h)};width:${p(b[2], s.w)};height:${p(b[3], s.h)};z-index:${z > 400 ? 3 : 1}">${n ? '' : `<span>${g.no}</span>`}${s.kind === 'sample' || s.img ? '' : `<em>${E(it.label || C[g.id].name)}</em>`}<b class="vh">${E(C[g.id].name)}</b></button>`; }).join('');
-  $('#stagefoot').innerHTML = `<span class="sm">${s.kind === 'sample' ? 'Invented example. Add your own above to replace it.' : s.img ? 'Positions are Claude’s estimate.' : 'Outline of the scanned page.'}</span>`; fit();
+  $('#stagefoot').innerHTML = `<span class="sm">${s.kind === 'sample' ? 'Invented example. Add your own above to replace it.' : s.local ? 'Read from the image in your browser. Check the results, because a still image cannot show behaviour.' : s.img ? 'Positions are the AI tool’s estimate.' : 'Outline of the scanned page.'}</span>`; fit();
 }
 function fit() { const h = $('#stage .cv'); if (h) h.style.transform = `scale(${$('#stage').clientWidth / CM_SAMPLE.w})`; }
 const ro = new ResizeObserver(fit); ro.observe($('#stage'));
@@ -159,8 +159,8 @@ Rules
 - "kind": for buttons primary, secondary, tertiary, ghost or danger; for messages error, success, warning or info; for tags red, green, blue, magenta or gray; otherwise "".
 - "why" is one or two short reasons from the image.
 Answer with only a JSON array: [{"id":"","kind":"","from":"","label":"","box":[0,0,0,0],"conf":0,"why":[""],"alts":[""]}]`;
-async function shrink(file) {
-  const u = URL.createObjectURL(file); try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('image')); i.src = u; }); const k = Math.min(1, 1568 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); return { blob, img: c.toDataURL('image/jpeg', .72), w: c.width, h: c.height }; } finally { URL.revokeObjectURL(u); }
+async function shrink(file, cap = 1568) {
+  const u = URL.createObjectURL(file); try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('image')); i.src = u; }); const k = Math.min(1, cap / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); return { blob, canvas: c, img: c.toDataURL('image/jpeg', .72), w: c.width, h: c.height }; } finally { URL.revokeObjectURL(u); }
 }
 function fromReply(r, im, name) {
   const a = Array.isArray(r) ? r : r && (r.items || r.components);
@@ -184,8 +184,27 @@ function handAdd() {
   if (!r) return fail('That reply is not complete. Copy all of it, from the first [ to the last ].'); const p = fromReply(r, hand[0].im, hand[0].name); if (!p.items.length) return fail('No components were found in that reply. Check that the screenshot was attached.');
   hand.shift(); if (hand.length) { snap(); addScreen(p, true); panel('shot'); render(); handDraw(); toast('Screen added. Next: ' + hand[0].name + '.', true); } else { $('#shotmsg').innerHTML = ''; addScreen(p); toast('Screen added.', true); }
 }
+let chosen = [];
+async function choose1(files) {
+  files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)); $('#shotfile').value = ''; if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return;
+  panel('shot'); chosen = chosen.concat(files).slice(0, 12); if (!HOSTED) CarbonReader.warm(); $('#shotmsg').innerHTML = ''; picks();
+}
+function picks() {
+  const b = $('#shotpick'); b.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); b.hidden = !chosen.length; if (!chosen.length) return b.innerHTML = '';
+  b.innerHTML = `<div class="thumbs">${chosen.map((f, i) => `<figure><img alt=""><figcaption>${E(f.name || 'Screenshot')}</figcaption><button data-drop="${i}" aria-label="Remove ${E(f.name || 'screenshot')}">✕</button></figure>`).join('')}</div><div class="row"><button class="b" id="submit">Submit${chosen.length > 1 ? ' ' + chosen.length + ' screenshots' : ''}</button>${HOSTED ? '' : '<button class="b g" id="useai">Use my own AI tool instead</button>'}</div>`;
+  b.querySelectorAll('img').forEach((im, i) => im.src = URL.createObjectURL(chosen[i]));
+}
+async function submit() {
+  if (busy || !chosen.length) return; const files = chosen; chosen = []; picks(); if (HOSTED) return shots(files);
+  busy = new AbortController(); const sig = busy.signal, fails = []; let done = 0, before = false;
+  for (const [n, f] of files.entries()) {
+    const show = p => { $('#shotmsg').innerHTML = `<div class="prog"><p><strong>Finding components</strong>${files.length > 1 ? ` in ${n + 1} of ${files.length}` : ''}</p><div><i style="width:${Math.round(8 + p * 88)}%"></i></div></div>`; }; show(0);
+    try { const im = await shrink(f, 2000); await new Promise(r => setTimeout(r, 30)); const r = await CarbonReader.read(im.canvas, show), p = clean({ name: (f.name || 'Screenshot').replace(/\.\w+$/, ''), kind: 'shot', w: im.w, h: im.h, items: r.items }); if (!p.items.length) { fails.push((f.name || 'The image') + ': no components found. Use a full-size screenshot of one screen'); continue; } p.img = im.img; p.local = true; if (!before) { snap(); before = true; } addScreen(p, true); done++; } catch (e) { fails.push((f.name || 'The image') + ': could not be read. Check your connection and try again'); }
+  }
+  busy = null; say('#shotmsg', fails.length ? fails.join('. ') + '.' : '', true); if (!done) return; if (done > 1) S.active = 'all'; if (!fails.length) panel(''); render(); $('#scr').scrollIntoView({ behavior: 'smooth' }); toast(done > 1 ? done + ' screens mapped.' : 'Screen mapped.', true);
+}
 async function shots(files) {
-  files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)).slice(0, 12); if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return; if (!HOSTED) { await handoff(files); $('#shotfile').value = ''; return; }
+  files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)).slice(0, 12); if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return;
   panel('shot'); busy = new AbortController(); say('#shotmsg', 'Connecting to Claude.');
   try {
     const sm = await caps.sample; const lim = sm && await sm.limits(); if (!sm || !lim.images) return say('#shotmsg', 'Claude is not available in this view, so images cannot be read. Open the page on claude.ai while signed in, or use one of the other three ways.', true);
@@ -208,7 +227,7 @@ function zip(files) {
   for (const f of files) { const nm = enc.encode(f.name), d = enc.encode(f.text); let c = -1; for (const b of d) c = CRC[(c ^ b) & 255] ^ (c >>> 8); c = (c ^ -1) >>> 0; const h = [...n(20, 2), ...n(0x800, 2), ...n(0, 2), ...n(0, 2), ...n(0x5A21, 2), ...n(c, 4), ...n(d.length, 4), ...n(d.length, 4), ...n(nm.length, 2), 0, 0]; const a = new Uint8Array([0x50, 0x4B, 3, 4, ...h]); out.push(a, nm, d); dir.push(new Uint8Array([0x50, 0x4B, 1, 2, 20, 0, ...h, ...n(0, 2), ...n(0, 2), ...n(0, 2), ...n(0, 4), ...n(at, 4)]), nm); at += a.length + nm.length + d.length; }
   const sz = dir.reduce((a, d) => a + d.length, 0); return new Blob([...out, ...dir, new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...n(files.length, 2), ...n(files.length, 2), ...n(sz, 4), ...n(at, 4), 0, 0])], { type: 'application/zip' });
 }
-const HOSTED = !!(window.claude && claude.use);
+const HOSTED = !!(window.claude && claude.use) || /claude/.test(location.hostname);
 async function put(filename, data) { if (!HOSTED) { const a = document.createElement('a'), u = URL.createObjectURL(data); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return true; } const d = await caps.downloads; if (!d) return false; try { await d.save({ filename, data }); return true; } catch (_) { return null; } }
 async function kit(k, box) {
   const m = t => box.innerHTML = `<div class="msg">${E(t)}</div>`; m('Preparing the download.');
@@ -252,6 +271,10 @@ document.addEventListener('click', e => {
   if (t.id === 'saveout') return put(FM[S.fmt][1], new Blob([$('#out').value], { type: 'text/plain' }));
   if (t.id === 'handcopy') return copy(PROMPT(), t);
   if (t.id === 'handadd') return handAdd();
+  if (t.id === 'submit') return submit();
+  if (t.id === 'useai') { const f = chosen; chosen = []; picks(); return handoff(f); }
+  if (d.drop) { chosen.splice(+d.drop, 1); return picks(); }
+  if (t.id === 'theme') { const v = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('carbon-mapper-theme', v); } catch (_) {} return theme(v); }
   if (t.id === 'stopshot') return busy && busy.abort();
   if (t.id === 'undo') { const u = undo.pop(); if (u) { Object.assign(S, JSON.parse(u)); $('#stage').innerHTML = ''; render(); } return $('#toast').hidden = true; }
   if (t.id === 'delscr') { const n = shown()[0]; snap(); S.screens = S.screens.filter(s => s !== n); S.active = 'all'; sel = null; render(); return toast('Screen removed.', true); }
@@ -265,17 +288,18 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('aria-expanded')) open(key);
 });
 document.addEventListener('change', async e => {
-  const t = e.target; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'sort') { S.sort = t.value; return render(); } if (t.id === 'shotfile') return shots(t.files);
+  const t = e.target; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'sort') { S.sort = t.value; return render(); } if (t.id === 'shotfile') return choose1(t.files);
   if (t.id === 'codefile') { const fs = Array.from(t.files).slice(0, 60); if (!fs.length) return; snap(); let n = 0; for (const f of fs) if (f.size < 2e6 && addCode(await f.text(), f.name)) n++; t.value = ''; if (!n) return say('#codemsg', 'No interface elements found in those files.', true); if (n > 1) S.active = 'all'; say('#codemsg', ''); panel(''); render(); toast(n + (n === 1 ? ' file mapped.' : ' files mapped.'), true); $('#scr').scrollIntoView({ behavior: 'smooth' }); }
 });
 $('#find').addEventListener('input', () => list(now)); $('#lq').addEventListener('input', () => { lookOpen = ''; look(); }); $('#code').addEventListener('input', e => { S.code = e.target.value; save(); });
 $('label[for=codefile]').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#codefile').click(); } });
-const dz = $('#dropshot'); addEventListener('dragover', e => { if (Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); if ($('#p-shot').hidden && !$('#v-map').hidden) panel('shot'); dz.classList.add('on'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); }); addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); dz.classList.remove('on'); shots(e.dataTransfer.files); } });
-addEventListener('paste', e => { const f = Array.from(e.clipboardData.files || []).filter(f => /^image\//.test(f.type)); if (f.length && !$('#v-map').hidden) { e.preventDefault(); shots(f); } });
+const dz = $('#dropshot'); addEventListener('dragover', e => { if (Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); if ($('#p-shot').hidden && !$('#v-map').hidden) panel('shot'); dz.classList.add('on'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); }); addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); dz.classList.remove('on'); choose1(e.dataTransfer.files); } });
+addEventListener('paste', e => { const f = Array.from(e.clipboardData.files || []).filter(f => /^image\//.test(f.type)); if (f.length && !$('#v-map').hidden) { e.preventDefault(); choose1(f); } });
 
 /* ---------- start ---------- */
-if (!HOSTED) { $('#shotnote').textContent = 'The image stays in this browser until you attach it to an AI tool yourself. Hide customer data first.'; $('[data-p=shot] span').textContent = 'Read with your AI tool'; }
+const theme = v => { document.documentElement.dataset.theme = v; const b = $('#theme'); b.hidden = false; b.textContent = v === 'dark' ? 'Light theme' : 'Dark theme'; };
+if (!HOSTED) { let v = 'light'; try { v = localStorage.getItem('carbon-mapper-theme') || 'light'; } catch (_) {} theme(v === 'dark' ? 'dark' : 'light'); $('#shotnote').textContent = 'Your images are read in this browser and are not uploaded anywhere.'; $('[data-p=shot] span').textContent = 'Upload and submit'; }
 const use = n => window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null); caps = { sample: use('sample'), downloads: use('downloads') }; caps.downloads.then(d => { if (d || !HOSTED) $('#saveout').hidden = false; });
-const start = d => { if (d && d.screens) load(d); else try { load(JSON.parse(localStorage.getItem(KEY))); } catch (_) {} $('#code').value = S.code || ''; $('#sort').value = S.sort; render(); route(); };
+const start = d => { if (d && d.screens) load(d); else try { load(JSON.parse(localStorage.getItem(KEY))); } catch (_) {} $('#code').value = S.code || ''; $('#sort').value = S.sort; render(); route(); if (!S.screens.length) panel('shot'); };
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => S); if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 }
