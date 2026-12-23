@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Carbon mapper scan",
+  "version": "1.0.0",
+  "description": "Scans the page you are on and suggests matching Carbon Design System components.",
+  "minimum_chrome_version": "105",
+  "action": { "default_title": "Scan this page" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting", "storage"]
+}

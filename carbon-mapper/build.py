@@ -1,0 +1,12 @@
+"""Copies core.js into the extension and Figma plugin, then rebuilds kit.json."""
+import json, pathlib, re
+R = pathlib.Path(__file__).parent
+core = (R / 'core.js').read_text()
+(R / 'source/extension/core.js').write_text(core)
+ui = R / 'source/figma/ui.html'
+safe = core.replace('</script', '<\\/script')
+ui.write_text(re.sub(r'(<script>)/\* Carbon mapper core.*?(</script>)', lambda m: m[1] + safe + m[2], ui.read_text(), count=1, flags=re.S))
+kit = []
+for name, files in {'extension': ['manifest.json', 'background.js', 'core.js', 'panel.js', 'README.md'], 'figma': ['manifest.json', 'code.js', 'ui.html', 'README.md']}.items():
+    kit += [{'kit': name, 'name': f, 'text': (R / 'source' / name / f).read_text()} for f in files]
+(R / 'kit.json').write_text('[\n' + ',\n'.join(json.dumps(k) for k in kit) + '\n]')
