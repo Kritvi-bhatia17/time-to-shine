@@ -74,18 +74,28 @@ function stage(scr, gs) {
   const s = scr[0], box = $('#stagebox'), st = $('#stage'), has = scr.length === 1 && s.w && s.items.some(i => i.box) || s.img || s.kind === 'sample';
   const on = scr.length === 1 && !!has; box.hidden = !on; $('#work').classList.toggle('solo', !on); if (!on) return;
   const by = {}; gs.forEach(g => g.idx.forEach((i, n) => by[i] = [g, n]));
-  st.className = 'stage' + (s.h / s.w > 1.15 ? ' tall' : ''); 
   let lay = st.querySelector('.lay'); if (!lay || lay.dataset.s !== s.id) {
-    st.innerHTML = `<div class="lay" data-s="${E(s.id)}" style="aspect-ratio:${+s.w || 4}/${+s.h || 3}"></div>`; lay = st.firstChild;
+    zoom = 1; zui(); st.innerHTML = `<div class="lay" data-s="${E(s.id)}" style="aspect-ratio:${+s.w || 4}/${+s.h || 3}"></div>`; lay = st.firstChild;
     if (s.img && /^data:image\/(png|jpeg|webp);base64,/.test(s.img)) { const im = new Image(); im.src = s.img; im.alt = s.name; lay.appendChild(im); }
     if (s.kind === 'sample') { const h = document.createElement('div'); h.className = 'cv'; h.style.cssText = `width:${s.w}px;height:${s.h}px`; h.inert = true; h.attachShadow({ mode: 'open' }).innerHTML = `<style>${CM_SAMPLE.css}</style>${CM_SAMPLE.html}`; lay.appendChild(h); fit(); if (!sampleItems) { if (h.getBoundingClientRect().width) { readSample(h); return true; } st.innerHTML = ''; return; } }
     lay.appendChild(Object.assign(document.createElement('div'), { className: 'bxs' }));
   }
-  const area = b => b[2] * b[3];
-  lay.querySelector('.bxs').innerHTML = s.items.map((it, i) => [it, i]).filter(x => x[0].box && x[0].box[2] > 2).sort((a, b) => area(b[0].box) - area(a[0].box)).map(([it, i], z) => { const [g, n] = by[s.id + ':' + i] || []; if (!g || g.skip) return ''; const b = it.box, p = (v, t) => (Math.max(0, Math.min(1, v / t)) * 100).toFixed(2) + '%'; return `<button class="bx s-${g.st}${g.key === sel ? ' on' : ''}${flt && flt !== g.st ? ' dim' : ''}${b[0] > s.w * .02 && b[1] > s.h * .02 ? ' sh' : ''}" data-g="${E(g.key)}" title="${E(C[g.id].name + (it.label ? ': ' + it.label : ''))}" style="left:${p(b[0], s.w)};top:${p(b[1], s.h)};width:${p(b[2], s.w)};height:${p(b[3], s.h)};z-index:${z > 400 ? 3 : 1}">${n ? '' : `<span>${g.no}</span>`}${s.kind === 'sample' || s.img ? '' : `<em>${E(it.label || C[g.id].name)}</em>`}<b class="vh">${E(C[g.id].name)}</b></button>`; }).join('');
+  const area = b => b[2] * b[3]; $('#stage .lay').style.width = zoom * 100 + '%';
+  lay.querySelector('.bxs').innerHTML = s.items.map((it, i) => [it, i]).filter(x => x[0].box && x[0].box[2] > 2).sort((a, b) => area(b[0].box) - area(a[0].box)).map(([it, i], z) => { const [g, n] = by[s.id + ':' + i] || []; if (!g || g.skip) return ''; const b = it.box, p = (v, t) => (Math.max(0, Math.min(1, v / t)) * 100).toFixed(2) + '%'; return `<button class="bx s-${g.st}${g.key === sel ? ' on' : ''}${flt && flt !== g.st ? ' dim' : ''}${b[0] > s.w * .02 && b[1] > s.h * .02 ? ' sh' : ''}${b[2] < s.w * .05 ? (b[0] > s.w * .82 ? ' sm sl' : ' sm') : ''}" data-g="${E(g.key)}" title="${E(C[g.id].name + (it.label ? ': ' + it.label : ''))}" style="left:${p(b[0], s.w)};top:${p(b[1], s.h)};width:${p(b[2], s.w)};height:${p(b[3], s.h)};z-index:${z > 400 ? 3 : 1}">${n && b[2] < s.w * .08 ? '' : `<span>${g.no} ${E(C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name)}</span>`}${s.kind === 'sample' || s.img ? '' : `<em>${E(it.label || C[g.id].name)}</em>`}<b class="vh">${E(C[g.id].name)}</b></button>`; }).join('');
   $('#stagefoot').textContent = s.kind === 'sample' ? 'An invented product screen.' : s.img ? 'Read automatically, so check it before you rely on it.' : 'Outline of the scanned page.'; fit();
 }
-function fit() { const h = $('#stage .cv'); if (h) h.style.transform = `scale(${$('#stage').clientWidth / CM_SAMPLE.w})`; }
+let zoom = 1; const urls = {};
+function setZoom(z) { const st = $('#stage'), l = st.querySelector('.lay'); if (!l) return; z = Math.max(1, Math.min(5, z)); const cx = (st.scrollLeft + st.clientWidth / 2) / l.offsetWidth, cy = (st.scrollTop + st.clientHeight / 2) / l.offsetHeight; zoom = z; l.style.width = z * 100 + '%'; st.scrollLeft = cx * l.offsetWidth - st.clientWidth / 2; st.scrollTop = cy * l.offsetHeight - st.clientHeight / 2; zui(); fit(); }
+function zui() { $('#zval').textContent = Math.round(zoom * 100) + '%'; $('#zout').disabled = $('#zfit').disabled = zoom <= 1; $('#zin').disabled = zoom >= 5; }
+/* bring the chosen element into view, closer if it is tiny */
+function focusBox() { const st = $('#stage'); let b = st.querySelector('.bx.on'); if (!b) return; if (b.offsetWidth < 110 && b.offsetHeight < 60 && zoom < 2) { setZoom(2); b = st.querySelector('.bx.on'); } const x = b.offsetLeft + b.offsetWidth / 2, y = b.offsetTop + b.offsetHeight / 2; st.scrollTo({ left: x - st.clientWidth / 2, top: y - st.clientHeight / 2, behavior: 'smooth' }); }
+/* the real element, cut from the screenshot */
+function crop(g) {
+  const [sid, i] = String(g.idx[0]).split(':'), s = S.screens.find(s => s.id === sid), b = s && s.items[i] && s.items[i].box; if (!s || !s.img || !b) return M.glyph(g.id);
+  if (!urls[sid]) { const [h, d] = s.img.split(','), bin = atob(d), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); urls[sid] = URL.createObjectURL(new Blob([a], { type: h.slice(5, h.indexOf(';')) })); }
+  const k = Math.min(88 / b[2], 52 / b[3], 1.6), n = v => v.toFixed(1); return `<span class="crop"><i style="width:${n(b[2] * k)}px;height:${n(b[3] * k)}px;background-image:url(${urls[sid]});background-size:${n(s.w * k)}px ${n(s.h * k)}px;background-position:${n(-b[0] * k)}px ${n(-b[1] * k)}px"></i></span>`;
+}
+function fit() { const h = $('#stage .cv'); if (h) h.style.transform = `scale(${h.parentNode.clientWidth / CM_SAMPLE.w})`; }
 const ro = new ResizeObserver(fit); ro.observe($('#stage'));
 function readSample(host) {
   const k = () => host.getBoundingClientRect(), o = M.liveOpts(window), b = o.box, root = host.shadowRoot.querySelector('.pg');
@@ -94,7 +104,7 @@ function readSample(host) {
 }
 function list(gs) {
   const t = $('#find').value.trim().toLowerCase(), v = gs.filter(g => (!flt || g.st === flt) && (!t || (title(g) + ' ' + g.from + ' ' + g.labels.join(' ')).toLowerCase().includes(t)));
-  $('#list').innerHTML = v.map(g => `<div class="g${g.key === sel ? ' open' : ''}" data-g="${E(g.key)}"${g.skip ? ' style="opacity:.6"' : ''}><button aria-expanded="${g.key === sel}"><span class="no s-${g.st}"${g.skip ? ' style="background:var(--line2)"' : ''}>${g.no}</span>${M.glyph(g.id)}<span><span class="nm">${E(title(g))}</span><span class="fr">${g.n > 1 ? g.n + ' of these' + (g.labels.length ? ': ' : '') : ''}${E(g.labels.slice(0, 3).join(', ') || (g.n > 1 ? '' : C[g.id].use))}</span></span><span class="st">${{ decide: 'Quick question', custom: 'No direct match', carbon: 'Already Carbon', skip: 'Ignored' }[g.st] || ''}</span></button>${g.key === sel ? detail(g) : ''}</div>`).join('') || `<div class="none">${gs.length ? 'Nothing fits this filter.' : 'No interface elements found here. If this is a full page, check that the markup was included.'}</div>`;
+  $('#list').innerHTML = v.map(g => `<div class="g${g.key === sel ? ' open' : ''}" data-g="${E(g.key)}"${g.skip ? ' style="opacity:.6"' : ''}><button aria-expanded="${g.key === sel}"><span class="no s-${g.st}"${g.skip ? ' style="background:var(--line2)"' : ''}>${g.no}</span>${crop(g)}<span><span class="nm">${E(title(g))}</span><span class="fr">${g.n > 1 ? g.n + ' of these' + (g.labels.length ? ': ' : '') : ''}${E(g.labels.slice(0, 3).join(', ') || (g.n > 1 ? '' : C[g.id].use))}</span><span class="st">${{ decide: 'Quick question', custom: 'No direct match', carbon: 'Already Carbon', skip: 'Ignored' }[g.st] || ''}</span></span></button>${g.key === sel ? detail(g) : ''}</div>`).join('') || `<div class="none">${gs.length ? 'Nothing fits this filter.' : 'No interface elements found here. If this is a full page, check that the markup was included.'}</div>`;
 }
 function sure(n) { return n >= 88 ? 'Strong evidence' : n >= 74 ? 'Good evidence' : n >= 60 ? 'Some evidence' : 'A guess from its shape'; }
 let ask = {};
@@ -110,7 +120,7 @@ function detail(g) {
   <div class="row">${c.doc ? `<a class="b t" style="background:var(--bg);color:var(--link)" href="${c.doc}" target="_blank" rel="noopener">${c.pkg === 'r' ? 'Usage guidance' : 'Documentation'}</a>` : ''}${g.skip || g.set ? '<button class="b g" data-act="reset">Undo my choice</button>' : ''}</div></div>`;
 }
 function pick(key, v) { snap(); if (v) S.picks[key] = v; else delete S.picks[key]; delete ask[key]; render(); toast(v ? (v.skip ? 'Ignored.' : 'Saved as ' + C[v.id].name + '.') : 'Back to the suggestion.', true); }
-function open(key, scroll) { sel = sel === key && !scroll ? null : key; render(); if (scroll) { const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest' }); } }
+function open(key, scroll) { sel = sel === key && !scroll ? null : key; render(); if (sel && !scroll) { focusBox(); const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } if (scroll) { const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest' }); } }
 
 /* ---------- plan ---------- */
 const FM = { md: ['Paste into a doc, ticket or pull request.', 'carbon-mapping.md'], csv: ['Opens in Excel or Google Sheets.', 'carbon-mapping.csv'], ai: ['For a coding assistant. Works best with Carbon MCP connected.', 'carbon-brief.md'], json: ['Paste it back under Live product to restore this project.', 'carbon-project.json'] };
@@ -239,6 +249,10 @@ document.addEventListener('click', e => {
   if (t.id === 'sample') { sampleOn = true; panel(''); render(); scrollTo(0, 0); return $('#rt').focus({ preventScroll: true }); }
   if (t.id === 'other') { const o = $('#ways'); o.hidden = !o.hidden; t.setAttribute('aria-expanded', !o.hidden); return o.hidden && panel('shot'); }
   if (t.id === 'more') { panel('shot'); render(); return scrollTo(0, 0); }
+  if (t.id === 'names') { const off = $('#stage').classList.toggle('bare'); t.textContent = off ? 'Show names' : 'Hide names'; return; }
+  if (t.id === 'zin') return setZoom(zoom + .5);
+  if (t.id === 'zout') return setZoom(zoom - .5);
+  if (t.id === 'zfit') return setZoom(1);
   if (t.id === 'back') { panel(''); return render(); }
   if (t.id === 'reset') { const had = S.screens.length; if (had) snap(); S.screens = []; S.picks = had ? {} : S.picks; S.active = 'all'; sampleOn = false; sel = null; flt = ''; panel(''); render(); scrollTo(0, 0); return had && toast('Results cleared.', true); }
   if (d.kit) return kit(d.kit, t.closest('.pane').querySelector('.kitmsg'));
