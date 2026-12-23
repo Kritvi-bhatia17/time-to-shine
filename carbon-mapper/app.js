@@ -41,7 +41,8 @@ const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).sli
 
 /* ---------- groups ---------- */
 const sample = () => ({ id: 'sample', name: 'Sample screen', kind: 'sample', w: CM_SAMPLE.w, h: CM_SAMPLE.h, items: sampleItems || [] });
-const all = () => S.screens.length ? S.screens : [sample()];
+let sampleOn = false, adding = false;
+const all = () => S.screens.length ? S.screens : sampleOn ? [sample()] : [];
 const shown = () => { const a = all(); return S.active === 'all' && a.length > 1 ? a : [a.find(s => s.id === S.active) || a[0]]; };
 function groups(scr) {
   const items = []; scr.forEach(s => s.items.forEach((it, i) => items.push({ ...it, i: s.id + ':' + i, where: it.where ? (scr.length > 1 ? s.name + ', ' : '') + it.where : scr.length > 1 ? s.name : '' })));
@@ -56,16 +57,18 @@ let now = [];
 
 /* ---------- map view ---------- */
 function render() {
+  const home = adding || !all().length; $('#home').hidden = !home; $('#results').hidden = home; $('#back').hidden = !(adding && all().length); if (home) { save(); return; }
   const scr = shown(), gs = ordered(groups(scr)); gs.forEach((g, i) => g.no = i + 1); now = gs;
   const live = gs.filter(g => !g.skip), tot = live.reduce((a, g) => a + g.n, 0), a = all();
-  $('#scr').innerHTML = (a.length > 1 ? `<button data-s="all" aria-pressed="${scr.length > 1}">All screens (${a.length})</button>` : '') + a.map(s => `<button data-s="${E(s.id)}" aria-pressed="${scr.length === 1 && scr[0].id === s.id}">${E(s.name)}</button>`).join('') + (S.screens.length && scr.length === 1 ? '<button id="delscr" style="margin-left:auto">Remove this screen</button>' : '');
-  const cnt = {}; live.forEach(g => cnt[g.st] = (cnt[g.st] || 0) + g.n); const ks = ['set', 'ready', 'decide', 'custom', 'carbon'].filter(k => cnt[k]);
-  if (flt && !cnt[flt]) flt = '';
-  $('#sum').innerHTML = `<div class="big"><b>${tot}</b> ${tot === 1 ? 'element' : 'elements'}, <b>${live.length}</b> ${live.length === 1 ? 'mapping' : 'mappings'}</div><div class="bar" aria-hidden="true">${ks.map(k => `<i class="s-${k}" style="flex:${cnt[k]}"></i>`).join('')}</div><div class="flt" role="group" aria-label="Filter by status">${ks.map(k => `<button data-k="${k}" aria-pressed="${flt === k}"><i class="s-${k}"></i>${STAT[k]} ${live.filter(g => g.st === k).length}</button>`).join('')}</div>`;
+  $('#scr').hidden = a.length < 2; $('#scr').innerHTML = a.length < 2 ? '' : `<button data-s="all" aria-pressed="${scr.length > 1}">All screens</button>` + a.map(s => `<button data-s="${E(s.id)}" aria-pressed="${scr.length === 1 && scr[0].id === s.id}">${E(s.name)}</button>`).join('') + (scr.length === 1 ? '<button id="delscr" style="margin-left:auto">Remove this screen</button>' : '');
+  const ask = live.filter(g => g.st === 'decide').length; if (!ask) flt = '';
+  $('#rt').textContent = sampleOn && !S.screens.length ? 'Sample results' : 'Your components';
+  $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '');
+  $('#findbox').hidden = gs.length < 40 && !$('#find').value;
   if (stage(scr, gs)) return; list(gs);
   const unk = {}; scr.forEach(s => Object.entries(s.unknown || {}).forEach(([k, v]) => unk[k] = (unk[k] || 0) + v)); const u = Object.keys(unk);
   $('#unk').innerHTML = u.length ? `<div class="msg" style="margin-top:16px"><strong>Not recognised:</strong> ${u.slice(0, 30).map(k => `<code>${E(k)}</code>`).join(', ')}${u.length > 30 ? ' and ' + (u.length - 30) + ' more' : ''}. These are your own components, so the name alone does not say what they are. Paste their source to map what is inside.</div>` : '';
-  plan(); save();
+  save();
 }
 function stage(scr, gs) {
   const s = scr[0], box = $('#stagebox'), st = $('#stage'), has = scr.length === 1 && s.w && s.items.some(i => i.box) || s.img || s.kind === 'sample';
@@ -80,7 +83,7 @@ function stage(scr, gs) {
   }
   const area = b => b[2] * b[3];
   lay.querySelector('.bxs').innerHTML = s.items.map((it, i) => [it, i]).filter(x => x[0].box && x[0].box[2] > 2).sort((a, b) => area(b[0].box) - area(a[0].box)).map(([it, i], z) => { const [g, n] = by[s.id + ':' + i] || []; if (!g || g.skip) return ''; const b = it.box, p = (v, t) => (Math.max(0, Math.min(1, v / t)) * 100).toFixed(2) + '%'; return `<button class="bx s-${g.st}${g.key === sel ? ' on' : ''}${flt && flt !== g.st ? ' dim' : ''}${b[0] > s.w * .02 && b[1] > s.h * .02 ? ' sh' : ''}" data-g="${E(g.key)}" title="${E(C[g.id].name + (it.label ? ': ' + it.label : ''))}" style="left:${p(b[0], s.w)};top:${p(b[1], s.h)};width:${p(b[2], s.w)};height:${p(b[3], s.h)};z-index:${z > 400 ? 3 : 1}">${n ? '' : `<span>${g.no}</span>`}${s.kind === 'sample' || s.img ? '' : `<em>${E(it.label || C[g.id].name)}</em>`}<b class="vh">${E(C[g.id].name)}</b></button>`; }).join('');
-  $('#stagefoot').innerHTML = `<span class="sm">${s.kind === 'sample' ? 'Invented example. Add your own above to replace it.' : s.local ? 'Read from the image in your browser. Check the results, because a still image cannot show behaviour.' : s.img ? 'Positions are the AI tool’s estimate.' : 'Outline of the scanned page.'}</span>`; fit();
+  $('#stagefoot').textContent = s.kind === 'sample' ? 'An invented product screen.' : s.img ? 'Read automatically, so check it before you rely on it.' : 'Outline of the scanned page.'; fit();
 }
 function fit() { const h = $('#stage .cv'); if (h) h.style.transform = `scale(${$('#stage').clientWidth / CM_SAMPLE.w})`; }
 const ro = new ResizeObserver(fit); ro.observe($('#stage'));
@@ -91,7 +94,7 @@ function readSample(host) {
 }
 function list(gs) {
   const t = $('#find').value.trim().toLowerCase(), v = gs.filter(g => (!flt || g.st === flt) && (!t || (title(g) + ' ' + g.from + ' ' + g.labels.join(' ')).toLowerCase().includes(t)));
-  $('#list').innerHTML = v.map(g => `<div class="g${g.key === sel ? ' open' : ''}" data-g="${E(g.key)}"${g.skip ? ' style="opacity:.6"' : ''}><button aria-expanded="${g.key === sel}"><span class="no s-${g.st}"${g.skip ? ' style="background:var(--line2)"' : ''}>${g.no}</span>${M.glyph(g.id)}<span><span class="nm">${E(title(g))}</span><span class="fr">${g.n > 1 ? g.n + ' × ' : ''}<code>${E(g.from)}</code>${g.labels[0] ? ' “' + E(g.labels[0]) + '”' : ''}</span></span><span class="st">${STAT[g.st]}</span></button>${g.key === sel ? detail(g) : ''}</div>`).join('') || `<div class="none">${gs.length ? 'Nothing fits this filter.' : 'No interface elements found here. If this is a full page, check that the markup was included.'}</div>`;
+  $('#list').innerHTML = v.map(g => `<div class="g${g.key === sel ? ' open' : ''}" data-g="${E(g.key)}"${g.skip ? ' style="opacity:.6"' : ''}><button aria-expanded="${g.key === sel}"><span class="no s-${g.st}"${g.skip ? ' style="background:var(--line2)"' : ''}>${g.no}</span>${M.glyph(g.id)}<span><span class="nm">${E(title(g))}</span><span class="fr">${g.n > 1 ? g.n + ' of these' + (g.labels.length ? ': ' : '') : ''}${E(g.labels.slice(0, 3).join(', ') || (g.n > 1 ? '' : C[g.id].use))}</span></span><span class="st">${{ decide: 'Quick question', custom: 'No direct match', carbon: 'Already Carbon', skip: 'Ignored' }[g.st] || ''}</span></button>${g.key === sel ? detail(g) : ''}</div>`).join('') || `<div class="none">${gs.length ? 'Nothing fits this filter.' : 'No interface elements found here. If this is a full page, check that the markup was included.'}</div>`;
 }
 function sure(n) { return n >= 88 ? 'Strong evidence' : n >= 74 ? 'Good evidence' : n >= 60 ? 'Some evidence' : 'A guess from its shape'; }
 let ask = {};
@@ -100,12 +103,11 @@ function detail(g) {
   const alts = g.alts.concat(g.id !== g.orig ? g.orig : []).filter((a, i, r) => a !== g.id && r.indexOf(a) === i);
   return `<div class="det">
   ${node && !g.set && !g.skip && g.carbon !== 'v11' ? `<div class="ask"><p>${E(node[0])}</p><div class="ans">${node[1].map(([l, to]) => `<button data-to="${to}"><span>${E(l)}</span><small>${to[0] === '>' ? 'One more question' : E(C[to].name)}</small></button>`).join('')}</div></div>` : ''}
-  <div><p>${E(c.use)}</p>${c.pkg === 'p' ? '<p class="sm">Comes from @carbon/ibm-products, not the core package.</p>' : ''}${g.carbon === 'v10' ? '<p class="sm">This already uses Carbon v10, so it needs a version upgrade and not a new component.</p>' : ''}</div>
-  <div><h3>Why this match</h3><ul>${g.why.map(w => `<li>${E(w)}</li>`).join('')}</ul><p class="sm">${sure(g.conf)}.${g.where.filter(Boolean).length ? ' Found at ' + E(Array.from(new Set(g.where.filter(Boolean))).slice(0, 6).join('; ')) + (g.where.length > 6 ? ' and more' : '') + '.' : ''}</p></div>
-  <div><h3>Watch for</h3><ul>${[c.watch].concat(g.id === g.orig ? g.notes : []).filter(Boolean).map(w => `<li>${E(w)}</li>`).join('')}</ul></div>
-  ${sn ? `<div><h3 style="margin-bottom:8px">Starter code</h3><div class="sn"><pre><code>${E(sn)}</code></pre><button class="cp" data-copy>Copy</button></div></div>` : ''}
-  <div><h3>Use something else</h3><div class="alt">${alts.slice(0, 5).map(a => `<button data-pick="${a}">${M.glyph(a)}${E(C[a].pkg === 'x' ? cap(a.replace('-', ' ')) : C[a].name)}</button>`).join('')}</div><label class="k" for="any" style="margin-top:12px">Any component</label><select class="f" id="any" style="background:var(--bg)"><option value="">Choose</option>${Object.values(C).map(x => `<option value="${x.id}">${E(x.pkg === 'x' ? cap(x.id.replace('-', ' ')) + ' (outside core)' : x.name)}</option>`).join('')}</select></div>
-  <div class="row">${g.skip || g.set ? '<button class="b t" data-act="reset">Use the suggestion again</button>' : `<button class="b" data-act="ok">Confirm ${E(c.pkg === 'x' ? 'this' : c.name)}</button><button class="b g" data-act="skip">Not a component</button>`}${c.doc ? `<a class="b g" href="${c.doc}" target="_blank" rel="noopener">${c.pkg === 'r' ? 'Usage guidance' : 'Documentation'}</a>` : ''}</div></div>`;
+  <div><p>${E(c.use)}</p>${c.pkg === 'p' ? '<p class="sm">Comes from @carbon/ibm-products, not the core package.</p>' : ''}${g.carbon === 'v10' ? '<p class="sm">This already uses Carbon v10, so it needs a version upgrade and not a new component.</p>' : ''}<p class="sm" style="margin-top:6px">${E([c.watch].concat(g.id === g.orig ? g.notes : []).filter(Boolean).join(' '))}</p></div>
+  <div>${sn ? `<details><summary>Code</summary><div class="sn"><pre><code>${E(sn)}</code></pre><button class="cp" data-copy>Copy</button></div></details>` : ''}
+  <details><summary>Not right? Change it</summary><div class="alt">${alts.slice(0, 4).map(a => `<button data-pick="${a}">${M.glyph(a)}${E(C[a].pkg === 'x' ? cap(a.replace('-', ' ')) : C[a].name)}</button>`).join('')}</div><label class="k" for="any">Any other component</label><select class="f" id="any" style="background:var(--bg)"><option value="">Choose</option>${Object.values(C).map(x => `<option value="${x.id}">${E(x.pkg === 'x' ? cap(x.id.replace('-', ' ')) + ' (outside core)' : x.name)}</option>`).join('')}</select>${g.skip ? '' : '<button class="lnk" data-act="skip">This is not a component</button>'}</details>
+  <details><summary>Why this match</summary><ul>${g.why.map(w => `<li>${E(w)}</li>`).join('')}</ul><p class="sm">${sure(g.conf)}. Looks like: ${E(g.from)}.${g.where.filter(Boolean).length ? ' Found at ' + E(Array.from(new Set(g.where.filter(Boolean))).slice(0, 6).join('; ')) + '.' : ''}</p></details></div>
+  <div class="row">${c.doc ? `<a class="b t" style="background:var(--bg);color:var(--link)" href="${c.doc}" target="_blank" rel="noopener">${c.pkg === 'r' ? 'Usage guidance' : 'Documentation'}</a>` : ''}${g.skip || g.set ? '<button class="b g" data-act="reset">Undo my choice</button>' : ''}</div></div>`;
 }
 function pick(key, v) { snap(); if (v) S.picks[key] = v; else delete S.picks[key]; delete ask[key]; render(); toast(v ? (v.skip ? 'Ignored.' : 'Saved as ' + C[v.id].name + '.') : 'Back to the suggestion.', true); }
 function open(key, scroll) { sel = sel === key && !scroll ? null : key; render(); if (scroll) { const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest' }); } }
@@ -121,15 +123,8 @@ function text(f) {
   const open = gs.filter(g => g.st === 'decide');
   return `Migrate this interface to the Carbon Design System (v11, @carbon/react).\n\nUse the mapping below. Before writing code for each component, look up its current props and usage in Carbon MCP if it is connected, or in the Carbon docs if not. Keep existing behaviour, labels and data flow. Use Carbon tokens for colour, type and spacing.\n\n${rows}\n\nRules\n${Array.from(new Set(gs.filter(g => g.st !== 'carbon').map(g => `- ${C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name}: ${C[g.id].watch}`))).join('\n')}\n${open.length ? `\nNot settled yet. Ask me before you build these:\n${open.map(g => `- ${g.from}${g.labels[0] ? ' “' + p(g.labels[0]) + '”' : ''}: ${nm(g)}, or ${g.alts.slice(0, 2).map(a => C[a].name).join(' or ') || 'something else'}`).join('\n')}\n` : ''}`;
 }
-function plan() {
-  const gs = groups(all()).filter(g => !g.skip), d = gs.filter(g => g.st === 'decide').length, by = [0, 1, 2, 3].map(e => gs.filter(g => eff(g) === e)), mx = Math.max(1, ...by.map(b => b.length));
-  $('#plannote').textContent = S.screens.length ? (d ? d + (d === 1 ? ' mapping still needs a decision.' : ' mappings still need a decision.') : 'Every mapping is settled or a clear match.') : 'Showing the sample screen until you add your own.';
-  $('#effort').innerHTML = [[1, 'Same job, new props.'], [2, 'Different structure or behaviour.'], [3, 'Plan as its own piece of work.']].map(([e, t]) => `<div class="ef"><b>${EFF[e]}</b><i style="width:${by[e].length / mx * 100}%"></i><u>${by[e].length} ${by[e].length === 1 ? 'mapping' : 'mappings'}</u><span>${t}${by[e].length ? ' ' + E(Array.from(new Set(by[e].map(g => C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name))).slice(0, 7).join(', ')) + '.' : ''}</span></div>`).join('') + '<p class="sm" style="border-top:1px solid #393939;padding-top:12px">Effort is a typical size for each component, not an estimate for your code.</p>';
-  $$('#fmt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.fmt)); $('#out').value = text(S.fmt); $('#fmtnote').textContent = FM[S.fmt][0];
-}
-
 /* ---------- adding screens ---------- */
-function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); S.screens.push(s); S.active = s.id; sel = null; flt = ''; ask = {}; if (!quiet) { panel(''); render(); $('#scr').scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
+function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); S.screens.push(s); S.active = s.id; sel = null; flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
 const say = (el, t, bad) => { $(el).innerHTML = t ? `<div class="msg${bad ? ' bad' : ''}">${E(t)}</div>` : ''; };
 function addCode(src, name) { const r = M.scanCode(src, document); if (!r.items.length && !Object.keys(r.unknown).length) return false; addScreen({ name, kind: 'code', items: r.items, unknown: r.unknown }, true); return true; }
 function clean(p) {
@@ -142,7 +137,7 @@ function addImport(raw, box) {
   if (!d || d.tool !== 'carbon-mapper' || !Array.isArray(d.pages)) return say(box, 'That text did not come from the extension, the plugin or a saved project.', true);
   const ps = d.pages.slice(0, 60).map(clean).filter(p => p.items.length || Object.keys(p.unknown).length); if (!ps.length) return say(box, 'The scan is empty.', true);
   snap(); ps.forEach(p => addScreen(p, true)); if (d.picks) for (const k in d.picks) { const v = d.picks[k]; if (v && (v.skip === true || Object.hasOwn(C, v.id))) S.picks[k] = v.skip ? { skip: true } : { id: v.id }; }
-  if (ps.length > 1) S.active = 'all'; say(box, ''); $$('.imp').forEach(t => t.value = ''); panel(''); render(); $('#scr').scrollIntoView({ behavior: 'smooth' }); toast(ps.length + (ps.length === 1 ? ' screen added.' : ' screens added.'), true);
+  if (ps.length > 1) S.active = 'all'; say(box, ''); $$('.imp').forEach(t => t.value = ''); panel(''); render(); scrollTo(0, 0); toast(ps.length + (ps.length === 1 ? ' screen added.' : ' screens added.'), true);
 }
 
 /* ---------- screenshots ---------- */
@@ -167,31 +162,14 @@ function fromReply(r, im, name) {
   const p = clean({ name, kind: 'shot', w: im.w, h: im.h, items: (Array.isArray(a) ? a : []).filter(Boolean).map(i => ({ ...i, box: Array.isArray(i.box) && i.box.length === 4 ? [i.box[0] * im.w / 1000, i.box[1] * im.h / 1000, i.box[2] * im.w / 1000, i.box[3] * im.h / 1000] : null })) });
   p.img = im.img; return p;
 }
-/* Off claude.ai the page cannot call Claude, so the person carries the request over and the answer back */
-let hand = [];
-async function handoff(files) {
-  try { hand = []; for (const f of files) hand.push({ name: f.name.replace(/\.\w+$/, ''), im: await shrink(f) }); } catch (_) { return say('#shotmsg', 'That image could not be opened. Try a PNG or JPEG.', true); }
-  panel('shot'); handDraw();
-}
-function handDraw(err) {
-  const h = hand[0]; if (!h) { $('#shotmsg').innerHTML = ''; return; }
-  $('#shotmsg').innerHTML = `<div class="two"><div><img src="${h.im.img}" alt="${E(h.name)}" style="max-width:100%;max-height:300px;border:1px solid var(--line);display:block"><p class="sm" style="margin-top:6px">${E(h.name)}${hand.length > 1 ? `, first of ${hand.length}` : ''}</p></div><div><p style="margin-bottom:10px"><strong>One more step: an AI tool needs to read this image.</strong></p><ol style="margin-top:0"><li>Copy the instructions.</li><li>Open Claude, or another AI tool your company allows that reads images. Attach this screenshot and paste the instructions.</li><li>Copy its whole reply, paste it below, then choose “Add this screen”.</li></ol><div class="row"><button class="b" id="handcopy">Copy instructions</button><a class="b t" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div><label class="k" for="handin" style="margin-top:16px">Reply</label><textarea class="f" id="handin" rows="5" placeholder="The reply starts with [ and ends with ]"></textarea><button class="b" id="handadd" style="margin-top:10px">Add this screen</button>${err ? `<div class="msg bad" style="margin-top:10px" role="alert">${E(err)}</div>` : ''}</div></div>`;
-}
-function handAdd() {
-  const t = $('#handin').value, i = t.indexOf('['), j = t.lastIndexOf(']'); let r; try { r = JSON.parse(t.slice(i, j + 1)); } catch (_) {}
-  const fail = m => { handDraw(m); $('#handin').value = t; };
-  if (!t.trim()) return fail('The reply box is empty. This page cannot read the image by itself, so do steps 1 and 2 first, then paste what the AI tool sends back.');
-  if (!r) return fail('That reply is not complete. Copy all of it, from the first [ to the last ].'); const p = fromReply(r, hand[0].im, hand[0].name); if (!p.items.length) return fail('No components were found in that reply. Check that the screenshot was attached.');
-  hand.shift(); if (hand.length) { snap(); addScreen(p, true); panel('shot'); render(); handDraw(); toast('Screen added. Next: ' + hand[0].name + '.', true); } else { $('#shotmsg').innerHTML = ''; addScreen(p); toast('Screen added.', true); }
-}
 let chosen = [];
 async function choose1(files) {
   files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)); $('#shotfile').value = ''; if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return;
-  panel('shot'); chosen = chosen.concat(files).slice(0, 12); if (!HOSTED) CarbonReader.warm(); $('#shotmsg').innerHTML = ''; picks();
+  panel('shot'); render(); chosen = chosen.concat(files).slice(0, 12); if (!HOSTED) CarbonReader.warm(); $('#shotmsg').innerHTML = ''; picks();
 }
 function picks() {
   const b = $('#shotpick'); b.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); b.hidden = !chosen.length; if (!chosen.length) return b.innerHTML = '';
-  b.innerHTML = `<div class="thumbs">${chosen.map((f, i) => `<figure><img alt=""><figcaption>${E(f.name || 'Screenshot')}</figcaption><button data-drop="${i}" aria-label="Remove ${E(f.name || 'screenshot')}">✕</button></figure>`).join('')}</div><div class="row"><button class="b" id="submit">Submit${chosen.length > 1 ? ' ' + chosen.length + ' screenshots' : ''}</button>${HOSTED ? '' : '<button class="b g" id="useai">Use my own AI tool instead</button>'}</div>`;
+  b.innerHTML = `<div class="thumbs">${chosen.map((f, i) => `<figure><img alt=""><figcaption>${E(f.name || 'Screenshot')}</figcaption><button data-drop="${i}" aria-label="Remove ${E(f.name || 'screenshot')}">✕</button></figure>`).join('')}</div><div class="row"><button class="b" id="submit">Submit${chosen.length > 1 ? ' ' + chosen.length + ' screenshots' : ''}</button></div>`;
   b.querySelectorAll('img').forEach((im, i) => im.src = URL.createObjectURL(chosen[i]));
 }
 async function submit() {
@@ -201,13 +179,13 @@ async function submit() {
     const show = p => { $('#shotmsg').innerHTML = `<div class="prog"><p><strong>Finding components</strong>${files.length > 1 ? ` in ${n + 1} of ${files.length}` : ''}</p><div><i style="width:${Math.round(8 + p * 88)}%"></i></div></div>`; }; show(0);
     try { const im = await shrink(f, 2000); await new Promise(r => setTimeout(r, 30)); const r = await CarbonReader.read(im.canvas, show), p = clean({ name: (f.name || 'Screenshot').replace(/\.\w+$/, ''), kind: 'shot', w: im.w, h: im.h, items: r.items }); if (!p.items.length) { fails.push((f.name || 'The image') + ': no components found. Use a full-size screenshot of one screen'); continue; } p.img = im.img; p.local = true; if (!before) { snap(); before = true; } addScreen(p, true); done++; } catch (e) { fails.push((f.name || 'The image') + ': could not be read. Check your connection and try again'); }
   }
-  busy = null; say('#shotmsg', fails.length ? fails.join('. ') + '.' : '', true); if (!done) return; if (done > 1) S.active = 'all'; if (!fails.length) panel(''); render(); $('#scr').scrollIntoView({ behavior: 'smooth' }); toast(done > 1 ? done + ' screens mapped.' : 'Screen mapped.', true);
+  busy = null; say('#shotmsg', fails.length ? fails.join('. ') + '.' : '', true); if (!done) return; if (done > 1) S.active = 'all'; if (!fails.length) panel(''); render(); scrollTo(0, 0); toast(done > 1 ? done + ' screens mapped.' : 'Screen mapped.', true);
 }
 async function shots(files) {
   files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)).slice(0, 12); if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return;
-  panel('shot'); busy = new AbortController(); say('#shotmsg', 'Connecting to Claude.');
+  panel('shot'); render(); busy = new AbortController(); say('#shotmsg', 'Connecting to Claude.');
   try {
-    const sm = await caps.sample; const lim = sm && await sm.limits(); if (!sm || !lim.images) return say('#shotmsg', 'Claude is not available in this view, so images cannot be read. Open the page on claude.ai while signed in, or use one of the other three ways.', true);
+    const sm = await caps.sample; const lim = sm && await sm.limits(); if (!sm || !lim.images) return say('#shotmsg', 'Claude is not available in this view, so images cannot be read. Open the page on claude.ai while signed in, or use another way to start.', true);
     let done = 0, before = false; const fails = [];
     for (const [n, f] of files.entries()) {
       const t0 = Date.now(), tick = () => { $('#shotmsg').innerHTML = `<div class="msg row" style="justify-content:space-between"><span>Reading ${E(f.name)}${files.length > 1 ? ` (${n + 1} of ${files.length})` : ''}, ${Math.round((Date.now() - t0) / 1000)} seconds</span><button class="b g" id="stopshot">Stop</button></div>`; }; tick(); const iv = setInterval(tick, 1000);
@@ -216,7 +194,7 @@ async function shots(files) {
         if (!p.items.length) { fails.push(f.name + ': no components found'); continue; } if (!before) { snap(); before = true; } addScreen(p, true); done++;
       } catch (e) { if (busy.signal.aborted) break; if (e && e.code === 'not_granted') { fails.push('Permission to use Claude was not given'); break; } if (e && e.code === 'rate_limited') { fails.push('Claude is at its usage limit. Try again later'); break; } fails.push(f.name + ': could not be read'); } finally { clearInterval(iv); }
     }
-    say('#shotmsg', fails.length ? fails.join('. ') + '.' : '', true); if (done) { if (!fails.length) panel(''); render(); $('#scr').scrollIntoView({ behavior: 'smooth' }); }
+    say('#shotmsg', fails.length ? fails.join('. ') + '.' : '', true); if (done) { if (!fails.length) panel(''); render(); scrollTo(0, 0); }
   } catch (_) { say('#shotmsg', 'Something went wrong while reading the image. Try again.', true); } finally { busy = null; $('#shotfile').value = ''; }
 }
 
@@ -252,33 +230,34 @@ function look() {
 }
 
 /* ---------- events ---------- */
-function panel(p) { $$('#src button').forEach(b => { const on = b.dataset.p === p; b.setAttribute('aria-expanded', on); $('#p-' + b.dataset.p).hidden = !on; }); }
-function route() { const v = ['map', 'choose', 'lookup'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map'; ['map', 'choose', 'lookup'].forEach(x => $('#v-' + x).hidden = x !== v); $$('header nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (v === 'choose') choose(); if (v === 'lookup') look(); if (v === 'map') { if (!S.screens.length && !sampleItems) render(); fit(); } scrollTo(0, 0); }
+function panel(p) { adding = !!p; $$('[data-p]').forEach(b => { const on = b.dataset.p === p; b.setAttribute('aria-expanded', on); $('#p-' + b.dataset.p).hidden = !on; }); if (p && p !== 'shot') { $('#ways').hidden = false; $('#other').setAttribute('aria-expanded', 'true'); } }
+function route() { const v = ['map', 'choose', 'lookup'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map'; ['map', 'choose', 'lookup'].forEach(x => $('#v-' + x).hidden = x !== v); if (v === 'choose') choose(); if (v === 'lookup') look(); if (v === 'map') { render(); fit(); } scrollTo(0, 0); }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const t = e.target.closest('button,label'); if (!t) return; const d = t.dataset;
-  if (d.p) return panel(t.getAttribute('aria-expanded') === 'true' ? '' : d.p);
+  if (d.p) return panel(t.getAttribute('aria-expanded') === 'true' ? 'shot' : d.p);
+  if (t.id === 'sample') { sampleOn = true; panel(''); render(); scrollTo(0, 0); return $('#rt').focus({ preventScroll: true }); }
+  if (t.id === 'other') { const o = $('#ways'); o.hidden = !o.hidden; t.setAttribute('aria-expanded', !o.hidden); return o.hidden && panel('shot'); }
+  if (t.id === 'more') { panel('shot'); render(); return scrollTo(0, 0); }
+  if (t.id === 'back') { panel(''); return render(); }
+  if (t.id === 'reset') { const had = S.screens.length; if (had) snap(); S.screens = []; S.picks = had ? {} : S.picks; S.active = 'all'; sampleOn = false; sel = null; flt = ''; panel(''); render(); scrollTo(0, 0); return had && toast('Results cleared.', true); }
   if (d.kit) return kit(d.kit, t.closest('.pane').querySelector('.kitmsg'));
   if (d.imp) return addImport($('#' + d.imp).value.trim(), '#' + t.closest('.pane').id + ' .kitmsg');
   if (d.s) { S.active = d.s; sel = null; flt = ''; return render(); }
   if (d.k) { flt = flt === d.k ? '' : d.k; return render(); }
-  if (d.f) { S.fmt = d.f; save(); return plan(); }
+  if (d.out) return copy(text(d.out), t);
   if (d.guide) { guide = d.guide; path = []; return choose(); }
   if (d.step) { path = path.slice(0, +d.step); path[+d.step] = +d.j; choose(); return $('#gq').lastElementChild.scrollIntoView({ block: 'nearest' }); }
   if (d.look) { lookOpen = lookOpen === d.look ? '' : d.look; return look(); }
   if ('copy' in d) return copy(t.previousElementSibling.textContent, t);
-  if (t.id === 'copyout') return copy($('#out').value, t);
-  if (t.id === 'saveout') return put(FM[S.fmt][1], new Blob([$('#out').value], { type: 'text/plain' }));
-  if (t.id === 'handcopy') return copy(PROMPT(), t);
-  if (t.id === 'handadd') return handAdd();
+  if (t.id === 'saveout') return put(FM.csv[1], new Blob(['\ufeff' + text('csv')], { type: 'text/csv' }));
   if (t.id === 'submit') return submit();
-  if (t.id === 'useai') { const f = chosen; chosen = []; picks(); return handoff(f); }
   if (d.drop) { chosen.splice(+d.drop, 1); return picks(); }
   if (t.id === 'theme') { const v = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('carbon-mapper-theme', v); } catch (_) {} return theme(v); }
   if (t.id === 'stopshot') return busy && busy.abort();
   if (t.id === 'undo') { const u = undo.pop(); if (u) { Object.assign(S, JSON.parse(u)); $('#stage').innerHTML = ''; render(); } return $('#toast').hidden = true; }
   if (t.id === 'delscr') { const n = shown()[0]; snap(); S.screens = S.screens.filter(s => s !== n); S.active = 'all'; sel = null; render(); return toast('Screen removed.', true); }
-  if (t.id === 'mapcode') { const v = $('#code').value; if (!v.trim()) return say('#codemsg', 'Paste some markup first.', true); snap(); if (!addCode(v, 'Pasted code ' + (S.screens.filter(s => s.kind === 'code').length + 1))) return say('#codemsg', 'No interface elements found. Paste the markup or JSX, not only styles or logic.', true); say('#codemsg', ''); panel(''); render(); return $('#scr').scrollIntoView({ behavior: 'smooth' }); }
+  if (t.id === 'mapcode') { const v = $('#code').value; if (!v.trim()) return say('#codemsg', 'Paste some markup first.', true); snap(); if (!addCode(v, 'Pasted code ' + (S.screens.filter(s => s.kind === 'code').length + 1))) return say('#codemsg', 'No interface elements found. Paste the markup or JSX, not only styles or logic.', true); say('#codemsg', ''); panel(''); render(); return scrollTo(0, 0); }
   if (t.id === 'excode') { $('#code').value = REACT_EX; S.code = REACT_EX; return save(); }
   const g = t.closest('[data-g]'); if (!g) return; const key = g.dataset.g;
   if (t.classList.contains('bx')) return open(key, true);
@@ -288,18 +267,18 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('aria-expanded')) open(key);
 });
 document.addEventListener('change', async e => {
-  const t = e.target; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'sort') { S.sort = t.value; return render(); } if (t.id === 'shotfile') return choose1(t.files);
-  if (t.id === 'codefile') { const fs = Array.from(t.files).slice(0, 60); if (!fs.length) return; snap(); let n = 0; for (const f of fs) if (f.size < 2e6 && addCode(await f.text(), f.name)) n++; t.value = ''; if (!n) return say('#codemsg', 'No interface elements found in those files.', true); if (n > 1) S.active = 'all'; say('#codemsg', ''); panel(''); render(); toast(n + (n === 1 ? ' file mapped.' : ' files mapped.'), true); $('#scr').scrollIntoView({ behavior: 'smooth' }); }
+  const t = e.target; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'shotfile') return choose1(t.files);
+  if (t.id === 'codefile') { const fs = Array.from(t.files).slice(0, 60); if (!fs.length) return; snap(); let n = 0; for (const f of fs) if (f.size < 2e6 && addCode(await f.text(), f.name)) n++; t.value = ''; if (!n) return say('#codemsg', 'No interface elements found in those files.', true); if (n > 1) S.active = 'all'; say('#codemsg', ''); panel(''); render(); toast(n + (n === 1 ? ' file mapped.' : ' files mapped.'), true); scrollTo(0, 0); }
 });
 $('#find').addEventListener('input', () => list(now)); $('#lq').addEventListener('input', () => { lookOpen = ''; look(); }); $('#code').addEventListener('input', e => { S.code = e.target.value; save(); });
 $('label[for=codefile]').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#codefile').click(); } });
-const dz = $('#dropshot'); addEventListener('dragover', e => { if (Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); if ($('#p-shot').hidden && !$('#v-map').hidden) panel('shot'); dz.classList.add('on'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); }); addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); dz.classList.remove('on'); choose1(e.dataTransfer.files); } });
+const dz = $('#dropshot'); addEventListener('dragover', e => { if (Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); dz.classList.add('on'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); }); addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); location.hash = 'map'; dz.classList.remove('on'); choose1(e.dataTransfer.files); } });
 addEventListener('paste', e => { const f = Array.from(e.clipboardData.files || []).filter(f => /^image\//.test(f.type)); if (f.length && !$('#v-map').hidden) { e.preventDefault(); choose1(f); } });
 
 /* ---------- start ---------- */
 const theme = v => { document.documentElement.dataset.theme = v; const b = $('#theme'); b.hidden = false; b.textContent = v === 'dark' ? 'Light theme' : 'Dark theme'; };
-if (!HOSTED) { let v = 'light'; try { v = localStorage.getItem('carbon-mapper-theme') || 'light'; } catch (_) {} theme(v === 'dark' ? 'dark' : 'light'); $('#shotnote').textContent = 'Your images are read in this browser and are not uploaded anywhere.'; $('[data-p=shot] span').textContent = 'Upload and submit'; }
+if (!HOSTED) { let v = 'light'; try { v = localStorage.getItem('carbon-mapper-theme') || 'light'; } catch (_) {} theme(v === 'dark' ? 'dark' : 'light'); $('#shotnote').textContent = 'Your image stays in your browser. It is not uploaded anywhere.'; }
 const use = n => window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null); caps = { sample: use('sample'), downloads: use('downloads') }; caps.downloads.then(d => { if (d || !HOSTED) $('#saveout').hidden = false; });
-const start = d => { if (d && d.screens) load(d); else try { load(JSON.parse(localStorage.getItem(KEY))); } catch (_) {} $('#code').value = S.code || ''; $('#sort').value = S.sort; render(); route(); if (!S.screens.length) panel('shot'); };
+const start = d => { if (d && d.screens) load(d); else try { load(JSON.parse(localStorage.getItem(KEY))); } catch (_) {} $('#code').value = S.code || ''; S.sort = 'n'; render(); route(); };
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => S); if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 }

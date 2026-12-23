@@ -3,7 +3,7 @@
 <title>Carbon component mapper</title>
 <script>if(!window.claude&&!/claude/.test(location.hostname))try{document.documentElement.dataset.theme=localStorage.getItem('carbon-mapper-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23161616' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%234589ff' stroke-width='3' d='M7 9h8v8H7zM17 15h8v8h-8z'/%3E%3C/svg%3E">
-<meta name="claude:search" content="A tool that maps an existing product's interface to Carbon Design System components. Add screenshots, a live page scan, a Figma scan or pasted code, then review each match, answer short questions to choose between similar components, and export a migration plan. Black, white and blue layout with a numbered screen beside a list of matches. Also called a component audit, UI inventory or design system migration helper.">
+<meta name="claude:search" content="A simple tool that matches an existing product's interface to Carbon Design System components. Upload a screenshot and submit to see each element numbered on the image beside its suggested Carbon component. Live pages, Figma files and code also work, and a sample shows how it looks. Plain white page with blue accents. Also called a component audit, UI inventory or design system migration helper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono&display=swap">
 <style>
@@ -25,75 +25,63 @@ label.k{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:#161616;color:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid #393939}header .wrap{display:flex;align-items:stretch;min-height:48px;flex-wrap:wrap}header b{font-weight:600;font-size:14px;align-self:center;margin-right:24px}
-header nav{display:flex}header nav a{color:#c6c6c6;text-decoration:none;font-size:14px;padding:0 16px;display:flex;align-items:center;min-height:48px;border-bottom:3px solid transparent;border-top:3px solid transparent}header #theme{margin-left:auto;background:none;border:0;color:#c6c6c6;font-size:14px;padding:0 16px;min-height:48px}header #theme:hover{background:#353535;color:#fff}header nav a:hover{background:#353535;color:#fff}header nav a[aria-current]{color:#fff;border-bottom-color:#4589ff}
-@media(max-width:520px){header b{width:100%;padding-top:10px}header nav{margin-left:-16px}}
+header{background:#161616;color:#fff}header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:48px}header a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;line-height:48px}#theme{background:none;border:0;color:#c6c6c6;font-size:14px;min-height:48px;padding:0 16px;margin-right:-16px}#theme:hover{color:#fff}
 </style>
-<header><div class="wrap"><b>Carbon component mapper</b><nav aria-label="Main"><a href="#map" data-v="map">Map</a><a href="#choose" data-v="choose">Choose</a><a href="#lookup" data-v="lookup">Look up</a></nav><button id="theme" hidden>Dark theme</button></div></header>
+<header><div class="wrap"><a href="#map">Carbon component mapper</a><button id="theme" hidden>Dark theme</button></div></header>
 
 <main id="v-map">
 <style>
-.top{padding-block:28px 20px}.top p{color:var(--ink2);margin-top:8px;max-width:62ch}
-.src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.src button{background:var(--l1);border:0;padding:14px 16px;text-align:left;display:grid;grid-template-columns:32px 1fr;gap:2px 12px;align-items:start;min-height:76px}.src button:hover{background:var(--hov)}.src button[aria-expanded=true]{background:var(--bg);box-shadow:inset 0 3px var(--blue)}.src svg{width:28px;grid-row:span 2;fill:none;stroke:var(--link);stroke-width:1.6;margin-top:2px}.src strong{font-weight:600}.src span{font-size:14px;color:var(--ink2);line-height:1.35}
-@media(max-width:900px){.src{grid-template-columns:1fr 1fr}}@media(max-width:480px){.src button{grid-template-columns:1fr;padding:12px}.src svg{display:none}}
-.pane{border:1px solid var(--line);border-top:0;padding:20px;display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 32px}.pane ol{margin:10px 0 14px;padding-left:20px}.pane li{margin-bottom:6px}
-.drop{border:1px dashed var(--line2);padding:28px 20px;text-align:center;background:var(--l1);display:block;cursor:pointer}.drop.on{border-color:var(--blue);background:var(--hov)}.drop b{color:var(--link);font-weight:400}
-.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.thumbs figure{margin:0;width:200px;position:relative;border:1px solid var(--line);background:var(--l1)}.thumbs img{width:100%;height:120px;object-fit:cover;object-position:top left;display:block}.thumbs figcaption{font-size:13px;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumbs button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:#161616;color:#fff}#shotpick .b{min-width:160px}.prog p{margin-bottom:8px}.prog div{height:8px;background:var(--l2)}.prog i{display:block;height:8px;background:var(--blue);transition:width .3s}
+#home{max-width:720px;margin:auto;padding:clamp(40px,9vh,96px) 16px 72px}#home h1{margin-bottom:12px}#home>p{color:var(--ink2)}.top{padding-block:40px 20px}.top p{color:var(--ink2);margin-top:8px;max-width:62ch}
+.drop{border:1px dashed var(--line2);padding:52px 20px;text-align:center;background:var(--l1);display:block;cursor:pointer;margin-top:28px}.drop:hover,.drop.on{border-color:var(--blue);background:var(--hov)}.drop b{display:block;color:var(--link);font-weight:400;font-size:20px;margin-bottom:4px}#shotfile:focus-visible+*,.drop:focus-within{outline:2px solid var(--foc)}
+#shotpick,#shotmsg:not(:empty){margin-top:20px}.ways{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}.lnk{border:0;background:none;color:var(--link);padding:10px 0;text-decoration:underline;text-underline-offset:3px;min-height:44px}.lnk:hover{color:var(--ink)}
+.pane{margin-top:20px;border-top:1px solid var(--line);padding-top:24px;display:grid;gap:16px}.two{display:grid;gap:24px}.pane ol{margin:10px 0 14px;padding-left:20px}.pane li{margin-bottom:6px}.pane h3{font-size:20px;font-weight:400}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.thumbs figure{margin:0;width:200px;position:relative;border:1px solid var(--line);background:var(--l1)}.thumbs img{width:100%;height:120px;object-fit:cover;object-position:top left;display:block}.thumbs figcaption{font-size:13px;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumbs button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:#161616;color:#fff}#shotpick .b{min-width:200px}
+.prog p{margin-bottom:8px}.prog div{height:8px;background:var(--l2)}.prog i{display:block;height:8px;background:var(--blue);transition:width .3s}
 .msg{padding:12px 16px;background:var(--l1);border-left:3px solid var(--ok);font-size:14px}.msg.bad{border-color:var(--no)}
 </style>
-<div class="wrap">
-<div class="top"><h1>Map your product to Carbon</h1><p>Show it what you have today. It finds each interface element, suggests the matching Carbon component and asks a short question when two could fit.</p></div>
-<div class="src" id="src">
-<button data-p="shot" aria-expanded="false" aria-controls="p-shot"><svg viewBox="0 0 28 28"><path d="M3 5h22v18H3zM3 19l7-7 5 5 3-3 7 6"/><circle cx="18" cy="10" r="2"/></svg><strong>Screenshots</strong><span>Claude reads the image</span></button>
-<button data-p="live" aria-expanded="false" aria-controls="p-live"><svg viewBox="0 0 28 28"><path d="M3 5h22v18H3zM3 10h22M6 7.5h1M9 7.5h1"/><path d="M12 13l8 4-3.500 1-1 3.500z"/></svg><strong>Live product</strong><span>Browser extension</span></button>
-<button data-p="figma" aria-expanded="false" aria-controls="p-figma"><svg viewBox="0 0 28 28"><path d="M7 3v22M21 3v22M3 7h22M3 21h22"/></svg><strong>Figma file</strong><span>Plugin, or exported frames</span></button>
-<button data-p="code" aria-expanded="false" aria-controls="p-code"><svg viewBox="0 0 28 28"><path d="M10 7l-7 7 7 7M18 7l7 7-7 7"/></svg><strong>Source code</strong><span>HTML, React, Vue, Angular</span></button>
-</div>
-<section class="pane" id="p-shot" hidden>
-<label class="drop" id="dropshot" for="shotfile"><b>Choose screenshots</b>, drop them here, or paste one<br><span class="sm">PNG, JPEG or WebP. One screen per image works best.</span></label><input type="file" id="shotfile" class="vh" accept="image/png,image/jpeg,image/webp" multiple>
-<div id="shotpick" hidden></div><div id="shotmsg" role="status"></div><p class="sm" id="shotnote">Images go to Claude to be read and count toward your Claude usage. Everything else here runs in your browser. Hide customer data first.</p></section>
+<section id="home">
+<button class="lnk" id="back" hidden>Back to results</button>
+<h1>Map your product to Carbon</h1><p>Upload a screen from your product. See which Carbon component to use for each part.</p>
+<label class="drop" id="dropshot" for="shotfile"><b>Upload a screenshot</b><span class="sm">or drop or paste it here</span></label><input type="file" id="shotfile" class="vh" accept="image/png,image/jpeg,image/webp" multiple>
+<div id="shotpick" hidden></div><div id="shotmsg" role="status"></div>
+<div class="ways"><button class="b t" id="sample">See a sample</button><button class="lnk" id="other" aria-expanded="false" aria-controls="ways">Other ways to start</button></div>
+<div class="ways" id="ways" hidden style="margin-top:8px"><button class="lnk" data-p="live">Live product</button><button class="lnk" data-p="figma">Figma file</button><button class="lnk" data-p="code">Code</button></div>
 <section class="pane" id="p-live" hidden><div class="two"><div><h3>Scan a running product</h3><ol><li>Download the extension and unzip it.</li><li>In Chrome or Edge, open the extensions page and turn on Developer mode.</li><li>Choose “Load unpacked” and select the folder.</li><li>Open your product, click the extension, then “Add this page”. Repeat for each screen.</li><li>Copy the scan and paste it here.</li></ol><button class="b" data-kit="extension">Download the extension</button><p class="sm" style="margin-top:12px">It works behind a sign-in, and nothing leaves your computer until you copy it.</p></div><div><label class="k" for="imp1">Scan from the extension</label><textarea class="f imp" id="imp1" rows="8" placeholder="Paste the copied scan"></textarea><button class="b" style="margin-top:10px" data-imp="imp1">Add scan</button></div></div><div class="kitmsg" role="status"></div></section>
 <section class="pane" id="p-figma" hidden><div class="two"><div><h3>Scan the file with a plugin</h3><ol><li>Download the plugin and unzip it.</li><li>In the Figma desktop app, open Plugins, Development, “Import plugin from manifest”.</li><li>Select the frames to map, run the plugin and copy the scan.</li><li>Paste it here.</li></ol><button class="b" data-kit="figma">Download the Figma plugin</button><p class="sm" style="margin-top:12px">It reads component and layer names first, then shapes. No plugin access? Export the frames as PNG and use Screenshots.</p></div><div><label class="k" for="imp2">Scan from the plugin</label><textarea class="f imp" id="imp2" rows="8" placeholder="Paste the copied scan"></textarea><button class="b" style="margin-top:10px" data-imp="imp2">Add scan</button></div></div><div class="kitmsg" role="status"></div></section>
 <section class="pane" id="p-code" hidden><div><label class="k" for="code">Paste a page or component</label><textarea class="f" id="code" rows="10" spellcheck="false" placeholder="&lt;button class=&quot;btn btn-primary&quot;&gt;Save&lt;/button&gt;"></textarea></div><div class="row"><button class="b" id="mapcode">Map this code</button><label class="b t" for="codefile" tabindex="0">Open files</label><input type="file" id="codefile" class="vh" multiple accept=".html,.htm,.jsx,.tsx,.js,.ts,.vue,.svelte"><button class="b g" id="excode">Use a React example</button></div><div id="codemsg" role="status"></div></section>
-</div>
+<p class="sm" id="shotnote" style="margin-top:28px">Claude reads your image, which counts toward your Claude usage. Hide customer data first.</p>
+</section>
 
 <style>
-.scr{display:flex;gap:2px;overflow-x:auto;margin-top:24px;border-bottom:1px solid var(--line)}.scr button{flex:none;border:0;border-bottom:3px solid transparent;background:none;padding:0 14px;min-height:44px;color:var(--ink2);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scr button[aria-pressed=true]{color:var(--ink);border-color:var(--blue);font-weight:600}.scr button:hover{background:var(--hov)}
-.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center;padding-block:18px}.sum .big{font-size:20px;line-height:1.25}.big b{font-weight:600}
-.bar{display:flex;height:12px;gap:2px}.bar i{display:block;min-width:4px}.flt{display:flex;flex-wrap:wrap;gap:4px 4px;grid-column:2;margin-left:-10px}.flt button{border:0;background:none;padding:0 10px;min-height:36px;font-size:14px;display:flex;gap:8px;align-items:center}.flt button:hover{background:var(--hov)}.flt button[aria-pressed=true]{background:var(--l2)}.flt i{width:10px;height:10px}
-.s-ready{background:var(--ok)}.s-decide{background:var(--ask)}.s-custom{background:var(--no)}.s-carbon,.s-set{background:var(--done)}
-@media(max-width:700px){.sum{grid-template-columns:minmax(0,1fr)}.flt{grid-column:1}}
-.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:40px}.work.solo{grid-template-columns:minmax(0,1fr)}
+#results{padding-block:28px 72px}.rh{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:20px}.rh h1{font-size:28px;font-weight:400}.rh p{color:var(--ink2)}.rh .lnk{padding:0;min-height:32px}
+.scr{display:flex;gap:2px;overflow-x:auto;margin-bottom:20px;border-bottom:1px solid var(--line)}.scr button{flex:none;border:0;border-bottom:3px solid transparent;background:none;padding:0 14px;min-height:44px;color:var(--ink2);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scr button[aria-pressed=true]{color:var(--ink);border-color:var(--blue);font-weight:600}.scr button:hover{background:var(--hov)}
+.s-ready,.s-set,.s-carbon{background:var(--blue)}.s-decide{background:var(--ask)}.s-custom{background:var(--no)}
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;}.work.solo{grid-template-columns:minmax(0,1fr);max-width:820px}
 @media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1001px){#stagebox{position:sticky;top:64px}}
 .stage{position:relative;background:var(--l1);overflow:hidden;border:1px solid var(--line)}.stage .cv{position:absolute;left:0;top:0;transform-origin:0 0}.stage img{width:100%;display:block}
 .stage.tall{max-height:calc(100vh - 150px);overflow-y:auto}.lay{position:relative}
 .bx{position:absolute;border:1.5px solid var(--c);background:transparent;padding:0;--c:#0f62fe}.bx:hover,.bx.on{background:color-mix(in srgb,var(--c) 22%,transparent);z-index:4!important}.bx.on{border-width:3px}.bx.dim{opacity:.25}.bx span{position:absolute;left:-1.5px;top:-1.5px;font:600 11px/16px "IBM Plex Sans",sans-serif;background:var(--c);color:#fff;min-width:16px;padding:0 4px;text-align:center}.bx.sh span{transform:translate(-60%,-45%)}.bx em{position:absolute;inset:0;overflow:hidden;font:11px/1.2 "IBM Plex Sans",sans-serif;padding:3px 4px 0 22px;text-align:left;color:var(--ink2);white-space:nowrap}
-.bx.s-decide{--c:#b28600;background:none}.bx.s-custom{--c:#da1e28;background:none}.bx.s-carbon,.bx.s-set{--c:#198038;background:none}.bx.s-ready{background:none}
+.bx.s-decide{--c:#b28600;background:none}.bx.s-custom{--c:#da1e28;background:none}.bx.s-carbon,.bx.s-set{background:none}.bx.s-ready{background:none}
 .bx.s-ready:hover,.bx.s-decide:hover,.bx.s-custom:hover,.bx.s-set:hover,.bx.on{background:color-mix(in srgb,var(--c) 22%,transparent)!important}
 .tools{display:flex;gap:8px;margin-bottom:8px}.tools .f{flex:1}.tools select{flex:0 1 170px}
 .g{border-top:1px solid var(--line)}#list>.g:last-child{border-bottom:1px solid var(--line)}
-.g>button{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:24px 72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 8px;min-height:64px}.g>button:hover{background:var(--hov)}.g.open>button{background:var(--l1)}.g .no{font-size:13px;color:#fff;text-align:center;line-height:22px;height:22px;font-weight:600;padding:0 2px}.g .glyph{width:72px;height:45px}
-.g .nm{font-weight:600;line-height:1.3}.g .fr{font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.g .st{font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap}
+.g>button{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:24px 64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 8px;min-height:64px}.g>button:hover{background:var(--hov)}.g.open>button{background:var(--l1)}.g .no{font-size:13px;color:#fff;text-align:center;line-height:22px;height:22px;font-weight:600;padding:0 2px}.g .glyph{width:64px;height:40px}
+.g .nm{font-weight:600;line-height:1.3}.g .fr{font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.g .st{font-size:13px;color:var(--ink);text-align:right;white-space:nowrap}
 @media(max-width:480px){.g>button{grid-template-columns:24px 52px minmax(0,1fr)}.g .glyph{width:52px;height:34px}.g .st{grid-column:3;text-align:left}}
-.det{background:var(--l1);padding:4px 16px 20px;display:grid;gap:18px}.ask{border:1px solid var(--ask);padding:14px 16px;background:var(--bg)}.ask p{font-weight:600;margin-bottom:10px}.ans{display:grid;gap:6px}.ans button{border:1px solid var(--line2);background:var(--bg);text-align:left;padding:9px 12px;min-height:44px;display:flex;gap:12px;justify-content:space-between;align-items:center}.ans button:hover{border-color:var(--blue);background:var(--hov)}.ans small{font-size:13px;color:var(--link);text-align:right}
+.det details{border-top:1px solid var(--line);padding-top:4px}.det summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link)}.det summary::before{content:"+";width:20px}.det details[open] summary::before{content:"–"}.det details>*+*{margin-bottom:12px}.det{background:var(--l1);padding:4px 16px 20px;display:grid;gap:18px}.ask{border:1px solid var(--ask);padding:14px 16px;background:var(--bg)}.ask p{font-weight:600;margin-bottom:10px}.ans{display:grid;gap:6px}.ans button{border:1px solid var(--line2);background:var(--bg);text-align:left;padding:9px 12px;min-height:44px;display:flex;gap:12px;justify-content:space-between;align-items:center}.ans button:hover{border-color:var(--blue);background:var(--hov)}.ans small{font-size:13px;color:var(--link);text-align:right}
 .det ul{margin:4px 0 0;padding-left:18px}.det li{margin-bottom:3px}.alt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.alt button{border:1px solid var(--line2);background:var(--bg);padding:6px 10px 6px 8px;display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}.alt button:hover{background:var(--hov);border-color:var(--blue)}.alt .glyph{width:40px;height:25px}
 .sn{position:relative;background:light-dark(#fff,#161616);border:1px solid var(--line)}.sn pre{padding:14px 80px 14px 14px;max-height:340px;overflow:auto;line-height:1.5}.cp{position:absolute;right:0;top:0;min-height:40px;font-size:13px;border:0;background:var(--l2);padding:0 14px}.cp:hover{background:var(--hov)}
+.take{margin-top:36px;border-top:1px solid var(--line);padding-top:20px}
 .none{padding:40px 20px;text-align:center;background:var(--l1)}
 </style>
-<div class="wrap">
+<section class="wrap" id="results" hidden>
+<div class="rh"><div><h1 id="rt" tabindex="-1">Your components</h1><p id="sum"></p></div><div class="row"><button class="b t" id="more">Add another screen</button><button class="b g" id="reset">Start again</button></div></div>
 <div class="scr" id="scr" role="group" aria-label="Screens"></div>
-<div class="sum" id="sum"></div>
-<div class="work" id="work"><div id="stagebox"><div class="stage" id="stage"></div><div class="row" id="stagefoot" style="justify-content:space-between;margin-top:6px"></div></div>
-<div><div class="tools"><label class="vh" for="find">Filter matches</label><input class="f" id="find" type="search" placeholder="Filter matches"><label class="vh" for="sort">Sort by</label><select class="f" id="sort"><option value="n">Most used</option><option value="s">Needs a decision</option><option value="e">Hardest first</option><option value="p">Page order</option></select></div><div id="list"></div><div id="unk"></div></div></div>
-</div>
-
-<style>
-.plan{background:#161616;color:#f4f4f4;padding-block:44px;color-scheme:dark}.plan h2{margin-bottom:6px}.plan .sm{color:#c6c6c6}.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px 48px;margin-top:24px}@media(max-width:900px){.pl{grid-template-columns:minmax(0,1fr)}}
-.ef{display:grid;grid-template-columns:5em minmax(0,1fr) 7em;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid #393939}.ef i{height:14px;background:#4589ff;display:block;min-width:3px}.ef b{font-weight:600}.ef span{font-size:14px;color:#c6c6c6;grid-column:1/-1}.ef u{white-space:nowrap;text-decoration:none;text-align:right}
-.fmt{display:flex;flex-wrap:wrap}.fmt button{border:0;background:#262626;color:#c6c6c6;padding:0 16px;min-height:44px;border-top:3px solid transparent}.fmt button[aria-pressed=true]{background:#393939;color:#fff;border-color:#4589ff}.f.out{background:#262626;border:0;width:100%;color:#f4f4f4;height:280px}
-</style>
-<section class="plan"><div class="wrap"><h2>Your migration plan</h2><p class="sm" id="plannote"></p><div class="pl"><div id="effort"></div><div><div class="fmt" id="fmt" role="group" aria-label="Format"><button data-f="md">Table</button><button data-f="csv">Spreadsheet</button><button data-f="ai">Brief for an AI tool</button><button data-f="json">Project file</button></div><label class="vh" for="out">Plan text</label><textarea class="f out" id="out" readonly></textarea><div class="row" style="margin-top:12px"><button class="b" id="copyout">Copy</button><button class="b t" id="saveout" hidden style="color:#fff;border-color:#fff">Download</button><span class="sm" id="fmtnote"></span></div></div></div></div></section>
+<div class="work" id="work"><div id="stagebox"><div class="stage" id="stage"></div><p class="sm" id="stagefoot" style="margin-top:6px"></p></div>
+<div><div id="findbox" style="margin-bottom:8px"><label class="vh" for="find">Filter results</label><input class="f" id="find" type="search" placeholder="Filter results"></div><div id="list"></div><div id="unk"></div></div></div>
+<div class="row take"><button class="b" data-out="md">Copy results</button><button class="b t" id="saveout" hidden>Download spreadsheet</button><button class="b g" data-out="ai">Copy a brief for an AI tool</button></div>
+</section>
 </main>
 
 <main id="v-choose" hidden>
@@ -113,6 +101,6 @@ header nav{display:flex}header nav a{color:#c6c6c6;text-decoration:none;font-siz
 <div class="wrap lk"><div class="top" style="padding-bottom:0"><h1>Look up a component</h1><p>Type what your team calls it, such as snackbar, drawer or typeahead.</p></div><label class="vh" for="lq">Component name</label><input class="f" id="lq" type="search" placeholder="snackbar"><div id="cat"></div></div>
 </main>
 <style>footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:var(--ink2)}</style>
-<footer><div class="wrap">Checked against @carbon/react 1.123.0 and @carbon/ibm-products 2.105.0. An independent helper, not an official IBM or Carbon tool. Confirm choices against the linked guidance.</div></footer>
-<script src="core.js?v=7d0768bd"></script><script src="reader.js?v=7d0768bd"></script><script src="sample.js?v=7d0768bd"></script><script src="app.js?v=7d0768bd"></script>
+<footer><div class="wrap"><p style="margin-bottom:8px"><a href="#choose">Help me choose a component</a> &nbsp; <a href="#lookup">Look up a component</a></p>An independent helper, not an official IBM or Carbon tool. Checked against @carbon/react 1.123.0.</div></footer>
+<script src="core.js?v=596f2744"></script><script src="reader.js?v=596f2744"></script><script src="sample.js?v=596f2744"></script><script src="app.js?v=596f2744"></script>
 </body></html>
