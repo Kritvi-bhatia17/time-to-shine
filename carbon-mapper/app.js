@@ -37,18 +37,17 @@ let sel = null, flt = '', undo = [], sampleItems = null, caps = {}, busy = null,
 /* ---------- history: every mapping is kept in this browser until the person deletes it ---------- */
 const idb = new Promise((ok, no) => { const r = indexedDB.open('carbon-mapper', 1); r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); }).catch(() => null);
 async function tx(mode, f) { const d = await idb; if (!d) throw new Error('no store'); return new Promise((ok, no) => { const t = d.transaction(['meta', 'data'], mode), out = f(t.objectStore('meta'), t.objectStore('data')); t.oncomplete = () => ok(out && out.result); t.onerror = t.onabort = () => no(t.error); }); }
-const tab = v => { try { if (v === undefined) return sessionStorage.getItem(KEY); v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch (_) { return null; } };
 let hist = [], histAll = false, timer = 0, lastSave = '', warned = false, chain = Promise.resolve();
 const stamp = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const count = p => p.screens.reduce((a, s) => a + s.items.length, 0);
 async function thumb(src) { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'), k = Math.max(320 / im.naturalWidth, 200 / im.naturalHeight); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, im.naturalWidth * k, im.naturalHeight * k); return c.toDataURL('image/jpeg', .7); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ code: S.code })); } catch (_) {} clearTimeout(timer); if (S.id) timer = setTimeout(flush, 250); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ code: S.code })); } catch (_) {} clearTimeout(timer); if (S.id) timer = setTimeout(flush, 40); };
 function flush() {
-  clearTimeout(timer); if (!S.id) return chain; const p = JSON.parse(JSON.stringify({ id: S.id, name: S.name, screens: S.screens, active: S.active, picks: S.picks })), key = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id)]);
+  clearTimeout(timer); if (!S.id) return chain; const p = JSON.parse(JSON.stringify({ id: S.id, name: S.name, screens: S.screens, active: S.active, picks: S.picks })), key = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id + s.items.length + ':' + s.rv)]);
   if (key === lastSave) return chain; lastSave = key;
   chain = chain.then(async () => {
     if (!p.screens.length) { await tx('readwrite', (m, d) => { m.delete(p.id); d.delete(p.id); }); hist = hist.filter(h => h.id !== p.id); return; }
-    const old = hist.find(h => h.id === p.id), src = (p.screens.find(s => s.img) || {}).img, h = { id: p.id, name: p.name, at: Date.now(), n: count(p), screens: p.screens.length, src: p.screens[0].id, thumb: old && old.src === p.screens[0].id ? old.thumb : src ? await thumb(src).catch(() => '') : '' };
+    const old = hist.find(h => h.id === p.id), src = (p.screens.find(s => s.img) || {}).img, h = { id: p.id, name: p.name, at: Date.now(), n: count(p), learn: lessons(p), screens: p.screens.length, src: p.screens[0].id, thumb: old && old.src === p.screens[0].id ? old.thumb : src ? await thumb(src).catch(() => '') : '' };
     await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = [h].concat(hist.filter(x => x.id !== p.id));
   }).then(past).catch(() => { lastSave = ''; if (!warned) { warned = true; toast('This could not be saved to your history. Your browser may be full or in private mode.'); } });
   return chain;
@@ -58,14 +57,16 @@ function past() {
   $('#pastlist').innerHTML = some.map(h => `<li><button data-open="${E(h.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(h.thumb) ? `<img src="${h.thumb}" alt="">` : `<span class="nopic"></span>`}<strong>${E(h.name)}</strong><span>${E(new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</span></button><button data-del="${E(h.id)}" aria-label="Delete ${E(h.name)}">✕</button></li>`).join(''); $('#pastall').hidden = histAll || l.length <= 3; $('#pastall').textContent = `Show all ${l.length}`;
 }
 /* leave the current mapping, which is already kept, and go back to the upload page */
-function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], picks: {}, active: 'all' }); undo = []; sampleOn = false; sel = null; some.clear(); flt = ''; ask = {}; tab(''); }
+function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], picks: {}, active: 'all' }); undo = []; sampleOn = false; sel = null; some.clear(); flt = ''; ask = {}; }
+/* the title goes back to the upload page; the work is already in Recent */
+function goHome() { if (busy) return toast('Wait for the current screenshot to finish.'); chosen = []; picks(); drawMode(false); fresh(); panel('shot'); panel(''); $('#ways').hidden = true; $('#other').setAttribute('aria-expanded', 'false'); $('#shotmsg').innerHTML = ''; if (location.hash && location.hash !== '#map') location.hash = 'map'; else render(); scrollTo(0, 0); }
 async function openPast(id, quiet) {
   if (busy) return toast('Wait for the current screenshot to finish.'); await flush(); let p; try { p = await tx('readonly', (m, d) => d.get(id)); } catch (_) {}
-  if (!p || !Array.isArray(p.screens)) return quiet || toast('That one could not be opened.'); fresh(); Object.assign(S, p); lastSave = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id)]); tab(id); panel(''); $('#stage').innerHTML = ''; render(); if (!quiet) scrollTo(0, 0);
+  if (!p || !Array.isArray(p.screens)) return quiet || toast('That one could not be opened.'); fresh(); Object.assign(S, p); lastSave = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id + s.items.length + ':' + s.rv)]); panel(''); $('#stage').innerHTML = ''; render(); if (!quiet) scrollTo(0, 0);
 }
 async function delPast(id) {
   const h = hist.find(h => h.id === id); let p; try { p = await tx('readonly', (m, d) => d.get(id)); await tx('readwrite', (m, d) => { m.delete(id); d.delete(id); }); } catch (_) { return toast('That could not be deleted. Try again.'); }
-  hist = hist.filter(x => x.id !== id); if (S.id === id) { lastSave = ''; Object.assign(S, { id: '', screens: [], picks: {} }); tab(''); } past(); toast('Deleted from your history.', true); back = async () => { await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = hist.concat(h).sort((a, b) => b.at - a.at); past(); };
+  hist = hist.filter(x => x.id !== id); if (S.id === id) { lastSave = ''; Object.assign(S, { id: '', screens: [], picks: {} }); } past(); toast('Deleted from your history.', true); back = async () => { await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = hist.concat(h).sort((a, b) => b.at - a.at); past(); };
 }
 let back = null;
 const load = d => { if (d && Array.isArray(d.screens)) { Object.assign(S, d); S.picks = S.picks || {}; } };
@@ -106,8 +107,9 @@ function render() {
   $('#scr').hidden = a.length < 2; $('#scr').innerHTML = a.length < 2 ? '' : `<button data-s="all" aria-pressed="${scr.length > 1}">All screens</button>` + a.map(s => `<button data-s="${E(s.id)}" aria-pressed="${scr.length === 1 && scr[0].id === s.id}">${E(s.name)}</button>`).join('') + (scr.length === 1 ? '<button id="delscr" style="margin-left:auto">Remove this screen</button>' : '');
   const ask = live.filter(g => g.st === 'decide').length; if (!ask) flt = '';
   const smp = !S.screens.length; $('#rt').hidden = !smp; $('#name').parentNode.hidden = smp; if (!smp && document.activeElement !== $('#name')) $('#name').value = S.name;
-  $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '');
+  $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '') + ((n => n ? ` ${n} matched from your past corrections.` : '')(scr.reduce((a, s) => a + s.items.filter(i => i.learned).length, 0))) + (!HOSTED && scr.length === 1 && scr[0].kind === 'shot' && scr[0].img && scr[0].rv !== RV ? ' The reader has improved since. <button class="lnk" id="again">Read again</button>' : '');
   $('#findbox').hidden = gs.length < 40 && !$('#find').value;
+  $('#fixes').hidden = !scr.some(s => s.items.some((it, i) => it.added || (v => v && (v.skip || v.id !== it.id))(S.picks[s.id + ':' + i])));
   if (stage(scr, gs)) return; list(gs);
   const unk = {}; scr.forEach(s => Object.entries(s.unknown || {}).forEach(([k, v]) => unk[k] = (unk[k] || 0) + v)); const u = Object.keys(unk);
   $('#unk').innerHTML = u.length ? `<div class="msg" style="margin-top:16px"><strong>Not recognised:</strong> ${u.slice(0, 30).map(k => `<code>${E(k)}</code>`).join(', ')}${u.length > 30 ? ' and ' + (u.length - 30) + ' more' : ''}. These are your own components, so the name alone does not say what they are. Paste their source to map what is inside.</div>` : '';
@@ -115,7 +117,7 @@ function render() {
 }
 function stage(scr, gs) {
   const s = scr[0], box = $('#stagebox'), st = $('#stage'), has = scr.length === 1 && s.w && s.items.some(i => i.box) || s.img || s.kind === 'sample';
-  const on = scr.length === 1 && !!has; box.hidden = !on; $('#work').classList.toggle('solo', !on); if (!on) return;
+  const on = scr.length === 1 && !!has; box.hidden = !on; $('#addel').hidden = !s.img; if (draw && !(on && s.img)) drawMode(false); $('#work').classList.toggle('solo', !on); if (!on) return;
   const by = {}; gs.forEach(g => g.idx.forEach((i, n) => by[i] = [g, n]));
   let lay = st.querySelector('.lay'); if (!lay || lay.dataset.s !== s.id) {
     zoom = 1; zui(); st.innerHTML = `<div class="lay" data-s="${E(s.id)}" style="aspect-ratio:${+s.w || 4}/${+s.h || 3}"></div>`; lay = st.firstChild;
@@ -133,8 +135,8 @@ function zui() { $('#zval').textContent = Math.round(zoom * 100) + '%'; $('#zout
 /* bring the chosen element into view, closer if it is tiny */
 function focusBox() { const st = $('#stage'); const the = () => st.querySelector('.bx.me[data-i="' + lastPick + '"]') || st.querySelector('.bx.me') || st.querySelector('.bx.on'); let b = the(); if (!b) return; if (b.offsetWidth < 110 && b.offsetHeight < 60 && zoom < 2) { setZoom(2); b = the(); } const x = b.offsetLeft + b.offsetWidth / 2, y = b.offsetTop + b.offsetHeight / 2; st.scrollTo({ left: x - st.clientWidth / 2, top: y - st.clientHeight / 2, behavior: 'smooth' }); }
 /* the real element, cut from the screenshot */
-function crop(at, id) {
-  const [sid, i] = String(at).split(':'), s = S.screens.find(s => s.id === sid), b = s && s.items[i] && s.items[i].box; if (!s || !s.img || !b) return id ? M.glyph(id) : '';
+function crop(at, id) { const [sid, i] = String(at).split(':'), s = S.screens.find(s => s.id === sid), b = s && s.items[i] && s.items[i].box; return !s || !s.img || !b ? id ? M.glyph(id) : '' : cropBox(s, b); }
+function cropBox(s, b) { const sid = s.id;
   if (!urls[sid]) { const [h, d] = s.img.split(','), bin = atob(d), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); urls[sid] = URL.createObjectURL(new Blob([a], { type: h.slice(5, h.indexOf(';')) })); }
   const k = Math.min(88 / b[2], 52 / b[3], 1.6), n = v => v.toFixed(1); return `<span class="crop"><i style="width:${n(b[2] * k)}px;height:${n(b[3] * k)}px;background-image:url(${urls[sid]});background-size:${n(s.w * k)}px ${n(s.h * k)}px;background-position:${n(-b[0] * k)}px ${n(-b[1] * k)}px"></i></span>`;
 }
@@ -185,18 +187,19 @@ function text(f) {
   const scr = all(), gs = ordered(groups(scr)).filter(g => !g.skip), nm = g => C[g.id].pkg === 'x' ? name(g.id) + ': ' + C[g.id].name : title(g), w = g => Array.from(new Set(g.where.filter(Boolean))).slice(0, 8).join('; '), p = s => String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
   if (f === 'json') return JSON.stringify({ tool: 'carbon-mapper', version: 1, pages: scr.map(({ img, id, ...s }) => s), picks: S.picks }, null, 1);
   if (f === 'csv') { const q = s => { s = String(s == null ? '' : s); if (/^[=+\-@]/.test(s) && !s.startsWith('@carbon/')) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; return [['Current element', 'Example', 'Uses', 'Carbon component', 'Package', 'Effort', 'Status', 'Watch for', 'Where', 'Guidance']].concat(gs.map(g => [g.from, g.labels[0], g.n, nm(g), { r: '@carbon/react', p: '@carbon/ibm-products', x: '' }[C[g.id].pkg], EFF[eff(g)] || 'None', STAT[g.st], C[g.id].watch, w(g), C[g.id].doc])).map(r => r.map(q).join(',')).join('\n'); }
+  if (f === 'fix') return 'Corrections to the Carbon component mapper\n\n' + scr.flatMap(s => s.items.map((it, i) => { const v = S.picks[s.id + ':' + i]; return it.added ? `- Missed: ${it.label || 'no label'}, should be ${name((v || it).id || it.id)}` : v && !v.auto && (v.skip || v.id !== it.id) ? `- Wrong: ${it.label || 'no label'} (${it.from}), read as ${name(it.id)}, should be ${v.skip ? 'ignored' : name(v.id)}` : ''; })).filter(Boolean).join('\n');
   const rows = '| Current element | Uses | Carbon component | Effort | Status |\n|---|---|---|---|---|\n' + gs.map(g => `| \`${p(g.from)}\`${g.labels[0] ? ' “' + p(g.labels[0]) + '”' : ''} | ${g.n} | ${p(nm(g))} | ${EFF[eff(g)] || 'None'} | ${STAT[g.st]} |`).join('\n');
   if (f === 'md') return `# Carbon mapping\n\n${scr.map(s => s.name).join(', ')}\n\n${rows}\n\n## Watch for\n\n${Array.from(new Set(gs.filter(g => g.st !== 'carbon').map(g => `- **${C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name}**: ${C[g.id].watch}`))).join('\n')}\n`;
   const open = gs.filter(g => g.st === 'decide');
   return `Migrate this interface to the Carbon Design System (v11, @carbon/react).\n\nUse the mapping below. Before writing code for each component, look up its current props and usage in Carbon MCP if it is connected, or in the Carbon docs if not. Keep existing behaviour, labels and data flow. Use Carbon tokens for colour, type and spacing.\n\n${rows}\n\nRules\n${Array.from(new Set(gs.filter(g => g.st !== 'carbon').map(g => `- ${C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name}: ${C[g.id].watch}`))).join('\n')}\n${open.length ? `\nNot settled yet. Ask me before you build these:\n${open.map(g => `- ${g.from}${g.labels[0] ? ' “' + p(g.labels[0]) + '”' : ''}: ${nm(g)}, or ${g.alts.slice(0, 2).map(a => C[a].name).join(' or ') || 'something else'}`).join('\n')}\n` : ''}`;
 }
 /* ---------- adding screens ---------- */
-function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); if (!S.id) { S.id = uid(); tab(S.id); S.name = /^(image|screenshot|screen ?shot.*|pasted code 1)$/i.test(s.name) ? (s.kind === 'code' ? 'Code' : 'Screenshot') + ', ' + stamp(Date.now()) : s.name; } S.screens.push(s); S.active = s.id; sel = null; some.clear(); flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
+function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); if (!S.id) { S.id = uid(); S.name = /^(image|screenshot|screen ?shot.*|pasted code 1)$/i.test(s.name) ? (s.kind === 'code' ? 'Code' : 'Screenshot') + ', ' + stamp(Date.now()) : s.name; } S.screens.push(s); S.active = s.id; sel = null; some.clear(); flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
 const say = (el, t, bad) => { $(el).innerHTML = t ? `<div class="msg${bad ? ' bad' : ''}">${E(t)}</div>` : ''; };
 function addCode(src, name) { const r = M.scanCode(src, document); if (!r.items.length && !Object.keys(r.unknown).length) return false; addScreen({ name, kind: 'code', items: r.items, unknown: r.unknown }, true); return true; }
 function clean(p) {
   const s = (v, n) => String(v == null ? '' : v).slice(0, n), arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), num = v => Math.max(0, Math.min(1e5, +v || 0));
-  const items = arr(p.items, 3000).filter(i => i && Object.hasOwn(C, i.id)).map(i => ({ id: i.id, kind: s(i.kind, 20), from: s(i.from, 60) || 'element', label: s(i.label, 60), conf: Math.min(98, num(i.conf)), why: arr(i.why, 4).map(x => s(x, 160)), alts: arr(i.alts, 5).filter(a => Object.hasOwn(C, a) && a !== i.id), notes: arr(i.notes, 5).map(x => s(x, 200)), items: arr(i.items, 6).map(x => s(x, 40)), carbon: /^v1[01]$/.test(i.carbon) ? i.carbon : '', hue: /^(red|green|blue|magenta|gray)$/.test(i.hue) ? i.hue : '', where: s(i.where, 80), ...(Array.isArray(i.box) && i.box.length === 4 ? { box: i.box.map(num) } : {}) }));
+  const items = arr(p.items, 3000).filter(i => i && Object.hasOwn(C, i.id)).map(i => ({ id: i.id, kind: s(i.kind, 20), from: s(i.from, 60) || 'element', label: s(i.label, 60), conf: Math.min(98, num(i.conf)), why: arr(i.why, 4).map(x => s(x, 160)), alts: arr(i.alts, 5).filter(a => Object.hasOwn(C, a) && a !== i.id), notes: arr(i.notes, 5).map(x => s(x, 200)), items: arr(i.items, 6).map(x => s(x, 40)), carbon: /^v1[01]$/.test(i.carbon) ? i.carbon : '', hue: /^(red|green|blue|magenta|gray)$/.test(i.hue) ? i.hue : '', ...(Array.isArray(i.look) && i.look.length === 9 ? { look: i.look.map(Number) } : {}), where: s(i.where, 80), ...(Array.isArray(i.box) && i.box.length === 4 ? { box: i.box.map(num) } : {}) }));
   const unknown = {}; Object.entries(p.unknown || {}).slice(0, 100).forEach(([k, v]) => unknown[s(k, 60)] = num(v)); return { name: s(p.name, 60) || 'Scan', kind: ['code', 'shot', 'figma'].includes(p.kind) ? p.kind : 'scan', w: num(p.w), h: num(p.h), items, unknown };
 }
 function addImport(raw, box) {
@@ -241,10 +244,10 @@ function picks() {
 }
 async function submit() {
   if (busy || !chosen.length) return; const files = chosen; chosen = []; picks(); if (HOSTED) return shots(files);
-  busy = new AbortController(); const sig = busy.signal, fails = []; let done = 0, before = false;
+  busy = new AbortController(); await flush(); const sig = busy.signal, fails = []; let done = 0, before = false;
   for (const [n, f] of files.entries()) {
     const show = p => { $('#shotmsg').innerHTML = `<div class="prog"><p><strong>Finding components</strong>${files.length > 1 ? ` in ${n + 1} of ${files.length}` : ''}</p><div><i style="width:${Math.round(8 + p * 88)}%"></i></div></div>`; }; show(0);
-    try { const im = await shrink(f, 2000); await new Promise(r => setTimeout(r, 30)); const r = await CarbonReader.read(im.canvas, show), p = clean({ name: (f.name || 'Screenshot').replace(/\.\w+$/, ''), kind: 'shot', w: im.w, h: im.h, items: r.items }); if (!p.items.length) { fails.push((f.name || 'The image') + ': no components found. Use a full-size screenshot of one screen'); continue; } p.img = im.img; p.local = true; if (!before) { snap(); before = true; } addScreen(p, true); done++; } catch (e) { fails.push((f.name || 'The image') + ': could not be read. Check your connection and try again'); }
+    try { const im = await shrink(f, 2000); await new Promise(r => setTimeout(r, 30)); const r = await CarbonReader.read(im.canvas, show), p = clean({ name: (f.name || 'Screenshot').replace(/\.\w+$/, ''), kind: 'shot', w: im.w, h: im.h, items: r.items }); if (!p.items.length) { fails.push((f.name || 'The image') + ': no components found. Use a full-size screenshot of one screen'); continue; } p.img = im.img; p.local = true; p.rv = RV; p.u = r.unit; p.texts = r.texts.slice(0, 300); applyLessons(p); if (!before) { snap(); before = true; } addScreen(p, true); done++; } catch (e) { fails.push((f.name || 'The image') + ': could not be read. Check your connection and try again'); }
   }
   busy = null; say('#shotmsg', fails.length ? fails.join('. ') + '.' : '', true); if (!done) return; if (done > 1) S.active = 'all'; if (!fails.length) panel(''); render(); scrollTo(0, 0); toast(done > 1 ? done + ' screens mapped.' : 'Screen mapped.', true);
 }
@@ -265,6 +268,52 @@ async function shots(files) {
   } catch (_) { say('#shotmsg', 'Something went wrong while reading the image. Try again.', true); } finally { busy = null; $('#shotfile').value = ''; }
 }
 
+/* ---------- remembering corrections ----------
+   Lessons are drawn from the saved history, so undoing a choice or deleting a screen also forgets it */
+const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const alike = (a, b) => { if (!a || !b) return !a && !b; const d = i => Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); return Math.abs(a[0] - b[0]) < 5 && d(2) < 16 && d(5) < 70 && Math.abs(a[8] - b[8]) < .22; };
+function lessons(p) {
+  const out = []; for (const s of p.screens) { if (s.kind !== 'shot') continue; s.items.forEach((it, i) => { const v = p.picks[s.id + ':' + i], to = v ? v.skip ? '' : v.id : it.id;
+    if (it.added) { if (v && v.skip) return; const b = it.box, t = (s.texts || []).filter(t => t[1] >= b[0] - 4 && t[1] + t[3] <= b[0] + b[2] + 4 && t[2] >= b[1] - 4 && t[2] + t[4] <= b[1] + b[3] + 4 && norm(t[0]).length > 3).slice(0, 6); if (t.length) out.push({ add: to, label: it.label, u: s.u || 1, box: b, texts: t }); return; }
+    if (!v || v.auto || to === it.id) return; const twins = s.items.filter((o, k) => k !== i && o.id === it.id && alike(o.look, it.look) && ((p.picks[s.id + ':' + k] || {}).id || o.id) !== to); out.push({ was: it.id, to, label: norm(it.label), look: it.look, exact: !to || twins.length > 0 || !it.look }); }); }
+  return out.slice(-80);
+}
+const LEAF = /^(file-uploader|date-picker|time-picker|dropdown|combo-box|multi-select|select|number-input|search|password-input|text-input|text-area|slider|tag|button|icon-button|menu-button|overflow-menu|combo-button|toggle|pagination|pagination-nav|breadcrumb|progress-indicator|inline-notification|toast|callout|content-switcher|code-snippet|avatar|chart|empty-state)$/;
+const within = (a, b) => a && b && a[0] + a[2] / 2 > b[0] && a[0] + a[2] / 2 < b[0] + b[2] && a[1] + a[3] / 2 > b[1] && a[1] + a[3] / 2 < b[1] + b[3] && a[2] * a[3] < b[2] * b[3];
+function applyLessons(p) {
+  let n = 0; const L = hist.flatMap(h => h.learn || []);
+  for (const l of L) if (l.add) { const hit = l.texts.map(t => [t, (p.texts || []).find(x => norm(x[0]) === norm(t[0]))]).filter(h => h[1]); if (!hit.length || hit.length < Math.min(2, l.texts.length) && norm(hit[0][0][0]).length < 9) continue; const [o, x] = hit[0], k = (p.u || 1) / l.u, b = [x[1] - (o[1] - l.box[0]) * k, x[2] - (o[2] - l.box[1]) * k, l.box[2] * k, l.box[3] * k].map(Math.round);
+      const same = p.items.find(i => i.box && Math.abs(i.box[0] - b[0]) + Math.abs(i.box[1] - b[1]) < 60 * (p.u || 1) && Math.abs(i.box[2] - b[2]) < b[2] * .3 && Math.abs(i.box[3] - b[3]) < b[3] * .3); if (same) { if (same.id !== l.add) { Object.assign(same, { alts: [same.id].concat(same.alts).slice(0, 5), id: l.add, kind: '', conf: 90, why: ['You named this on an earlier screen'], learned: true }); n++; } continue; }
+      if (LEAF.test(l.add)) p.items = p.items.filter(i => !within(i.box, b)); p.items.push({ id: l.add, kind: '', from: 'added by you before', label: l.label, conf: 90, why: ['You added this on an earlier screen, and the same text is here'], alts: [], notes: [], items: [], carbon: '', box: b, learned: true }); n++; }
+  p.items = p.items.filter(it => { if (it.learned) return true; const l = L.find(l => l.was === it.id && alike(l.look, it.look) && (l.exact ? l.label && l.label === norm(it.label) : l.label === norm(it.label) || !l.look || Math.max(l.look[1], it.look[1]) < Math.min(l.look[1], it.look[1]) * 1.8)); if (!l) return true; n++; if (!l.to) return false; if (!Object.hasOwn(C, l.to)) return true; Object.assign(it, { alts: [it.id].concat(it.alts.filter(a => a !== l.to)).slice(0, 5), kind: l.to === 'tag' ? it.hue || '' : /button/.test(l.to) && /button/.test(it.id) ? it.kind : '', id: l.to, conf: 90, why: ['You corrected a similar element on an earlier screen'], learned: true }); return true; });
+  p.learned = n;
+}
+/* ---------- reading a saved screen again with the current reader; choices move to the element in the same place ---------- */
+const RV = 3;
+async function reread() {
+  const s = shown()[0]; if (busy || HOSTED || !s.img) return; busy = new AbortController(); const t = $('#again'); t.disabled = true; t.textContent = 'Reading…';
+  try { await flush(); const im = new Image(); im.src = s.img; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); const r = await CarbonReader.read(c), p = clean({ name: s.name, kind: 'shot', w: c.width, h: c.height, items: r.items }); if (!p.items.length) throw 0; const me = S.id; p.u = r.unit; p.texts = r.texts.slice(0, 300); const h0 = hist; hist = hist.filter(h => h.id !== me); applyLessons(p); hist = h0;
+    snap(); const old = s.items, picks = {}; old.forEach((it, i) => { const v = S.picks[s.id + ':' + i]; delete S.picks[s.id + ':' + i]; if (it.added) { p.items.push(it); if (v) picks[p.items.length - 1] = v; } else if (v && !v.auto && it.box) { let best = -1, top = .5; p.items.forEach((o, k) => { const a = it.box, b = o.box, w = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]), h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]), q = w > 0 && h > 0 ? w * h / (a[2] * a[3] + b[2] * b[3] - w * h) : 0; if (q > top) { top = q; best = k; } }); if (best >= 0) picks[best] = v; } });
+    Object.assign(s, { items: p.items, u: p.u, texts: p.texts, w: p.w, h: p.h, rv: RV, local: true }); for (const k in picks) S.picks[s.id + ':' + k] = picks[k]; sel = null; some.clear(); $('#stage').innerHTML = ''; busy = null; render(); toast('Read again. Your corrections were kept.', true);
+  } catch (_) { busy = null; render(); toast('That could not be read again.'); }
+}
+/* ---------- adding an element the tool missed ---------- */
+let draw = null, pend = null;
+function drawMode(on) { draw = on ? {} : null; pend = null; const m = document.getElementById('rub'); if (m) m.remove(); $('#stage').classList.toggle('draw', !!on); $('#addel').textContent = on ? 'Cancel' : 'Add missed element'; $('#addel').setAttribute('aria-pressed', !!on); addForm(); }
+function addForm() {
+  const f = $('#addform'); f.hidden = !draw; if (!draw) return; if (!pend) return f.innerHTML = '<p><strong>Draw a box around it on the image.</strong></p><p class="sm">Press, drag and let go. Zoom in first if it is small.</p>';
+  const s = shown()[0]; f.innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:flex-start">${cropBox(s, pend)}<div style="flex:1"><label class="k" for="addid">What is this?</label><select class="f" id="addid"><option value="">Choose a component</option>${Object.values(C).map(x => `<option value="${x.id}">${E(name(x.id) + (x.pkg === 'x' ? ' (outside core)' : ''))}</option>`).join('')}</select></div></div><button class="b" id="addsave" disabled style="margin-top:12px">Add</button>`; $('#addid').focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' });
+}
+function addSave() {
+  const s = shown()[0], id = $('#addid').value; if (!pend || !Object.hasOwn(C, id)) return; snap(); const b = pend.map(Math.round), t = (s.texts || []).filter(t => within([t[1], t[2], t[3], t[4]], b)).map(t => t[0]); let n = 0;
+  if (LEAF.test(id)) s.items.forEach((it, i) => { const k = s.id + ':' + i; if (within(it.box, b) && !(S.picks[k] || {}).skip) { S.picks[k] = { skip: true, auto: true }; n++; } });
+  s.items.push({ id, kind: '', from: 'added by you', label: (t.find(x => x.length < 40) || '').slice(0, 48), conf: 98, why: ['You added this'], alts: [], notes: [], items: [], carbon: '', box: b, added: true });
+  drawMode(false); const at = s.id + ':' + (s.items.length - 1), g = groups(shown()).find(g => g.idx.includes(at)); sel = g.key; some.clear(); render(); showRow(true); toast(`${name(id)} added${n ? `. ${n} ${n === 1 ? 'element' : 'elements'} inside it ${n === 1 ? 'is' : 'are'} now ignored` : ''}.`, true);
+}
+function drawStart(e) {
+  if (!draw || e.button) return; const lay = $('#stage .lay'), r = () => lay.getBoundingClientRect(), s = shown()[0], P = e => { const q = r(); return [Math.max(0, Math.min(1, (e.clientX - q.left) / q.width)) * s.w, Math.max(0, Math.min(1, (e.clientY - q.top) / q.height)) * s.h]; }; if (!lay || !lay.contains(e.target)) return; e.preventDefault(); const a = P(e); let m = document.getElementById('rub'); if (!m || !lay.contains(m)) { if (m) m.remove(); m = document.createElement('div'); m.id = 'rub'; lay.append(m); }
+  const mv = e => { const z = P(e); pend = [Math.min(a[0], z[0]), Math.min(a[1], z[1]), Math.abs(a[0] - z[0]), Math.abs(a[1] - z[1])]; m.style.cssText = `left:${pend[0] / s.w * 100}%;top:${pend[1] / s.h * 100}%;width:${pend[2] / s.w * 100}%;height:${pend[3] / s.h * 100}%`; }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!pend || pend[2] < 6 || pend[3] < 6) { pend = null; m.remove(); } addForm(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 /* ---------- downloads ---------- */
 const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 function zip(files) {
@@ -301,12 +350,16 @@ function panel(p) { adding = !!p; $$('[data-p]').forEach(b => { const on = b.dat
 function route() { const v = ['map', 'choose', 'lookup'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map'; ['map', 'choose', 'lookup'].forEach(x => $('#v-' + x).hidden = x !== v); if (v === 'choose') choose(); if (v === 'lookup') look(); if (v === 'map') { render(); fit(); } scrollTo(0, 0); }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => {
-  const t = e.target.closest('button,label'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('button,label,#home0'); if (!t) return; const d = t.dataset;
+  if (t.id === 'home0') { e.preventDefault(); return goHome(); }
   if (d.p) return panel(t.getAttribute('aria-expanded') === 'true' ? 'shot' : d.p);
   if (t.id === 'sample') { sampleOn = true; panel(''); render(); scrollTo(0, 0); return $('#rt').focus({ preventScroll: true }); }
   if (t.id === 'other') { const o = $('#ways'); o.hidden = !o.hidden; t.setAttribute('aria-expanded', !o.hidden); return o.hidden && panel('shot'); }
   if (t.id === 'more') { panel('shot'); render(); return scrollTo(0, 0); }
   if (t.id === 'names') { const off = $('#stage').classList.toggle('bare'); t.textContent = off ? 'Show names' : 'Hide names'; return; }
+  if (t.id === 'again') return reread();
+  if (t.id === 'addel') return drawMode(!draw);
+  if (t.id === 'addsave') return addSave();
   if (t.id === 'zin') return setZoom(zoom + .5);
   if (t.id === 'zout') return setZoom(zoom - .5);
   if (t.id === 'zfit') return setZoom(1);
@@ -343,7 +396,7 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('aria-expanded')) open(key);
 });
 document.addEventListener('change', async e => {
-  const t = e.target; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'shotfile') return choose1(t.files);
+  const t = e.target; if (t.id === 'addid') return $('#addsave').disabled = !t.value; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'shotfile') return choose1(t.files);
   if (t.id === 'codefile') { const fs = Array.from(t.files).slice(0, 60); if (!fs.length) return; snap(); let n = 0; for (const f of fs) if (f.size < 2e6 && addCode(await f.text(), f.name)) n++; t.value = ''; if (!n) return say('#codemsg', 'No interface elements found in those files.', true); if (n > 1) S.active = 'all'; say('#codemsg', ''); panel(''); render(); toast(n + (n === 1 ? ' file mapped.' : ' files mapped.'), true); scrollTo(0, 0); }
 });
 $('#find').addEventListener('input', () => list(now)); $('#lq').addEventListener('input', () => { lookOpen = ''; look(); }); $('#code').addEventListener('input', e => { S.code = e.target.value; save(); });
@@ -351,6 +404,7 @@ $('label[for=codefile]').addEventListener('keydown', e => { if (e.key === 'Enter
 const dz = $('#dropshot'); addEventListener('dragover', e => { if (Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); dz.classList.add('on'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); }); addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); location.hash = 'map'; dz.classList.remove('on'); choose1(e.dataTransfer.files); } });
 addEventListener('paste', e => { const f = Array.from(e.clipboardData.files || []).filter(f => /^image\//.test(f.type)); if (f.length && !$('#v-map').hidden) { e.preventDefault(); choose1(f); } });
 
+$('#stage').addEventListener('pointerdown', drawStart); addEventListener('keydown', e => { if (e.key === 'Escape' && draw) drawMode(false); });
 /* ---------- start ---------- */
 const theme = v => { document.documentElement.dataset.theme = v; const b = $('#theme'); b.hidden = false; b.textContent = v === 'dark' ? 'Light theme' : 'Dark theme'; };
 if (!HOSTED) { let v = 'light'; try { v = localStorage.getItem('carbon-mapper-theme') || 'light'; } catch (_) {} theme(v === 'dark' ? 'dark' : 'light'); $('#shotnote').textContent = 'Your image stays in your browser. It is not uploaded anywhere.'; }
@@ -358,7 +412,7 @@ const use = n => window.claude && claude.use ? claude.use(n).catch(() => null) :
 const start = async d => { let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (_) {} if (old && old.code) S.code = old.code; if (d && d.screens) load(d); $('#code').value = S.code || ''; S.sort = 'n'; render(); route();
   try { hist = (await tx('readonly', m => m.getAll())).sort((a, b) => b.at - a.at); } catch (_) {}
   if (!S.id && old && Array.isArray(old.screens) && old.screens.length) { Object.assign(S, { screens: old.screens, picks: old.picks || {}, active: 'all', id: uid(), name: old.screens[0].name === 'image' ? 'Earlier screenshot' : old.screens[0].name }); fresh(); await chain; }
-  const last = tab(); if (!S.id && !busy && last && hist.some(h => h.id === last)) await openPast(last, true); else past(); };
+  past(); };
 $('#name').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 80) || 'Untitled'; save(); }); $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#name').addEventListener('blur', e => { e.target.value = S.name; });
 addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 /* GitHub lets browsers keep a page for ten minutes: fetch the current one and move to it if it differs */
