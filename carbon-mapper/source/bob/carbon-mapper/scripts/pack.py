@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Checks a mapping, then writes a .scan.json (mapping plus screenshot, to open on the site) and a .md summary.
+"""Checks a mapping, then writes three files next to it:
+  .html       the screenshot with every match marked on it, which opens in your browser
+  .md         a summary table
+  .scan.json  mapping plus screenshot, only needed to edit it on the website
 
-Usage: python3 pack.py mapping.json [screenshot.png|jpg|webp]
+Usage: python3 pack.py mapping.json [screenshot.png|jpg|webp] [--no-open]
 Uses only the standard library. Nothing is sent anywhere.
 """
-import base64, json, pathlib, struct, sys
+import base64, html, json, pathlib, struct, sys, webbrowser
 
 HERE = pathlib.Path(__file__).resolve().parent
 CATALOG = json.loads((HERE.parent / 'references' / 'catalog.json').read_text())
@@ -42,7 +45,41 @@ def size(data):
     sys.exit('The screenshot must be a PNG, JPEG or WebP file.')
 
 
+PAGE = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@NAME@: Carbon mapping</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "IBM Plex Sans",Helvetica,Arial,sans-serif;color:#161616;background:#fff}header{background:#161616;color:#fff;padding:14px 24px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:20px 24px}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;gap:4px;margin-bottom:8px}button{font:inherit;cursor:pointer;border:0;background:#f4f4f4;color:inherit;min-height:44px;padding:0 16px}button:hover{background:#e0e0e0}:focus-visible{outline:2px solid #0f62fe;outline-offset:-2px}
+.v{overflow:auto;border:1px solid #e0e0e0;max-height:calc(100vh - 150px)}.s{position:relative}.s img{display:block;width:100%}
+.b{position:absolute;border:2px solid var(--c);background:none;padding:0;min-height:0}.b:hover,.b.on{background:color-mix(in srgb,var(--c) 22%,transparent);z-index:9999!important}.b span{position:absolute;right:-2px;top:-2px;transform:translateY(-60%);background:var(--c);color:#fff;font:600 12px/18px Helvetica,Arial,sans-serif;padding:0 5px;white-space:nowrap}.b.sm span{right:auto;left:100%;transform:none}.b.sm.end span{left:auto;right:100%}.b.top span{transform:none}.bare .b span{display:none}
+.r{width:100%;display:grid;grid-template-columns:28px 1fr;gap:12px;text-align:left;background:none;border-bottom:1px solid #e0e0e0;padding:12px 4px;align-items:start}.r.on{background:#edf5ff}.r i{font-style:normal;background:var(--c);color:#fff;font-weight:600;font-size:13px;text-align:center;line-height:24px}.r b{display:block}.r small{color:#525252;font-size:14px}p{margin:0 0 10px;color:#525252;font-size:14px}</style></head><body><header>@NAME@</header><main><div><div class="bar"><button id="o" aria-label="Zoom out">−</button><button id="i" aria-label="Zoom in">+</button><button id="f">Fit</button><button id="n" style="margin-left:auto">Hide names</button></div><div class="v"><div class="s">@IMG@@BOXES@</div></div></div><div><p>Blue is a confident match. Brown needs checking. Click one to find it on the image. To change a match, tell Bob in the chat.</p>@ROWS@</div></main><script>
+const v=document.querySelector('.v'),s=document.querySelector('.s'),$=i=>document.getElementById(i);let z=1;const zoom=n=>{z=Math.max(1,Math.min(5,n));s.style.width=z*100+'%'};$('o').onclick=()=>zoom(z-.5);$('i').onclick=()=>zoom(z+.5);$('f').onclick=()=>zoom(1);$('n').onclick=e=>{e.target.textContent=v.classList.toggle('bare')?'Show names':'Hide names'};
+document.onclick=e=>{const t=e.target.closest('[data-g]');if(!t)return;document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('[data-g="'+t.dataset.g+'"]').forEach(x=>x.classList.add('on'));const row=t.classList.contains('r'),x=document.querySelector((row?'.b':'.r')+'[data-g="'+t.dataset.g+'"]');if(x)x.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})};
+</script></body></html>'''
+
+
+def picture(name, img, w, h, groups):
+    e = lambda t: html.escape(str(t), quote=True)
+    color = lambda low: '--c:' + ('#8e6a00' if low else '#0f62fe')
+    boxes, rows = [], []
+    for n, (i, g) in enumerate(groups, 1):
+        title, low = CATALOG[i]['name'], [x for x in g if x['conf'] < 75]
+        for x in g:
+            l, t, bw, bh = x['box']
+            size_class = (' sm' if bw < w * .05 else '') + (' end' if l > w * .82 else '') + (' top' if t < h * .02 else '')
+            boxes.append((bw * bh, f'<button class="b{size_class}" data-g="{n}" title="{e(title)}: {e(x["label"] or x["from"])}" style="{color(x["conf"] < 75)};left:{l / w:.3%};top:{t / h:.3%};width:{bw / w:.3%};height:{bh / h:.3%}"><span>{n} {e(title)}</span></button>'))
+        labels = ', '.join(dict.fromkeys(str(x['label'] or x['from']) for x in g))
+        alts = ', '.join(dict.fromkeys(CATALOG[a]['name'] for x in low for a in x['alts']))
+        rows.append(f'<button class="r" data-g="{n}" style="{color(bool(low))}"><i>{n}</i><span><b>{e(title)}{" × " + str(len(g)) if len(g) > 1 else ""}</b><small>{e(labels[:140])}{"<br>Check: could be " + e(alts) if alts else ""}</small></span></button>')
+    boxes = ''.join(b for _, b in sorted(boxes, key=lambda b: -b[0]))
+    out = PAGE
+    for k, v in {'@NAME@': e(name), '@BOXES@': boxes, '@ROWS@': ''.join(rows), '@IMG@': f'<img src="{img}" alt="{e(name)}">'}.items():
+        out = out.replace(k, v)
+    return out
+
+
 def main():
+    show = '--no-open' not in sys.argv
+    sys.argv = [a for a in sys.argv if a != '--no-open']
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     src = pathlib.Path(sys.argv[1])
@@ -100,7 +137,17 @@ def main():
         rows.append(f"| {cell(c['name'])}{'' if c['package'] == '@carbon/react' else ' (' + (c['package'] or 'not in core Carbon') + ')'} | {len(g)} | {cell(labels)[:120]} | {('Could be ' + alts) if alts else 'Yes' if low else ''} |")
     md = src.with_name(src.stem + '.md')
     md.write_text(f'# {name}: Carbon mapping\n\n' + '\n'.join(rows) + '\n')
-    print(f'{len(out)} elements, {len(groups)} components.\nCheck on the image: {scan}\nSummary: {md}')
+    print(f'{len(out)} elements, {len(groups)} components.\nSummary: {md}')
+    if img:
+        view = src.with_name(src.stem + '.html').resolve()
+        view.write_text(picture(name, img, w, h, sorted(groups.items(), key=lambda x: -len(x[1]))), encoding='utf-8')
+        opened = False
+        if show:
+            try:
+                opened = webbrowser.open(view.as_uri())
+            except Exception:
+                pass
+        print(f'Marked-up screenshot: {view}' + (' (opened in the browser)' if opened else ' (open this file in a browser)'))
 
 
 if __name__ == '__main__':

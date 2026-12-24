@@ -69,21 +69,27 @@ Create `carbon-mapping/<screen-name>.json`:
 - `kind`: for buttons `primary`, `secondary`, `tertiary`, `ghost` or `danger`. For messages `error`, `success`, `warning` or `info`. For tags `red`, `green`, `blue`, `magenta` or `gray`. Otherwise empty.
 - `conf`: 0 to 100. Be honest: this decides what the person is asked to check.
 
-Then run this from the project root, using the folder this skill is in:
+Then run the script in this skill's own folder, which is `~/.bob/skills/carbon-mapper` or `.bob/skills/carbon-mapper`:
 
 ```
-python3 .bob/skills/carbon-mapper/scripts/pack.py carbon-mapping/<screen-name>.json <screenshot>
+python3 <skill folder>/scripts/pack.py carbon-mapping/<screen-name>.json <screenshot>
 ```
 
-If it reports a problem, fix the JSON and run it again. It writes a `.scan.json` file, to check on the image, and a `.md` summary.
+The screenshot must be a file. If it was only pasted into the chat and you cannot find it on disk, ask the person to save it in the project folder and tell you its name.
+
+If the script reports a problem, fix the JSON and run it again. It makes an `.html` page showing the screenshot with every match marked on it, opens it in the browser, and writes a `.md` summary.
+
+**Always make this page.** The person needs to see the matches on their own screen. A table alone is not enough. If the browser did not open, run `open <file>.html` on a Mac or `start <file>.html` on Windows.
 
 ## Tell the person
 
 Keep it short:
 
-1. The table from the `.md` file.
-2. The questions only they can answer, at most five.
-3. This line: "To check it on the image, open the `.scan.json` file at https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/ under Other ways to start, IBM Bob."
+1. Say the marked-up screenshot is open in their browser, and give the path to the `.html` file.
+2. The table from the `.md` file.
+3. The questions only they can answer, at most five.
+
+When they correct something, change the JSON and run the script again so the picture updates.
 
 Do not write any Carbon code until they have confirmed the mapping.
 
