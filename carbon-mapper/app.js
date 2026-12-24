@@ -32,9 +32,42 @@ export function InviteMember({ open, saved, teams, onClose }) {
 }
 `;
 const KEY = 'carbon-mapper-1';
-const S = { screens: [], active: 'all', picks: {}, code: '', fmt: 'md', sort: 'n' };
+const S = { screens: [], active: 'all', picks: {}, code: '', fmt: 'md', sort: 'n', id: '', name: '' };
 let sel = null, flt = '', undo = [], sampleItems = null, caps = {}, busy = null, guide = 'pick', path = [], lookOpen = '';
-const save = () => { const d = { ...S, screens: S.screens.map(s => ({ ...s })) }; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (_) { try { d.screens.forEach(s => delete s.img); localStorage.setItem(KEY, JSON.stringify(d)); } catch (_) {} } };
+/* ---------- history: every mapping is kept in this browser until the person deletes it ---------- */
+const idb = new Promise((ok, no) => { const r = indexedDB.open('carbon-mapper', 1); r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); }).catch(() => null);
+async function tx(mode, f) { const d = await idb; if (!d) throw new Error('no store'); return new Promise((ok, no) => { const t = d.transaction(['meta', 'data'], mode), out = f(t.objectStore('meta'), t.objectStore('data')); t.oncomplete = () => ok(out && out.result); t.onerror = t.onabort = () => no(t.error); }); }
+const tab = v => { try { if (v === undefined) return sessionStorage.getItem(KEY); v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch (_) { return null; } };
+let hist = [], histAll = false, timer = 0, lastSave = '', warned = false, chain = Promise.resolve();
+const stamp = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const count = p => p.screens.reduce((a, s) => a + s.items.length, 0);
+async function thumb(src) { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'), k = Math.max(320 / im.naturalWidth, 200 / im.naturalHeight); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, im.naturalWidth * k, im.naturalHeight * k); return c.toDataURL('image/jpeg', .7); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ code: S.code })); } catch (_) {} clearTimeout(timer); if (S.id) timer = setTimeout(flush, 250); };
+function flush() {
+  clearTimeout(timer); if (!S.id) return chain; const p = JSON.parse(JSON.stringify({ id: S.id, name: S.name, screens: S.screens, active: S.active, picks: S.picks })), key = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id)]);
+  if (key === lastSave) return chain; lastSave = key;
+  chain = chain.then(async () => {
+    if (!p.screens.length) { await tx('readwrite', (m, d) => { m.delete(p.id); d.delete(p.id); }); hist = hist.filter(h => h.id !== p.id); return; }
+    const old = hist.find(h => h.id === p.id), src = (p.screens.find(s => s.img) || {}).img, h = { id: p.id, name: p.name, at: Date.now(), n: count(p), screens: p.screens.length, src: p.screens[0].id, thumb: old && old.src === p.screens[0].id ? old.thumb : src ? await thumb(src).catch(() => '') : '' };
+    await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = [h].concat(hist.filter(x => x.id !== p.id));
+  }).then(past).catch(() => { lastSave = ''; if (!warned) { warned = true; toast('This could not be saved to your history. Your browser may be full or in private mode.'); } });
+  return chain;
+}
+function past() {
+  const l = hist.filter(h => adding ? h.id !== S.id : true), some = histAll ? l : l.slice(0, 6); $('#past').hidden = !l.length || adding;
+  $('#pastlist').innerHTML = some.map(h => `<li><button data-open="${E(h.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(h.thumb) ? `<img src="${h.thumb}" alt="">` : `<span class="nopic">${M.glyph('code-snippet')}</span>`}<strong>${E(h.name)}</strong><span>${E(stamp(h.at))}, ${+h.n} ${h.n === 1 ? 'element' : 'elements'}${h.screens > 1 ? ' on ' + +h.screens + ' screens' : ''}</span></button><button data-del="${E(h.id)}" aria-label="Delete ${E(h.name)}">✕</button></li>`).join(''); $('#pastall').hidden = histAll || l.length <= 6; $('#pastall').textContent = `Show all ${l.length}`;
+}
+/* leave the current mapping, which is already kept, and go back to the upload page */
+function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], picks: {}, active: 'all' }); undo = []; sampleOn = false; sel = null; flt = ''; ask = {}; tab(''); }
+async function openPast(id, quiet) {
+  if (busy) return toast('Wait for the current screenshot to finish.'); await flush(); let p; try { p = await tx('readonly', (m, d) => d.get(id)); } catch (_) {}
+  if (!p || !Array.isArray(p.screens)) return quiet || toast('That one could not be opened.'); fresh(); Object.assign(S, p); lastSave = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id)]); tab(id); panel(''); $('#stage').innerHTML = ''; render(); if (!quiet) scrollTo(0, 0);
+}
+async function delPast(id) {
+  const h = hist.find(h => h.id === id); let p; try { p = await tx('readonly', (m, d) => d.get(id)); await tx('readwrite', (m, d) => { m.delete(id); d.delete(id); }); } catch (_) { return toast('That could not be deleted. Try again.'); }
+  hist = hist.filter(x => x.id !== id); if (S.id === id) { lastSave = ''; Object.assign(S, { id: '', screens: [], picks: {} }); tab(''); } past(); toast('Deleted from your history.', true); back = async () => { await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = hist.concat(h).sort((a, b) => b.at - a.at); past(); };
+}
+let back = null;
 const load = d => { if (d && Array.isArray(d.screens)) { Object.assign(S, d); S.picks = S.picks || {}; } };
 const snap = () => { undo.push(JSON.stringify({ screens: S.screens, active: S.active, picks: S.picks })); if (undo.length > 30) undo.shift(); };
 const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -57,12 +90,12 @@ let now = [];
 
 /* ---------- map view ---------- */
 function render() {
-  const home = adding || !all().length; $('#home').hidden = !home; $('#results').hidden = home; $('#back').hidden = !(adding && all().length); if (home) { save(); return; }
+  const home = adding || !all().length; $('#home').hidden = !home; $('#results').hidden = home; $('#back').hidden = !(adding && all().length); past(); if (home) { save(); return; }
   const scr = shown(), gs = ordered(groups(scr)); gs.forEach((g, i) => g.no = i + 1); now = gs;
   const live = gs.filter(g => !g.skip), tot = live.reduce((a, g) => a + g.n, 0), a = all();
   $('#scr').hidden = a.length < 2; $('#scr').innerHTML = a.length < 2 ? '' : `<button data-s="all" aria-pressed="${scr.length > 1}">All screens</button>` + a.map(s => `<button data-s="${E(s.id)}" aria-pressed="${scr.length === 1 && scr[0].id === s.id}">${E(s.name)}</button>`).join('') + (scr.length === 1 ? '<button id="delscr" style="margin-left:auto">Remove this screen</button>' : '');
   const ask = live.filter(g => g.st === 'decide').length; if (!ask) flt = '';
-  $('#rt').textContent = sampleOn && !S.screens.length ? 'Sample results' : 'Your components';
+  const smp = !S.screens.length; $('#rt').hidden = !smp; $('#name').parentNode.hidden = smp; $('#saved').hidden = smp; if (!smp && document.activeElement !== $('#name')) $('#name').value = S.name;
   $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '');
   $('#findbox').hidden = gs.length < 40 && !$('#find').value;
   if (stage(scr, gs)) return; list(gs);
@@ -134,7 +167,7 @@ function text(f) {
   return `Migrate this interface to the Carbon Design System (v11, @carbon/react).\n\nUse the mapping below. Before writing code for each component, look up its current props and usage in Carbon MCP if it is connected, or in the Carbon docs if not. Keep existing behaviour, labels and data flow. Use Carbon tokens for colour, type and spacing.\n\n${rows}\n\nRules\n${Array.from(new Set(gs.filter(g => g.st !== 'carbon').map(g => `- ${C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name}: ${C[g.id].watch}`))).join('\n')}\n${open.length ? `\nNot settled yet. Ask me before you build these:\n${open.map(g => `- ${g.from}${g.labels[0] ? ' “' + p(g.labels[0]) + '”' : ''}: ${nm(g)}, or ${g.alts.slice(0, 2).map(a => C[a].name).join(' or ') || 'something else'}`).join('\n')}\n` : ''}`;
 }
 /* ---------- adding screens ---------- */
-function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); S.screens.push(s); S.active = s.id; sel = null; flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
+function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); if (!S.id) { S.id = uid(); tab(S.id); S.name = /^(image|screenshot|screen ?shot.*|pasted code 1)$/i.test(s.name) ? (s.kind === 'code' ? 'Code' : 'Screenshot') + ', ' + stamp(Date.now()) : s.name; } S.screens.push(s); S.active = s.id; sel = null; flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
 const say = (el, t, bad) => { $(el).innerHTML = t ? `<div class="msg${bad ? ' bad' : ''}">${E(t)}</div>` : ''; };
 function addCode(src, name) { const r = M.scanCode(src, document); if (!r.items.length && !Object.keys(r.unknown).length) return false; addScreen({ name, kind: 'code', items: r.items, unknown: r.unknown }, true); return true; }
 function clean(p) {
@@ -222,7 +255,7 @@ async function kit(k, box) {
   try { const all = await (await fetch('kit.json')).json(), f = all.filter(x => x.kit === k).map(x => ({ name: `carbon-mapper-${k}/${x.name}`, text: x.text })); const r = await put(`carbon-mapper-${k}.zip`, zip(f)); m(r ? 'Downloaded. Unzip it before you load it.' : r === null ? 'The download was cancelled.' : 'Downloads are not available in this view. Open the page on claude.ai while signed in.'); } catch (_) { m('The download could not be prepared. Reload the page and try again.'); }
 }
 async function copy(t, b) { const was = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Copy blocked'; } setTimeout(() => b.textContent = was, 1500); }
-let tt; function toast(t, u) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:50;background:var(--ink);color:var(--bg);padding:4px 4px 4px 16px;display:flex;gap:12px;align-items:center;min-height:48px;max-width:calc(100vw - 32px)'; document.body.append(e); } e.innerHTML = `<span>${E(t)}</span>` + (u ? '<button id="undo" style="border:0;background:none;color:inherit;text-decoration:underline;min-height:44px;padding:0 12px">Undo</button>' : '<span></span>'); e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 6000); }
+let tt; function toast(t, u) { back = null; let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:50;background:var(--ink);color:var(--bg);padding:4px 4px 4px 16px;display:flex;gap:12px;align-items:center;min-height:48px;max-width:calc(100vw - 32px)'; document.body.append(e); } e.innerHTML = `<span>${E(t)}</span>` + (u ? '<button id="undo" style="border:0;background:none;color:inherit;text-decoration:underline;min-height:44px;padding:0 12px">Undo</button>' : '<span></span>'); e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 6000); }
 
 /* ---------- choose ---------- */
 function about(id) { const c = C[id], sn = M.snippet(id, {}); return `<p>${E(c.use)} ${E(c.watch)}</p>${c.pkg === 'x' ? '' : `<p class="sm">From ${c.pkg === 'p' ? '@carbon/ibm-products' : '@carbon/react'}. ${EFF[c.effort]}: ${['', 'same job, new props', 'different structure or behaviour', 'plan as its own piece of work'][c.effort]}.</p>`}${sn ? `<div class="sn"><pre><code>${E(sn)}</code></pre><button class="cp" data-copy>Copy</button></div>` : ''}${c.doc ? `<div><a class="b t" href="${c.doc}" target="_blank" rel="noopener">${c.pkg === 'r' ? 'Usage guidance' : 'Documentation'}</a></div>` : ''}`; }
@@ -254,7 +287,7 @@ document.addEventListener('click', e => {
   if (t.id === 'zout') return setZoom(zoom - .5);
   if (t.id === 'zfit') return setZoom(1);
   if (t.id === 'back') { panel(''); return render(); }
-  if (t.id === 'reset') { const had = S.screens.length; if (had) snap(); S.screens = []; S.picks = had ? {} : S.picks; S.active = 'all'; sampleOn = false; sel = null; flt = ''; panel(''); render(); scrollTo(0, 0); return had && toast('Results cleared.', true); }
+  if (t.id === 'reset') { const had = S.screens.length; fresh(); panel(''); render(); scrollTo(0, 0); return had && toast('Kept in your history.'); }
   if (d.kit) return kit(d.kit, t.closest('.pane').querySelector('.kitmsg'));
   if (d.imp) return addImport($('#' + d.imp).value.trim(), '#' + t.closest('.pane').id + ' .kitmsg');
   if (d.s) { S.active = d.s; sel = null; flt = ''; return render(); }
@@ -269,7 +302,10 @@ document.addEventListener('click', e => {
   if (d.drop) { chosen.splice(+d.drop, 1); return picks(); }
   if (t.id === 'theme') { const v = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('carbon-mapper-theme', v); } catch (_) {} return theme(v); }
   if (t.id === 'stopshot') return busy && busy.abort();
-  if (t.id === 'undo') { const u = undo.pop(); if (u) { Object.assign(S, JSON.parse(u)); $('#stage').innerHTML = ''; render(); } return $('#toast').hidden = true; }
+  if (d.open) return openPast(d.open);
+  if (d.del) return delPast(d.del);
+  if (t.id === 'pastall') { histAll = true; return past(); }
+  if (t.id === 'undo') { if (back) { const f = back; back = null; $('#toast').hidden = true; return f(); } const u = undo.pop(); if (u) { Object.assign(S, JSON.parse(u)); $('#stage').innerHTML = ''; render(); } return $('#toast').hidden = true; }
   if (t.id === 'delscr') { const n = shown()[0]; snap(); S.screens = S.screens.filter(s => s !== n); S.active = 'all'; sel = null; render(); return toast('Screen removed.', true); }
   if (t.id === 'mapcode') { const v = $('#code').value; if (!v.trim()) return say('#codemsg', 'Paste some markup first.', true); snap(); if (!addCode(v, 'Pasted code ' + (S.screens.filter(s => s.kind === 'code').length + 1))) return say('#codemsg', 'No interface elements found. Paste the markup or JSX, not only styles or logic.', true); say('#codemsg', ''); panel(''); render(); return scrollTo(0, 0); }
   if (t.id === 'excode') { $('#code').value = REACT_EX; S.code = REACT_EX; return save(); }
@@ -293,6 +329,11 @@ addEventListener('paste', e => { const f = Array.from(e.clipboardData.files || [
 const theme = v => { document.documentElement.dataset.theme = v; const b = $('#theme'); b.hidden = false; b.textContent = v === 'dark' ? 'Light theme' : 'Dark theme'; };
 if (!HOSTED) { let v = 'light'; try { v = localStorage.getItem('carbon-mapper-theme') || 'light'; } catch (_) {} theme(v === 'dark' ? 'dark' : 'light'); $('#shotnote').textContent = 'Your image stays in your browser. It is not uploaded anywhere.'; }
 const use = n => window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null); caps = { sample: use('sample'), downloads: use('downloads') }; caps.downloads.then(d => { if (d || !HOSTED) $('#saveout').hidden = false; });
-const start = d => { if (d && d.screens) load(d); else try { load(JSON.parse(localStorage.getItem(KEY))); } catch (_) {} $('#code').value = S.code || ''; S.sort = 'n'; render(); route(); };
+const start = async d => { let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (_) {} if (old && old.code) S.code = old.code; if (d && d.screens) load(d); $('#code').value = S.code || ''; S.sort = 'n'; render(); route();
+  try { hist = (await tx('readonly', m => m.getAll())).sort((a, b) => b.at - a.at); } catch (_) {}
+  if (!S.id && old && Array.isArray(old.screens) && old.screens.length) { Object.assign(S, { screens: old.screens, picks: old.picks || {}, active: 'all', id: uid(), name: old.screens[0].name === 'image' ? 'Earlier screenshot' : old.screens[0].name }); fresh(); await chain; }
+  const last = tab(); if (!S.id && !busy && last && hist.some(h => h.id === last)) await openPast(last, true); else past(); };
+$('#name').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 80) || 'Untitled'; save(); }); $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#name').addEventListener('blur', e => { e.target.value = S.name; });
+addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => S); if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 }
