@@ -80,8 +80,11 @@ const all = () => S.screens.length ? S.screens : sampleOn ? [sample()] : [];
 const shown = () => { const a = all(); return S.active === 'all' && a.length > 1 ? a : [a.find(s => s.id === S.active) || a[0]]; };
 /* One row per Carbon component. Choices are kept per element, so a corrected element joins the row it belongs to */
 const name = id => C[id].pkg === 'x' ? cap(id.replace('-', ' ')) : C[id].name;
-const az = f => Object.values(C).filter(f).map(x => [x.id, name(x.id)]).sort((a, b) => a[1].localeCompare(b[1])).map(([i, n]) => `<option value="${i}">${E(n)}</option>`).join('');
-const OPTS = az(x => x.pkg !== 'x') + '<optgroup label="Not in core Carbon">' + az(x => x.pkg === 'x') + '</optgroup>';
+/* everyday names, so people can find a component without knowing what Carbon calls it */
+const PLAIN = [['avatar', 'Profile picture (UserAvatar)'], ['data-table', 'Table (DataTable)'], ['tile', 'Card (Tile)'], ['side-panel', 'Drawer (SidePanel)'], ['toast', 'Snackbar (ToastNotification)'], ['inline-notification', 'Alert (InlineNotification)'], ['side-nav', 'Left navigation (SideNav)'], ['header', 'Top bar (Header)'], ['content-switcher', 'Segmented control (ContentSwitcher)'], ['modal', 'Dialog (Modal)'], ['progress-indicator', 'Stepper (ProgressIndicator)'], ['tag', 'Badge or chip (Tag)'], ['toggle', 'Switch (Toggle)'], ['loading', 'Spinner (Loading)'], ['combo-box', 'Autocomplete (ComboBox)'], ['file-uploader', 'Upload (FileUploader)'], ['overflow-menu', 'Three-dot menu (OverflowMenu)'], ['skeleton', 'Skeleton (SkeletonText)'], ['error-page', 'Error page (FullPageError)'], ['structured-list', 'Description list (StructuredList)']];
+const core = x => x.pkg !== 'x';
+const az = f => Object.values(C).filter(f).map(x => [x.id, name(x.id)]).concat(f === core ? PLAIN : []).sort((a, b) => a[1].localeCompare(b[1])).map(([i, n]) => `<option value="${i}">${E(n)}</option>`).join('');
+const OPTS = az(core) + '<optgroup label="Not in core Carbon">' + az(x => x.pkg === 'x') + '</optgroup>';
 const FAM = [/button/, /notification|toast|callout/];
 function settle() { const old = Object.keys(S.picks).filter(k => k.includes('|')); if (!old.length) return; S.screens.forEach(s => s.items.forEach((it, i) => { const v = S.picks[[it.id, it.kind, it.from, it.carbon].join('|')], k = s.id + ':' + i; if (v && !S.picks[k]) S.picks[k] = v; })); old.forEach(k => delete S.picks[k]); }
 function groups(scr) {
@@ -291,7 +294,7 @@ function applyLessons(p) {
   p.learned = n;
 }
 /* ---------- reading a saved screen again with the current reader; choices move to the element in the same place ---------- */
-const RV = 4;
+const RV = 5;
 async function reread() {
   const s = shown()[0]; if (busy || HOSTED || !s.img) return; busy = new AbortController(); const t = $('#again'); t.disabled = true; t.textContent = 'Reading…';
   try { await flush(); const im = new Image(); im.src = s.img; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); const r = await CarbonReader.read(c), p = clean({ name: s.name, kind: 'shot', w: c.width, h: c.height, items: r.items }); if (!p.items.length) throw 0; const me = S.id; p.u = r.unit; p.texts = r.texts.slice(0, 300); const h0 = hist; hist = hist.filter(h => h.id !== me); applyLessons(p); hist = h0;
