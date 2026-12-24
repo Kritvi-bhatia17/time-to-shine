@@ -1,10 +1,14 @@
 {
-  "name": "Carbon mapper scan",
+  "name": "Carbon component mapper",
   "id": "carbon-mapper-scan-local",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
-  "networkAccess": { "allowedDomains": ["none"] }
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:8765"],
+    "reasoning": "Only used to hand a screenshot to IBM Bob running on this computer."
+  }
 }

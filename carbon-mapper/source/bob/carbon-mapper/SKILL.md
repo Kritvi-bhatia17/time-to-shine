@@ -1,15 +1,16 @@
 ---
 name: carbon-mapper
-description: Map an existing product's interface to Carbon Design System components. Use when someone shares a product screenshot, exported Figma frame or front-end code and asks which Carbon components to use, wants a UI audit or inventory, is planning a migration to Carbon, or asks to open the Carbon mapper website.
+description: Map an existing product's interface to Carbon Design System components. Use when someone shares a product screenshot, exported Figma frame or front-end code and asks which Carbon components to use, wants a UI audit or inventory, is planning a migration to Carbon, or asks to open the Carbon mapper website or connect Figma.
 ---
 
 # Carbon mapper
 
 Find every interface element on a screen, decide which Carbon component replaces it, and write a file the person can check on the image.
 
-## Two ways to work
+## Three ways to work
 
 - **The website inside Bob.** Use this when the person asks to open the website, page or interface. Follow "Run the website" below.
+- **The Figma plugin.** Use this when the person asks to connect Figma. Follow "Run the website", but skip steps 3 and 4 and say this instead: "Type this code in the Figma plugin: <the Figma code that `start` printed>. Keep this chat open while you use it."
 - **One screen in the chat.** Use this when they attach a screenshot. Follow the steps from "Before you start".
 
 ## Run the website

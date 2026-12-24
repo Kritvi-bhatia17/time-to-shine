@@ -9,7 +9,7 @@
 Run it from the project folder. It listens on this computer only and sends nothing anywhere.
 Uses only the standard library.
 """
-import base64, http.server, json, os, pathlib, re, secrets, signal, subprocess, sys, time, urllib.parse, urllib.request
+import base64, hmac, http.server, json, os, pathlib, re, secrets, signal, subprocess, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from pack import check, group, mapped, size  # noqa: E402
@@ -19,10 +19,26 @@ URL = f'http://localhost:{PORT}/'
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'app'
 DATA = pathlib.Path.cwd().resolve() / 'carbon-mapping'
 JOBS, HISTORY, PULSE = DATA / 'jobs', DATA / 'history', DATA / 'jobs' / 'listening'
-VERSION = 2
+VERSION = 3
 TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}
 SAFE = re.compile(r'^[a-z0-9]{4,40}$')
 MAX_BODY = 60_000_000
+CODE = pathlib.Path.home() / '.carbon-mapper-code'
+FIGMA = ('read', 'result', 'cancel', 'lessons')  # what the Figma plugin may ask for
+
+
+def figma_code():
+    """A code that stays the same on this computer. The Figma plugin has to send it."""
+    try:
+        found = CODE.read_text().strip()
+        if len(found) == 8:
+            return found
+    except OSError:
+        pass
+    found = ''.join(secrets.choice('ABCDEFGHJKMNPQRSTUVWXYZ23456789') for _ in range(8))
+    CODE.write_text(found)
+    CODE.chmod(0o600)
+    return found
 
 
 def write(path, value):
@@ -58,12 +74,28 @@ class Page(http.server.BaseHTTPRequestHandler):
         self.send_header('content-type', kind + '; charset=utf-8')
         self.send_header('content-length', str(len(body)))
         self.send_header('cache-control', 'no-store')
+        if self.headers.get('origin') == 'null' and self.path.startswith('/api/') and self.what() in FIGMA:
+            self.send_header('access-control-allow-origin', 'null')
+            self.send_header('access-control-allow-headers', 'content-type, x-carbon-mapper, x-carbon-code')
+            self.send_header('access-control-allow-private-network', 'true')
         self.end_headers()
         self.wfile.write(body)
 
+    def what(self):
+        return self.path.split('?')[0].strip('/').removeprefix('api/').partition('/')[0]
+
     def local(self):
-        """Only this page on this computer may talk to the server, not another website open in the browser."""
-        return self.headers.get('host') in (f'localhost:{PORT}', f'127.0.0.1:{PORT}')
+        """Only the page itself, or the Figma plugin with the right code, may talk to the server. Other websites may not."""
+        host, origin = self.headers.get('host'), self.headers.get('origin')
+        if host not in (f'localhost:{PORT}', f'127.0.0.1:{PORT}'):
+            return False
+        if origin in (None, f'http://{host}'):
+            return True
+        code = self.headers.get('x-carbon-code', '').encode()
+        return origin == 'null' and self.path.startswith('/api/') and self.what() in FIGMA and hmac.compare_digest(code, figma_code().encode())
+
+    def do_OPTIONS(self):
+        self.send(200, {})
 
     def do_GET(self):
         if not self.local():
@@ -201,7 +233,7 @@ def start():
     if wrong:
         sys.exit(wrong)
     DATA.joinpath('open-in-bob.html').write_text(f'<!DOCTYPE html><meta charset="utf-8"><title>Carbon component mapper</title><style>html,body,iframe{{margin:0;border:0;width:100%;height:100%;display:block}}</style><iframe src="{URL}" allow="clipboard-write" title="Carbon component mapper"></iframe>', encoding='utf-8')
-    print(f'READY\nAddress: {URL}\nFile for Live Preview: {DATA / "open-in-bob.html"}')
+    print(f'READY\nAddress: {URL}\nFile for Live Preview: {DATA / "open-in-bob.html"}\nFigma code: {figma_code()}')
 
 
 def following(limit):

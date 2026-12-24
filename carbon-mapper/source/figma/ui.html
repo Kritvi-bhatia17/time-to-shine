@@ -1,9 +1,18 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:13px/1.4 "IBM Plex Sans",Inter,Helvetica,Arial,sans-serif;color:#161616;background:#fff;display:flex;flex-direction:column}button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid #0f62fe;outline-offset:-2px}
-.s{padding:12px 16px;border-bottom:1px solid #e0e0e0}.s strong{font-size:16px;font-weight:600}.s p{margin:4px 0 0;color:#525252}.l{flex:1;overflow:auto}
-.g{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;border:0;border-bottom:1px solid #e0e0e0;background:none;text-align:left;padding:8px 16px;color:inherit}.g:hover{background:#e8e8e8}.g .glyph{width:48px;height:30px}.g b{font-weight:600;display:block}.g small{font-size:12px;color:#525252;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g em{font-style:normal;font-size:12px;color:#525252}
-.d{background:#f4f4f4;padding:4px 16px 12px;border-bottom:1px solid #e0e0e0}.d p{margin:6px 0}.f{padding:12px 16px;border-top:1px solid #c6c6c6;display:grid;gap:8px}.b{background:#0f62fe;color:#fff;border:0;text-align:left;padding:0 16px;min-height:44px}.b:hover{background:#0050e6}.b.t{background:none;color:#0f62fe;border:1px solid #0f62fe}.b[disabled]{background:#e0e0e0;color:#8d8d8d}
-</style></head><body><div class="s" id="sum"><strong>Reading the file</strong></div><div class="l" id="l"></div><div class="f"><button class="b" id="copy" disabled>Copy scan</button><button class="b t" id="again">Scan the selection</button><span id="msg" role="status"></span></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Carbon component mapper</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:14px/1.45 "IBM Plex Sans",Inter,Helvetica,Arial,sans-serif;color:#161616;background:#fff}button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid #0f62fe;outline-offset:-2px}
+section{height:100%;display:flex;flex-direction:column}.p{padding:20px 16px}h1{font-size:20px;font-weight:400;margin:0 0 4px}p{margin:0;color:#525252}.now{background:#f4f4f4;padding:12px 16px;margin:20px 0 0;border-bottom:1px solid #8d8d8d;overflow-wrap:anywhere}.now b{font-weight:600;display:block}
+.b{display:block;width:100%;background:#0f62fe;color:#fff;border:1px solid #0f62fe;text-align:left;padding:0 16px;min-height:48px}.b:hover{background:#0050e6}.b[disabled]{background:#c6c6c6;border-color:#c6c6c6;color:#8d8d8d;cursor:default}.b.t{background:none;color:#0f62fe;margin-top:8px}.b.t:hover{background:#e8f0ff}
+.lnk{background:none;border:0;color:#0f62fe;padding:6px 0;min-height:32px;text-align:left}.lnk:hover{text-decoration:underline}.msg{margin-top:16px;color:#161616}.msg.bad{border-left:3px solid #da1e28;background:#fff1f1;padding:10px 12px}
+label{display:block;font-size:12px;color:#525252;margin:12px 0 4px}input[type=text],select{width:100%;height:40px;border:0;border-bottom:1px solid #8d8d8d;background:#f4f4f4;padding:0 12px;border-radius:0}ol{margin:8px 0;padding-left:20px}
+.top{padding:12px 16px;border-bottom:1px solid #e0e0e0}.top h1{margin:0}.list{flex:1;overflow:auto;min-height:0}h2{font-size:12px;font-weight:400;color:#525252;margin:0;padding:12px 16px 4px}
+.g{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;border:0;border-bottom:1px solid #e0e0e0;background:none;text-align:left;padding:12px 16px}.g:hover{background:#f4f4f4}.g i{font-style:normal;font-weight:600;font-size:12px;background:#0f62fe;color:#fff;height:22px;line-height:22px;text-align:center}.g.low i{background:#8e6a00}.g b{font-weight:600;display:block}.g small{font-size:12px;color:#525252;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d{background:#f4f4f4;padding:4px 16px 16px 56px;border-bottom:1px solid #e0e0e0}.d select{background:#fff}.d .lnk{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0 0}.d p{padding-top:8px;font-size:12px}
+.foot{padding:8px 16px;border-top:1px solid #e0e0e0;display:flex;flex-wrap:wrap;gap:0 20px}#say{width:100%;font-size:12px;color:#525252}#say:empty{display:none}
+</style></head><body>
+<section id="home"><div class="p"><h1>Map a screen to Carbon</h1><p>Upload a screenshot, or select a frame on the canvas. Then press Submit.</p><div class="now" id="now" role="status">Nothing selected</div><button class="b t" id="up">Upload a screenshot</button><button class="b" id="go" style="margin-top:8px" disabled>Submit</button><button class="lnk" id="open" style="margin-top:8px">Open a result Bob already made</button><input type="file" id="ready" accept=".json,application/json" hidden><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="msg" id="msg" role="status" hidden></div><button class="lnk" id="stop" hidden>Stop</button>
+<form id="pair" hidden><p class="msg">Bob reads screenshots. Connect it once.</p><ol><li>In Bob, in Agent mode, type: <b>Use the carbon-mapper skill to connect Figma</b></li><li>Type the code Bob gives you.</li></ol><label for="code">Code from Bob</label><input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="12"><button class="b" type="submit">Connect and continue</button></form></div></section>
+<section id="res" hidden><div class="top"><h1 id="sum"></h1><p id="note"></p></div><div class="list" id="l"></div><div class="foot"><span id="say" role="status"></span><button class="lnk" id="back">Map another screen</button><button class="lnk" id="teach" hidden>Teach Bob these corrections</button><button class="lnk" id="copy">Copy for the website</button></div></section>
 <script>/* Carbon mapper core: catalog, decision guides, scanner, code parser.
    No dependencies. Shared by the website, the browser extension and the Figma plugin. */
 (function (G) {
@@ -571,9 +580,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 </script>
 <script>{
 const M = window.CarbonMap, $ = i => document.getElementById(i), E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-document.head.appendChild(Object.assign(document.createElement('style'), { textContent: M.GLYPHCSS }));
 const doc = document.implementation.createHTMLDocument(''), send = m => parent.postMessage({ pluginMessage: m }, '*');
-let pages = [], gs = [], on = null, meta = {};
+const BOB = 'http://localhost:8765/api/', norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+let pages = [], on = '', lessons = {}, code = '', waiting = null, busy = null, taught = [];
+const AUTO = /^(Frame|Group|Rectangle|Component|Instance|Auto ?layout|Container|Wrapper|Content|Property 1.*)\s*\d*$/i;
+const title = id => M.C[id].pkg === 'x' && /^No direct/.test(M.C[id].name) ? id.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) + ' (not in Carbon)' : M.C[id].name;
 const slug = s => String(s || '').trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 78);
 const hasText = n => n.t === 'TEXT' || (n.c || []).some(hasText);
 function build(n, info, top) {
@@ -587,23 +598,101 @@ function build(n, info, top) {
   for (const c of n.c || []) e.appendChild(build(c, info));
   return e;
 }
-function read(f) {
-  const info = new WeakMap(), root = build(f, info, true), ids = [], g = e => info.get(e) || { b: [0, 0, 0, 0] };
-  const r = M.scan(root, { figma: 1, vw: f.b[2], where: e => g(e).n, each: (m, e) => ids.push(g(e).i), box: e => { const b = g(e).b; return { x: b[0], y: b[1], w: b[2], h: b[3] }; },
+/* A correction is remembered by the Figma component it was made on, or else by its name and first guess */
+const memo = (it, n) => n && n.m ? 'c:' + norm(n.m) : n && !AUTO.test(n.n) ? 'n:' + norm(n.n) + '|' + it.id : norm(it.label) ? 't:' + norm(it.label) + '|' + it.id : '';
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function finish(p) {
+  const X = p.x || 0, Y = p.y || 0;
+  for (const it of p.items) if (it.box) { const [l, t, w, h] = it.box, x = Math.max(l, X), y = Math.max(t, Y); it.box = [x, y, Math.min(l + w, X + p.w) - x, Math.min(t + h, Y + p.h) - y]; }
+  p.items = p.items.filter(it => it.box && it.box[2] > 1 && it.box[3] > 1);
+  for (const it of p.items) { it.was = it.id; if (it.memo && own(lessons, it.memo)) { const to = lessons[it.memo]; if (to === '') it.skip = true; else if (own(M.C, to)) { it.id = to; it.conf = 95; it.learned = to !== it.was; } } }
+  pages.push(p);
+}
+function layers(f) {
+  const t = f.tree, info = new WeakMap(), root = build(t, info, true), nodes = [], g = e => info.get(e) || { b: [0, 0, 0, 0] };
+  const r = M.scan(root, { figma: 1, vw: t.b[2], where: e => g(e).n, each: (m, e) => nodes.push(g(e)), box: e => { const b = g(e).b; return { x: b[0], y: b[1], w: b[2], h: b[3] }; },
     css: e => { const n = g(e), bg = (n.c || []).find(c => c.t === 'RECTANGLE' && c.b[2] >= n.b[2] * .95 && c.b[3] >= n.b[3] * .95); return { bg: n.f || (bg && bg.f) || null, border: !!(n.k || bg && bg.k), radius: n.r || (bg && bg.r) || 0, pos: '', z: 0, cursor: '', shadow: !!n.e }; },
     lastIcon: e => { const k = e.lastElementChild; return !!k && k.localName === 'svg' && e.children.length > 1; } });
-  r.items.forEach((x, i) => x.node = ids[i]); return { name: f.n, kind: 'figma', w: f.b[2], h: f.b[3], items: r.items, unknown: {} };
+  finish({ source: f.source, name: f.name, kind: 'figma', w: t.b[2], h: t.b[3], items: r.items.map((x, i) => ({ ...x, node: nodes[i].i, box: nodes[i].b.slice(), memo: memo(x, nodes[i]) })) });
 }
-const STAT = { ready: 'Clear match', decide: 'Needs a decision', custom: 'Outside core', carbon: 'Already Carbon' };
+const say = (t, bad) => { $('msg').hidden = !t; $('msg').className = 'msg' + (bad ? ' bad' : ''); $('msg').textContent = t || ''; };
+const view = v => { $('home').hidden = v !== 'home'; $('res').hidden = v !== 'res'; };
+const lock = v => { $('go').disabled = v || !picked.length; $('up').disabled = v; $('stop').hidden = !v || !busy; };
+const oops = why => Object.assign(new Error(why), { why });
+async function bob(path, body, signal) {
+  let r; try { r = await fetch(BOB + path, { method: body ? 'POST' : 'GET', signal, headers: { 'x-carbon-mapper': '1', 'x-carbon-code': code, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); } catch (e) { throw signal && signal.aborted ? oops('stop') : oops('away'); }
+  if (r.status === 403) throw oops('code'); if (!r.ok) throw oops('failed'); return r.json();
+}
+const url = bytes => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(new Blob([bytes], { type: 'image/jpeg' })); });
+async function shot(f, signal) {
+  const { id } = await bob('read', { image: await url(f.jpg) }, signal), t0 = Date.now(); let r;
+  for (;;) { await new Promise(r => setTimeout(r, 1000)); if (signal.aborted) { bob('cancel', { id }).catch(() => {}); throw oops('stop'); } r = await bob('result/' + id, null, signal); if (r.items) break; const s = Math.round((Date.now() - t0) / 1000); say(`Bob is reading ${f.name}, ${s} seconds.` + (!r.listening && s > 6 ? ' If nothing happens, type “go” in the Bob chat.' : '')); }
+  finish({ source: f.source, name: f.name, kind: 'shot', x: f.x, y: f.y, w: f.w, h: f.h, bob: true, items: fromBob(r.items, f, 1000, 1000) });
+}
+function fromBob(list, f, W, H) {
+  const num = v => typeof v === 'number' && isFinite(v); return (Array.isArray(list) ? list : []).filter(x => x && own(M.C, x.id) && Array.isArray(x.box) && x.box.length === 4 && x.box.every(num)).map(x => { const it = { id: x.id, kind: String(x.kind || ''), from: String(x.from || ''), label: String(x.label || ''), conf: num(x.conf) ? x.conf : 60, why: [].concat(x.why || []).map(String), alts: [].concat(x.alts || []).filter(a => own(M.C, a)), box: [f.x + x.box[0] * f.w / W, f.y + x.box[1] * f.h / H, x.box[2] * f.w / W, x.box[3] * f.h / H] }; it.memo = memo(it); return it; });
+}
+async function run(list, cut) {
+  if (!list.length) { lock(false); return say('Select a frame or a screenshot first.', true); }
+  if (list.some(f => f.shot) && !code) { waiting = list; lock(false); say(''); $('pair').hidden = false; return $('code').focus(); }
+  pages = []; taught = []; on = ''; busy = new AbortController(); lock(true); let fail = '';
+  for (const f of list) {
+    try { if (f.shot) { say('Sending ' + f.name + ' to Bob.'); await shot(f, busy.signal); } else if (f.items) finish({ source: f.source, name: f.name, kind: 'shot', w: f.w, h: f.h, items: fromBob(f.items, { x: 0, y: 0, w: f.w, h: f.h }, 1, 1) }); else layers(f); }
+    catch (e) { fail = { stop: 'Stopped.', away: 'Bob could not be reached. In Bob, type: Use the carbon-mapper skill to connect Figma. Then press Submit again.', code: 'That code did not match. Ask Bob for the Figma code again.' }[e.why] || f.name + ' could not be read. Try again.'; if (e.why === 'code') { code = ''; send({ type: 'save', key: 'code', value: '' }); waiting = list; $('pair').hidden = false; } break; }
+  }
+  busy = null; lock(false); say(fail, true); if (fail && !pages.length) return;
+  if (!pages.some(p => p.items.some(i => !i.skip))) return say('No components were found. Select one full screen.', true);
+  note = fail || (cut ? 'The selection is large, so only part of it was read.' : ''); if (!fail) say(''); view('res'); pages.forEach(p => paintCanvas(p, true)); draw();
+}
+const groups = p => { const m = new Map(); p.items.forEach((it, i) => { if (!it.skip) { if (!m.has(it.id)) m.set(it.id, []); m.get(it.id).push({ it, i }); } }); return Array.from(m, ([id, list]) => ({ id, name: title(id), list, low: list.some(x => x.it.conf < 75) })).sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1).map((g, i) => ({ ...g, n: i + 1 })); };
+const label = it => it.label || it.from || 'Element', labels = g => Array.from(new Set(g.list.map(x => label(x.it)))).join(', ');
+const maybe = g => Array.from(new Set(g.list.filter(x => x.it.conf < 75).flatMap(x => x.it.alts || []))).filter(a => own(M.C, a) && a !== g.id).slice(0, 3).map(title).join(', ');
+function paintCanvas(p, first) {
+  const gs = groups(p);
+  send({ type: 'draw', first: !!first, source: p.source, name: p.name, items: gs.flatMap(g => g.list.map(x => ({ i: x.i, n: g.n, name: g.name, low: x.it.conf < 75, box: x.it.box }))), groups: gs.map(g => ({ n: g.n, name: g.name, count: g.list.length, low: g.low, text: labels(g).slice(0, 120) + (g.low && maybe(g) ? '\nCheck: could be ' + maybe(g) : '') })) });
+}
+let note = ''; const ALL = Object.keys(M.C).sort((a, b) => title(a).toLowerCase() < title(b).toLowerCase() ? -1 : 1);
+const options = id => ALL.map(k => `<option value="${k}"${k === id ? ' selected' : ''}>${E(title(k))}</option>`).join('') + '<option value="">Not a component, remove it</option>';
 function draw() {
-  const items = pages.flatMap(p => p.items); gs = M.group(items.map((x, i) => ({ ...x, i }))).sort((a, b) => b.n - a.n);
-  $('sum').innerHTML = `<strong>${items.length} elements, ${gs.length} mappings</strong><p>${pages.length ? 'From ' + (pages.length === 1 ? E(pages[0].name) : pages.length + ' frames') + (meta.selected ? '.' : '. Nothing was selected, so the whole page was read.') : 'Select one or more frames, then scan.'}${meta.cut ? ' The file is large, so only part of it was read. Select fewer frames.' : ''}</p>`;
-  $('l').innerHTML = gs.map(g => { const c = M.C[g.id]; return `<button class="g" data-k="${E(g.key)}" aria-expanded="${on === g.key}">${M.glyph(g.id)}<span><b>${E(c.pkg === 'x' ? g.id.replace('-', ' ') : c.name)}${g.kind ? ', ' + E(g.kind) : ''}</b><small>${g.n > 1 ? g.n + ' × ' : ''}${E(g.from)}${g.labels[0] ? ' “' + E(g.labels[0]) + '”' : ''}</small></span><em>${STAT[M.status(g)]}</em></button>${on === g.key ? `<div class="d"><p>${E(c.use)}</p><p>${g.why.map(E).join('. ')}.</p>${g.alts.length ? `<p>Could also be ${g.alts.slice(0, 3).map(a => E(M.C[a].name)).join(', ')}.</p>` : ''}</div>` : ''}`; }).join('');
-  $('copy').disabled = !items.length;
+  const n = pages.reduce((a, p) => a + p.items.filter(i => !i.skip).length, 0), low = pages.reduce((a, p) => a + p.items.filter(i => !i.skip && i.conf < 75).length, 0), top = $('l').scrollTop, learned = pages.reduce((a, p) => a + p.items.filter(i => i.learned).length, 0);
+  $('sum').textContent = n + (n === 1 ? ' element found' : ' elements found'); $('note').textContent = [low ? low + ' to check, marked in amber.' : '', learned ? learned + ' from your past corrections.' : '', note, 'The mapped picture is on the canvas.'].filter(Boolean).join(' ');
+  $('l').innerHTML = pages.map((p, pi) => (pages.length > 1 ? `<h2>${E(p.name)}</h2>` : '') + groups(p).map(g => { const k = pi + ':' + g.id, open = on === k, hint = maybe(g); return `<button class="g${g.low ? ' low' : ''}" data-k="${k}" aria-expanded="${open}"><i>${g.n}</i><span><b>${E(g.name)}${g.list.length > 1 ? ' × ' + g.list.length : ''}</b><small>${E(labels(g))}</small></span></button>${open ? `<div class="d"><p>${E(M.C[g.id].use)}${hint ? ' Could also be ' + E(hint) + '.' : ''}</p>${g.list.length > 1 ? `<label for="all">Change all ${g.list.length}</label><select id="all" data-all="${k}">${options(g.id)}</select>` : ''}${g.list.map(x => `<button class="lnk" data-go="${pi}:${x.i}" title="Show on the canvas">${E(label(x.it))}</button><select aria-label="Component for ${E(label(x.it))}" data-one="${pi}:${x.i}">${options(g.id)}</select>`).join('')}</div>` : ''}`; }).join('')).join('');
+  $('l').scrollTop = top; $('teach').hidden = !taught.length;
 }
-onmessage = e => { const m = e.data && e.data.pluginMessage; if (!m) return; if (m.type === 'busy') $('sum').innerHTML = '<strong>Reading the frames</strong>'; if (m.type === 'failed') $('sum').innerHTML = '<strong>The scan stopped</strong><p>Select a single frame and try again.</p>'; if (m.type === 'frames') { meta = m; on = null; pages = m.frames.map(read); draw(); } };
-document.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'again') return send({ type: 'scan' });
-  if (b.id === 'copy') { const t = JSON.stringify({ tool: 'carbon-mapper', version: 1, pages }), a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); $('msg').textContent = ok ? 'Copied. Paste it on the Carbon component mapper site, under Figma file.' : 'Copying was blocked. Try again.'; if (ok) send({ type: 'copied' }); return; }
-  if (b.dataset.k) { on = on === b.dataset.k ? null : b.dataset.k; draw(); if (on) { const items = pages.flatMap(p => p.items), g = gs.find(g => g.key === on); send({ type: 'show', id: items[g.idx[0]].node }); } } };
-send({ type: 'scan' });
+let timer; const again = new Set();
+function change(pi, list, to) {
+  const p = pages[pi];
+  for (const i of list) { const it = p.items[i]; if (it.id === to && !it.skip) continue; if (p.bob) { taught = taught.filter(t => t.it !== it); if (to !== it.was) taught.push({ it, to }); } if (to) { it.id = to; it.conf = 100; } else it.skip = true; it.learned = false; if (it.memo) { if (to === it.was) delete lessons[it.memo]; else lessons[it.memo] = to; } }
+  send({ type: 'save', key: 'lessons', value: lessons }); on = to ? pi + ':' + to : ''; draw(); $('say').textContent = 'Saved. The picture is updating, and similar elements will use this next time.';
+  again.add(p); clearTimeout(timer); timer = setTimeout(() => { timer = 0; again.forEach(p => paintCanvas(p)); again.clear(); }, 400);
+}
+let picked = [];
+function chosen(items) {
+  picked = items; const shots = items.filter(i => i.shot).length;
+  $('now').innerHTML = !items.length ? 'Nothing selected' : `<b>${E(items.length === 1 ? items[0].name : items.length + ' selected')}</b>${shots === items.length ? 'Screenshot. Bob will read it.' : shots ? 'Designs and screenshots. Bob will read the screenshots.' : 'Design. Read from its layers.'}`; if (!busy) lock(false);
+}
+async function upload(f, name, items) {
+  if (!f) return; if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return say('Choose a PNG, JPEG or WebP image.', true);
+  try { say('Adding the screenshot to the canvas.'); const im = await createImageBitmap(f), k = Math.min(1, 4000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const blob = await new Promise(r => c.toBlob(r, 'image/png')); send({ type: 'place', name: name || f.name.replace(/\.\w+$/, '') || 'Screenshot', items: items && items(im.width, im.height), w: c.width, h: c.height, bytes: new Uint8Array(await blob.arrayBuffer()) }); } catch (e) { lock(false); say('That image could not be opened. Try another file.', true); }
+}
+onmessage = e => { const m = e.data && e.data.pluginMessage; if (!m) return;
+  if (m.type === 'saved') { lessons = m.lessons && typeof m.lessons === 'object' ? m.lessons : {}; code = m.code || ''; }
+  if (m.type === 'selection') { if (!busy) say(''); chosen(m.items); }
+  if (m.type === 'pages') run(m.pages, m.cut);
+  if (m.type === 'drawn' && !timer && /updating/.test($('say').textContent)) $('say').textContent = 'Saved. Similar elements will use this next time.';
+  if (m.type === 'gone') $('say').textContent = 'The original was deleted, so the picture could not be updated.';
+  if (m.type === 'failed') { lock(false); const t = 'Something went wrong in Figma. You need edit access to this file. Try one frame at a time.'; say(t, true); $('say').textContent = t; } };
+$('file').onchange = e => { upload(e.target.files[0]); e.target.value = ''; };
+$('ready').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const p = JSON.parse(await f.text()).pages[0]; if (!/^data:image\/(png|jpeg|webp);base64,/.test(p.img)) throw 0; const raw = atob(p.img.split(',')[1]), bytes = Uint8Array.from(raw, c => c.charCodeAt(0)); await upload(new File([bytes], 'x', { type: p.img.slice(5, p.img.indexOf(';')) }), String(p.name || 'Screenshot').slice(0, 80), () => fromBob(p.items, { x: 0, y: 0, w: 1, h: 1 }, p.w, p.h)); } catch (_) { say('Choose the file ending in .scan.json from the carbon-mapping folder in your Bob project.', true); } };
+$('pair').onsubmit = e => { e.preventDefault(); const v = $('code').value.trim().toUpperCase(); if (!v) return; code = v; send({ type: 'save', key: 'code', value: v }); $('pair').hidden = true; const w = waiting; waiting = null; if (w) run(w); };
+$('l').onchange = e => { const t = e.target, [pi, x] = (t.dataset.all || t.dataset.one || '').split(':'); if (t.dataset.all) change(+pi, groups(pages[pi]).find(g => g.id === x).list.map(y => y.i), t.value); else if (t.dataset.one) change(+pi, [+x], t.value); };
+document.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'go') { $('pair').hidden = true; say('Reading the selection.'); lock(true); send({ type: 'map' }); }
+  if (b.id === 'up') $('file').click(); if (b.id === 'open') $('ready').click(); if (b.id === 'stop' && busy) busy.abort(); if (b.id === 'back') { say(''); view('home'); }
+  if (b.id === 'teach') bob('lessons', { text: 'Corrections to the Carbon component mapper\n' + taught.map(t => `- ${t.to ? 'Wrong' : 'Remove'}: ${t.it.label || t.it.from} (${t.it.from}), read as ${title(t.it.was)}${t.to ? ', should be ' + title(t.to) : ', is not a component'}`).join('\n') }).then(() => { taught = []; draw(); $('say').textContent = 'Sent. Bob will ask you about them in the chat.'; }, () => $('say').textContent = 'Bob could not be reached.');
+  if (b.id === 'copy') { const t = JSON.stringify({ tool: 'carbon-mapper', version: 1, pages: pages.map(p => ({ name: p.name, kind: 'figma', w: p.w, h: p.h, unknown: {}, items: p.items.filter(i => !i.skip).map(({ memo, was, learned, ...x }) => x) })) }), a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); $('say').textContent = ok ? 'Copied. On the website, choose Figma file and paste it.' : 'Copying was blocked. Try again.'; }
+  if (d.k) { on = on === d.k ? '' : d.k; draw(); if (on) { const [pi, id] = on.split(':'), x = groups(pages[pi]).find(g => g.id === id).list[0]; send({ type: 'show', source: pages[pi].source, i: x.i }); } }
+  if (d.go) { const [pi, i] = d.go.split(':'), it = pages[pi].items[i]; send({ type: 'show', source: pages[pi].source, i: +i, node: it.node }); } };
+send({ type: 'ready' });
 }</script></body></html>
