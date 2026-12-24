@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Checks a mapping, then writes three files next to it:
-  .html       the screenshot with every match marked on it, which opens in your browser
+"""Checks a mapping, then writes these files next to it:
+  -mapped.png the screenshot with every match drawn on it, an ordinary picture
+  .html       the same as a page you can zoom and click
   .md         a summary table
   .scan.json  mapping plus screenshot, only needed to edit it on the website
 
-Usage: python3 pack.py mapping.json [screenshot.png|jpg|webp] [--no-open]
+Usage: python3 pack.py mapping.json [screenshot.png|jpg|webp]
 Uses only the standard library. Nothing is sent anywhere.
 """
-import base64, html, json, pathlib, struct, sys, webbrowser
+import base64, html, json, os, pathlib, struct, subprocess, sys, webbrowser
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from mark import draw  # noqa: E402
 CATALOG = json.loads((HERE.parent / 'references' / 'catalog.json').read_text())
 
 
@@ -101,9 +104,25 @@ def picture(name, img, w, h, groups):
     return out
 
 
+def show(picture, page):
+    """Open the picture in the editor this runs in, or the page in the browser. Returns where it was sent."""
+    if os.environ.get('CARBON_MAPPER_QUIET'):
+        return ''
+    app = os.environ.get('__CFBundleIdentifier', '')
+    inside = os.environ.get('TERM_PROGRAM') == 'vscode' or any(k.startswith('VSCODE_') for k in os.environ)
+    if picture and sys.platform == 'darwin' and app and inside and not app.startswith('com.apple.'):
+        try:
+            if subprocess.run(['open', '-b', app, str(picture)], capture_output=True, timeout=15).returncode == 0:
+                return 'sent to a tab in this editor'
+        except (OSError, subprocess.SubprocessError):
+            pass
+    try:
+        return 'the page was sent to the browser' if webbrowser.open(page.as_uri()) else ''
+    except Exception:
+        return ''
+
+
 def main():
-    show = '--no-open' not in sys.argv
-    sys.argv = [a for a in sys.argv if a != '--no-open']
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     src = pathlib.Path(sys.argv[1])
@@ -122,6 +141,9 @@ def main():
         if len(raw) > 12_000_000:
             sys.exit('The screenshot is over 12 MB. Save a smaller copy and try again.')
         img = f'data:image/{kind};base64,' + base64.b64encode(raw).decode()
+    elif any(isinstance(it, dict) and it.get('box') for it in items):
+        sys.exit('STOP: no screenshot file was given, so there is no picture to show. Do not send only the table.\n'
+                 'Find the screenshot on disk and run again with its path. If you cannot find it, ask the person to drag it into the project folder and tell you its name.')
     out, wrong = check(items, w, h)
     if wrong:
         sys.exit('Fix these and run again:\n- ' + '\n- '.join(wrong))
@@ -134,26 +156,33 @@ def main():
     groups = {}
     for it in out:
         groups.setdefault(it['id'], []).append(it)
+    ordered = sorted(groups.items(), key=lambda x: CATALOG[x[0]]['name'].lower())
     cell = lambda s: str(s).replace('|', '\\|').replace('\n', ' ')
-    rows = ['| Carbon component | Uses | In the product | To check |', '|---|---|---|---|']
-    for i, g in sorted(groups.items(), key=lambda x: -len(x[1])):
+    rows = ['| No. | Carbon component | Uses | In the product | To check |', '|---|---|---|---|---|']
+    for n, (i, g) in enumerate(ordered, 1):
         c, low = CATALOG[i], [x for x in g if x['conf'] < 75]
         labels = ', '.join(dict.fromkeys(x['label'] or x['from'] for x in g if x['label'] or x['from']))
         alts = ', '.join(dict.fromkeys(CATALOG[a]['name'] for x in low for a in x['alts']))
-        rows.append(f"| {cell(c['name'])}{'' if c['package'] == '@carbon/react' else ' (' + (c['package'] or 'not in core Carbon') + ')'} | {len(g)} | {cell(labels)[:120]} | {('Could be ' + alts) if alts else 'Yes' if low else ''} |")
+        rows.append(f"| {n} | {cell(c['name'])}{'' if c['package'] == '@carbon/react' else ' (' + (c['package'] or 'not in core Carbon') + ')'} | {len(g)} | {cell(labels)[:120]} | {('Could be ' + alts) if alts else 'Yes' if low else ''} |")
     md = src.with_name(src.stem + '.md')
     md.write_text(f'# {name}: Carbon mapping\n\n' + '\n'.join(rows) + '\n')
     print(f'{len(out)} elements, {len(groups)} components.\nSummary: {md}')
     if img:
         view = src.with_name(src.stem + '.html').resolve()
-        view.write_text(picture(name, img, w, h, sorted(groups.items(), key=lambda x: -len(x[1]))), encoding='utf-8')
-        opened = False
-        if show:
-            try:
-                opened = webbrowser.open(view.as_uri())
-            except Exception:
-                pass
-        print(f'Marked-up screenshot: {view}' + (' (opened in the browser)' if opened else ' (open this file in a browser)'))
+        view.write_text(picture(name, img, w, h, ordered), encoding='utf-8')
+        shot = src.with_name(src.stem + '-mapped.png').resolve()
+        marks = [[*x['box'], f"{n} {CATALOG[i]['name']}", x['conf'] < 75] for n, (i, g) in enumerate(ordered, 1) for x in g]
+        try:
+            made = draw(sys.argv[2], w, h, marks, shot)
+        except Exception:
+            made = False
+        where = show(shot if made else None, view)
+        if made:
+            print(f'PICTURE: {shot}')
+        else:
+            print('PICTURE: could not be drawn from this file type. Use the page below.')
+        print(f'Page to zoom and click: {view}')
+        print('Opened: ' + (where or 'no, the person has to click the picture'))
 
 
 if __name__ == '__main__':

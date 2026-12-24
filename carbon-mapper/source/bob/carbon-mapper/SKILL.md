@@ -96,16 +96,16 @@ python3 <skill folder>/scripts/pack.py carbon-mapping/<screen-name>.json <screen
 
 The screenshot must be a file. If it was only pasted into the chat and you cannot find it on disk, ask the person to save it in the project folder and tell you its name.
 
-If the script reports a problem, fix the JSON and run it again. It makes an `.html` page showing the screenshot with every match marked on it, opens it in the browser, and writes a `.md` summary.
+If the script reports a problem, fix the JSON and run it again. It draws every match on the screenshot and saves it as `<screen-name>-mapped.png`. It also writes an `.html` page and a `.md` summary, and tries to open the picture in the editor.
 
-**Always make this page.** The person needs to see the matches on their own screen. A table alone is not enough. If the browser did not open, run `open <file>.html` on a Mac or `start <file>.html` on Windows. If the person wants to see it inside Bob, tell them to right-click the `.html` file and choose **Show Preview** or **Open with Live Preview**. You cannot open a preview yourself.
+**The picture is the main result. Never answer with only the table.** If there is no `-mapped.png` or `.html` file yet, you are not finished.
 
 ## Tell the person
 
-Keep it short:
+Keep it short and in this order:
 
-1. Say the marked-up screenshot is open in their browser, and give the path to the `.html` file.
-2. The table from the `.md` file.
+1. The picture, as a link they can click: `[Open the mapped screenshot](carbon-mapping/<screen-name>-mapped.png)`. Below it write: "If the link does nothing, open the `carbon-mapping` folder in the file list and click `<screen-name>-mapped.png`." If the script printed that the picture could not be drawn, give the `.html` file instead.
+2. The table from the `.md` file. Its numbers match the numbers on the picture.
 3. The questions only they can answer, at most five.
 
 When they correct something, change the JSON and run the script again so the picture updates.
