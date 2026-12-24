@@ -185,13 +185,18 @@ def main():
     if img:
         view = src.with_name(src.stem + '.html').resolve()
         view.write_text(picture(name, img, w, h, ordered), encoding='utf-8')
-        where = show(shot if made else None, view)
+        from app import link
+        address = link(view) or view.as_uri()
+        opened = show(shot if made else None, view)
+        try:
+            place = shot.relative_to(pathlib.Path.cwd().resolve()).as_posix()
+        except ValueError:
+            place = str(shot)
+        say = ['REPLY WITH EVERYTHING BELOW THIS LINE, WITH BOTH LINKS:', '']
         if made:
-            print(f'PICTURE: {shot}')
-        else:
-            print('PICTURE: could not be drawn from this file type. Use the page below.')
-        print(f'Page to zoom and click: {view}')
-        print('Opened: ' + (where or 'no, the person has to click the picture'))
+            say += [f'**Mapped image:** [{shot.name}]({urllib.parse.quote(place)})', '']
+        say += [f'**Interactive version (zoom and click):** [{address}]({address})', '', *rows]
+        print(f'Opened: {opened or "nothing"}\n\n' + '\n'.join(say))
 
 
 if __name__ == '__main__':

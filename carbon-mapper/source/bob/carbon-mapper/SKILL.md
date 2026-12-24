@@ -98,14 +98,16 @@ The screenshot must be a file. If it was only pasted into the chat and you canno
 
 If the script reports a problem, fix the JSON and run it again. It draws every match on the screenshot and saves it as `<screen-name>-mapped.png`. It also writes a `.md` summary that holds the picture and the table together, and an `.html` page, and tries to open the picture in the editor.
 
+It then prints the reply to give. The interactive version opens in the browser from this computer. If its link stops working later, for example after a restart, run `python3 <skill folder>/scripts/app.py start` from the project root and the same link works again.
+
 **The picture is the main result. Never answer with only the table.** If there is no `-mapped.png` or `.html` file yet, you are not finished.
 
 ## Tell the person
 
 Keep it short and in this order:
 
-1. The picture, as a link they can click: `[Open the mapped screenshot](carbon-mapping/<screen-name>-mapped.png)`. Below it write: "If the link does nothing, open the `carbon-mapping` folder in the file list and click `<screen-name>-mapped.png`." If the script printed that the picture could not be drawn, give the `.html` file instead.
-2. The table from the `.md` file. Its numbers match the numbers on the picture.
+1. **Always both links**, exactly as the script printed them: the mapped image, and the interactive version. Never leave one out. Below them write: "If the image link does nothing, click `<screen-name>-mapped.png` in the `carbon-mapping` folder."
+2. The table the script printed. Its numbers match the numbers on the image.
 3. The questions only they can answer, at most five.
 
 When they correct something, change the JSON and run the script again so the picture updates.

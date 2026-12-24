@@ -9,7 +9,7 @@
 Run it from the project folder. It listens on this computer only and sends nothing anywhere.
 Uses only the standard library.
 """
-import base64, http.server, json, os, pathlib, re, secrets, signal, subprocess, sys, time, urllib.request
+import base64, http.server, json, os, pathlib, re, secrets, signal, subprocess, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from pack import check, group, mapped, size  # noqa: E402
@@ -17,8 +17,9 @@ from pack import check, group, mapped, size  # noqa: E402
 PORT = int(os.environ.get('CARBON_MAPPER_PORT', '8765'))
 URL = f'http://localhost:{PORT}/'
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'app'
-DATA = pathlib.Path.cwd() / 'carbon-mapping'
+DATA = pathlib.Path.cwd().resolve() / 'carbon-mapping'
 JOBS, HISTORY, PULSE = DATA / 'jobs', DATA / 'history', DATA / 'jobs' / 'listening'
+VERSION = 2
 TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}
 SAFE = re.compile(r'^[a-z0-9]{4,40}$')
 MAX_BODY = 60_000_000
@@ -73,7 +74,7 @@ class Page(http.server.BaseHTTPRequestHandler):
                 return self.send(403, {})
             what, _, key = path[4:].partition('/')
             if what == 'ping':
-                return self.send(200, {'folder': str(DATA)})
+                return self.send(200, {'folder': str(DATA), 'version': VERSION})
             if what == 'history' and not key:
                 rows = [read(f) for f in HISTORY.glob('*.meta.json')]
                 return self.send(200, [r for r in rows if r])
@@ -88,6 +89,13 @@ class Page(http.server.BaseHTTPRequestHandler):
             return self.send(404, {})
         if path == 'config.js':
             return self.send(200, b'window.CM_SERVER = ""; window.CM_BOB = true;', 'text/javascript')
+        if path.startswith('view/'):
+            name = urllib.parse.unquote(path[5:])
+            kind = {'.html': 'text/html', '.png': 'image/png'}.get(pathlib.PurePath(name).suffix)
+            f = DATA / name
+            if not kind or '/' in name or '\\' in name or name.startswith('.') or f.is_symlink() or not f.is_file():
+                return self.send(404, {})
+            return self.send(200, f.read_bytes(), kind)
         path = path or 'index.html'
         f = SITE / path
         if '/' in path or f.suffix not in TYPES or not f.is_file():
@@ -134,19 +142,36 @@ class Page(http.server.BaseHTTPRequestHandler):
 
 
 def running():
+    """The folder and version of the page that is open now, or None."""
     try:
         req = urllib.request.Request(URL + 'api/ping', headers={'x-carbon-mapper': '1'})
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=2) as r:
-            return json.load(r).get('folder')
+            found = json.load(r)
+            return found.get('folder'), found.get('version', 1)
     except (OSError, ValueError):
         return None
 
 
-def start():
-    where = running()
-    if where and where != str(DATA):
-        sys.exit(f'The page is already open for another project ({where}). Run "app.py stop" there first.')
-    if not where:
+def stop():
+    pid, now = JOBS / 'server.pid', running()
+    if now and now[0] == str(DATA) and pid.exists():
+        os.kill(int(pid.read_text()), signal.SIGTERM)
+        for _ in range(20):
+            if not running():
+                break
+            time.sleep(.1)
+    pid.unlink(missing_ok=True)
+
+
+def ensure():
+    """Make sure the page is running for this project. Returns what is wrong, or nothing."""
+    now = running()
+    if now and now[0] == str(DATA) and now[1] < VERSION:
+        stop()  # left over from before an update
+        now = running()
+    if now and now[0] != str(DATA):
+        return f'The page is already open for another project ({now[0]}). Run "app.py stop" there first.'
+    if not now:
         JOBS.mkdir(parents=True, exist_ok=True)
         extra = {'creationflags': 0x00000208} if os.name == 'nt' else {'start_new_session': True}
         p = subprocess.Popen([sys.executable, __file__, 'serve'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **extra)
@@ -156,10 +181,25 @@ def start():
                 break
             time.sleep(.25)
         else:
-            sys.exit(f'The page did not start. Port {PORT} may be in use. Set CARBON_MAPPER_PORT to another number and try again.')
+            return f'The page did not start. Port {PORT} may be in use. Set CARBON_MAPPER_PORT to another number and try again.'
     keep = DATA / '.gitignore'
     if not keep.exists():
         keep.write_text('# Screenshots from the page stay on this computer\njobs/\nhistory/\nopen-in-bob.html\nlatest-mapped.png\n')
+    return ''
+
+
+def link(page):
+    """An address that opens a mapped page in the browser, or nothing if it cannot be served."""
+    try:
+        return '' if page.parent != DATA or ensure() else f'{URL}view/{urllib.parse.quote(page.name)}'
+    except OSError:
+        return ''
+
+
+def start():
+    wrong = ensure()
+    if wrong:
+        sys.exit(wrong)
     DATA.joinpath('open-in-bob.html').write_text(f'<!DOCTYPE html><meta charset="utf-8"><title>Carbon component mapper</title><style>html,body,iframe{{margin:0;border:0;width:100%;height:100%;display:block}}</style><iframe src="{URL}" allow="clipboard-write" title="Carbon component mapper"></iframe>', encoding='utf-8')
     print(f'READY\nAddress: {URL}\nFile for Live Preview: {DATA / "open-in-bob.html"}')
 
@@ -212,10 +252,7 @@ def main():
     elif len(a) == 3 and a[0] == 'done':
         done(a[1], a[2])
     elif a == ['stop']:
-        pid = JOBS / 'server.pid'
-        if running() == str(DATA) and pid.exists():
-            os.kill(int(pid.read_text()), signal.SIGTERM)
-        pid.unlink(missing_ok=True)
+        stop()
         print('STOPPED')
     else:
         sys.exit(__doc__)
