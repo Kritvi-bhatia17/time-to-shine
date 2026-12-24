@@ -54,8 +54,8 @@ function flush() {
   return chain;
 }
 function past() {
-  const l = hist.filter(h => adding ? h.id !== S.id : true), some = histAll ? l : l.slice(0, 6); $('#past').hidden = !l.length || adding;
-  $('#pastlist').innerHTML = some.map(h => `<li><button data-open="${E(h.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(h.thumb) ? `<img src="${h.thumb}" alt="">` : `<span class="nopic">${M.glyph('code-snippet')}</span>`}<strong>${E(h.name)}</strong><span>${E(stamp(h.at))}, ${+h.n} ${h.n === 1 ? 'element' : 'elements'}${h.screens > 1 ? ' on ' + +h.screens + ' screens' : ''}</span></button><button data-del="${E(h.id)}" aria-label="Delete ${E(h.name)}">✕</button></li>`).join(''); $('#pastall').hidden = histAll || l.length <= 6; $('#pastall').textContent = `Show all ${l.length}`;
+  const l = hist.filter(h => adding ? h.id !== S.id : true), some = histAll ? l : l.slice(0, 3); $('#past').hidden = !l.length || adding || chosen.length > 0;
+  $('#pastlist').innerHTML = some.map(h => `<li><button data-open="${E(h.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(h.thumb) ? `<img src="${h.thumb}" alt="">` : `<span class="nopic"></span>`}<strong>${E(h.name)}</strong><span>${E(new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</span></button><button data-del="${E(h.id)}" aria-label="Delete ${E(h.name)}">✕</button></li>`).join(''); $('#pastall').hidden = histAll || l.length <= 3; $('#pastall').textContent = `Show all ${l.length}`;
 }
 /* leave the current mapping, which is already kept, and go back to the upload page */
 function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], picks: {}, active: 'all' }); undo = []; sampleOn = false; sel = null; flt = ''; ask = {}; tab(''); }
@@ -95,7 +95,7 @@ function render() {
   const live = gs.filter(g => !g.skip), tot = live.reduce((a, g) => a + g.n, 0), a = all();
   $('#scr').hidden = a.length < 2; $('#scr').innerHTML = a.length < 2 ? '' : `<button data-s="all" aria-pressed="${scr.length > 1}">All screens</button>` + a.map(s => `<button data-s="${E(s.id)}" aria-pressed="${scr.length === 1 && scr[0].id === s.id}">${E(s.name)}</button>`).join('') + (scr.length === 1 ? '<button id="delscr" style="margin-left:auto">Remove this screen</button>' : '');
   const ask = live.filter(g => g.st === 'decide').length; if (!ask) flt = '';
-  const smp = !S.screens.length; $('#rt').hidden = !smp; $('#name').parentNode.hidden = smp; $('#saved').hidden = smp; if (!smp && document.activeElement !== $('#name')) $('#name').value = S.name;
+  const smp = !S.screens.length; $('#rt').hidden = !smp; $('#name').parentNode.hidden = smp; if (!smp && document.activeElement !== $('#name')) $('#name').value = S.name;
   $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '');
   $('#findbox').hidden = gs.length < 40 && !$('#find').value;
   if (stage(scr, gs)) return; list(gs);
@@ -211,7 +211,7 @@ async function choose1(files) {
   panel('shot'); render(); chosen = chosen.concat(files).slice(0, 12); if (!HOSTED) CarbonReader.warm(); $('#shotmsg').innerHTML = ''; picks();
 }
 function picks() {
-  const b = $('#shotpick'); b.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); b.hidden = !chosen.length; if (!chosen.length) return b.innerHTML = '';
+  const b = $('#shotpick'); b.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); b.hidden = !chosen.length; past(); if (!chosen.length) return b.innerHTML = '';
   b.innerHTML = `<div class="thumbs">${chosen.map((f, i) => `<figure><img alt=""><figcaption>${E(f.name || 'Screenshot')}</figcaption><button data-drop="${i}" aria-label="Remove ${E(f.name || 'screenshot')}">✕</button></figure>`).join('')}</div><div class="row"><button class="b" id="submit">Submit${chosen.length > 1 ? ' ' + chosen.length + ' screenshots' : ''}</button></div>`;
   b.querySelectorAll('img').forEach((im, i) => im.src = URL.createObjectURL(chosen[i]));
 }
@@ -287,7 +287,7 @@ document.addEventListener('click', e => {
   if (t.id === 'zout') return setZoom(zoom - .5);
   if (t.id === 'zfit') return setZoom(1);
   if (t.id === 'back') { panel(''); return render(); }
-  if (t.id === 'reset') { const had = S.screens.length; fresh(); panel(''); render(); scrollTo(0, 0); return had && toast('Kept in your history.'); }
+  if (t.id === 'reset') { const had = S.screens.length; fresh(); panel(''); render(); scrollTo(0, 0); return; }
   if (d.kit) return kit(d.kit, t.closest('.pane').querySelector('.kitmsg'));
   if (d.imp) return addImport($('#' + d.imp).value.trim(), '#' + t.closest('.pane').id + ' .kitmsg');
   if (d.s) { S.active = d.s; sel = null; flt = ''; return render(); }
@@ -335,5 +335,7 @@ const start = async d => { let old = null; try { old = JSON.parse(localStorage.g
   const last = tab(); if (!S.id && !busy && last && hist.some(h => h.id === last)) await openPast(last, true); else past(); };
 $('#name').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 80) || 'Untitled'; save(); }); $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#name').addEventListener('blur', e => { e.target.value = S.name; });
 addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+/* GitHub lets browsers keep a page for ten minutes: fetch the current one and move to it if it differs */
+if (!HOSTED) fetch(location.pathname, { cache: 'reload' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/app\.js\?v=(\w+)/) || [])[1], mine = ($('script[src^="app.js"]').src.match(/v=(\w+)/) || [])[1]; let seen; try { seen = sessionStorage.getItem('cm-v'); sessionStorage.setItem('cm-v', v || ''); } catch (_) { return; } if (v && mine && v !== mine && seen !== v && !busy && !chosen.length) flush().then(() => location.reload()); }).catch(() => {});
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => S); if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 }
