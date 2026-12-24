@@ -5,6 +5,8 @@ Maps an existing product's interface to Carbon Design System components. An inde
 - `index.html`, `app.js`: the site.
 - `core.js`: component catalog, decision guides, scanner and code parser, shared by everything here.
 - `reader.js`: reads screenshots in the browser. It finds shapes from the pixels and text with Tesseract. Images are not uploaded.
+- `config.js`: optional address of a server that reads screenshots with Claude for everyone. Without it, visitors can use their own Claude API key, or the quick reader.
+- `source/server`: that server, with set-up steps.
 - `ocr/`: Tesseract.js 5.1.1 and its English data (Apache-2.0, see `ocr/LICENSE`).
 - `sample.js`: the invented sample screen.
 - `kit.json`: the extension and plugin files, which the site zips for download.

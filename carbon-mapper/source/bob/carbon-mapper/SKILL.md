@@ -17,7 +17,7 @@ Find every interface element on a screen, decide which Carbon component replaces
 ## Map the screen
 
 1. Say in one line what kind of screen it is and what people do on it.
-2. Ignore anything that is not the product: browser bars, window buttons, device frames, presentation backgrounds and photos.
+2. Ignore anything that is not the product: browser bars, window buttons, device frames, presentation backgrounds and photos. Blurred or covered text is hidden private data, not a skeleton.
 3. Work from large to small: page shell, sections, controls, then small labels.
 4. Judge each element by what it does, not only how it looks.
    - A pale label such as "Paid" that nobody clicks is a Tag, not a Button.

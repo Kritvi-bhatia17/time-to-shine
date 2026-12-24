@@ -13,6 +13,6 @@ for name, files in {'extension': ['manifest.json', 'background.js', 'core.js', '
 bob = R / 'source/bob/carbon-mapper'
 kit += [{'kit': 'bob', 'name': str(f.relative_to(bob)), 'text': f.read_text()} for f in sorted(bob.rglob('*')) if f.is_file() and '__pycache__' not in f.parts]
 (R / 'kit.json').write_text('[\n' + ',\n'.join(json.dumps(k) for k in kit) + '\n]')
-v = hashlib.sha1(b''.join((R / f).read_bytes() for f in ['core.js', 'reader.js', 'sample.js', 'app.js'])).hexdigest()[:8]
+v = hashlib.sha1(b''.join((R / f).read_bytes() for f in ['core.js', 'reader.js', 'sample.js', 'app.js', 'config.js'])).hexdigest()[:8]
 page = R / 'index.html'
-page.write_text(re.sub(r'src="(core|reader|sample|app)\.js(\?v=\w+)?"', lambda m: f'src="{m[1]}.js?v={v}"', page.read_text()))
+page.write_text(re.sub(r'src="(core|reader|sample|app|config)\.js(\?v=\w+)?"', lambda m: f'src="{m[1]}.js?v={v}"', page.read_text()))
