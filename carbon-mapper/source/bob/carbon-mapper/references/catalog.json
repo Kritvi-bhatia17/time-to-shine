@@ -1,0 +1,278 @@
+{
+ "button": {
+  "name": "Button",
+  "package": "@carbon/react"
+ },
+ "icon-button": {
+  "name": "IconButton",
+  "package": "@carbon/react"
+ },
+ "button-set": {
+  "name": "ButtonSet",
+  "package": "@carbon/react"
+ },
+ "link": {
+  "name": "Link",
+  "package": "@carbon/react"
+ },
+ "menu-button": {
+  "name": "MenuButton",
+  "package": "@carbon/react"
+ },
+ "overflow-menu": {
+  "name": "OverflowMenu",
+  "package": "@carbon/react"
+ },
+ "combo-button": {
+  "name": "ComboButton",
+  "package": "@carbon/react"
+ },
+ "text-input": {
+  "name": "TextInput",
+  "package": "@carbon/react"
+ },
+ "password-input": {
+  "name": "PasswordInput",
+  "package": "@carbon/react"
+ },
+ "text-area": {
+  "name": "TextArea",
+  "package": "@carbon/react"
+ },
+ "number-input": {
+  "name": "NumberInput",
+  "package": "@carbon/react"
+ },
+ "search": {
+  "name": "Search",
+  "package": "@carbon/react"
+ },
+ "select": {
+  "name": "Select",
+  "package": "@carbon/react"
+ },
+ "dropdown": {
+  "name": "Dropdown",
+  "package": "@carbon/react"
+ },
+ "combo-box": {
+  "name": "ComboBox",
+  "package": "@carbon/react"
+ },
+ "multi-select": {
+  "name": "MultiSelect",
+  "package": "@carbon/react"
+ },
+ "date-picker": {
+  "name": "DatePicker",
+  "package": "@carbon/react"
+ },
+ "time-picker": {
+  "name": "TimePicker",
+  "package": "@carbon/react"
+ },
+ "checkbox": {
+  "name": "Checkbox",
+  "package": "@carbon/react"
+ },
+ "radio": {
+  "name": "RadioButton",
+  "package": "@carbon/react"
+ },
+ "toggle": {
+  "name": "Toggle",
+  "package": "@carbon/react"
+ },
+ "slider": {
+  "name": "Slider",
+  "package": "@carbon/react"
+ },
+ "file-uploader": {
+  "name": "FileUploader",
+  "package": "@carbon/react"
+ },
+ "form": {
+  "name": "Form",
+  "package": "@carbon/react"
+ },
+ "modal": {
+  "name": "Modal",
+  "package": "@carbon/react"
+ },
+ "tearsheet": {
+  "name": "Tearsheet",
+  "package": "@carbon/react"
+ },
+ "side-panel": {
+  "name": "SidePanel",
+  "package": "@carbon/ibm-products"
+ },
+ "tooltip": {
+  "name": "Tooltip",
+  "package": "@carbon/react"
+ },
+ "toggletip": {
+  "name": "Toggletip",
+  "package": "@carbon/react"
+ },
+ "popover": {
+  "name": "Popover",
+  "package": "@carbon/react"
+ },
+ "inline-notification": {
+  "name": "InlineNotification",
+  "package": "@carbon/react"
+ },
+ "toast": {
+  "name": "ToastNotification",
+  "package": "@carbon/react"
+ },
+ "callout": {
+  "name": "Callout",
+  "package": "@carbon/react"
+ },
+ "progress-bar": {
+  "name": "ProgressBar",
+  "package": "@carbon/react"
+ },
+ "loading": {
+  "name": "Loading",
+  "package": "@carbon/react"
+ },
+ "inline-loading": {
+  "name": "InlineLoading",
+  "package": "@carbon/react"
+ },
+ "skeleton": {
+  "name": "SkeletonText",
+  "package": "@carbon/react"
+ },
+ "empty-state": {
+  "name": "EmptyState",
+  "package": "@carbon/ibm-products"
+ },
+ "error-page": {
+  "name": "FullPageError",
+  "package": "@carbon/ibm-products"
+ },
+ "data-table": {
+  "name": "DataTable",
+  "package": "@carbon/react"
+ },
+ "structured-list": {
+  "name": "StructuredListWrapper",
+  "package": "@carbon/react"
+ },
+ "contained-list": {
+  "name": "ContainedList",
+  "package": "@carbon/react"
+ },
+ "list": {
+  "name": "UnorderedList",
+  "package": "@carbon/react"
+ },
+ "tile": {
+  "name": "Tile",
+  "package": "@carbon/react"
+ },
+ "clickable-tile": {
+  "name": "ClickableTile",
+  "package": "@carbon/react"
+ },
+ "selectable-tile": {
+  "name": "SelectableTile",
+  "package": "@carbon/react"
+ },
+ "expandable-tile": {
+  "name": "ExpandableTile",
+  "package": "@carbon/react"
+ },
+ "tag": {
+  "name": "Tag",
+  "package": "@carbon/react"
+ },
+ "badge-indicator": {
+  "name": "BadgeIndicator",
+  "package": "@carbon/react"
+ },
+ "avatar": {
+  "name": "UserAvatar",
+  "package": "@carbon/ibm-products"
+ },
+ "code-snippet": {
+  "name": "CodeSnippet",
+  "package": "@carbon/react"
+ },
+ "tree-view": {
+  "name": "TreeView",
+  "package": "@carbon/react"
+ },
+ "accordion": {
+  "name": "Accordion",
+  "package": "@carbon/react"
+ },
+ "tabs": {
+  "name": "Tabs",
+  "package": "@carbon/react"
+ },
+ "content-switcher": {
+  "name": "ContentSwitcher",
+  "package": "@carbon/react"
+ },
+ "breadcrumb": {
+  "name": "Breadcrumb",
+  "package": "@carbon/react"
+ },
+ "pagination": {
+  "name": "Pagination",
+  "package": "@carbon/react"
+ },
+ "pagination-nav": {
+  "name": "PaginationNav",
+  "package": "@carbon/react"
+ },
+ "progress-indicator": {
+  "name": "ProgressIndicator",
+  "package": "@carbon/react"
+ },
+ "header": {
+  "name": "Header",
+  "package": "@carbon/react"
+ },
+ "side-nav": {
+  "name": "SideNav",
+  "package": "@carbon/react"
+ },
+ "page-header": {
+  "name": "PageHeader",
+  "package": "@carbon/react"
+ },
+ "chart": {
+  "name": "Chart",
+  "package": ""
+ },
+ "carousel": {
+  "name": "Carousel",
+  "package": ""
+ },
+ "rating": {
+  "name": "Rating",
+  "package": ""
+ },
+ "timeline": {
+  "name": "Timeline",
+  "package": ""
+ },
+ "calendar": {
+  "name": "Calendar",
+  "package": ""
+ },
+ "color-picker": {
+  "name": "Color picker",
+  "package": ""
+ },
+ "chat": {
+  "name": "Chat",
+  "package": ""
+ }
+}

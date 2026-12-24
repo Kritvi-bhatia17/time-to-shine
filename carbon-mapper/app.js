@@ -203,9 +203,9 @@ function clean(p) {
   const unknown = {}; Object.entries(p.unknown || {}).slice(0, 100).forEach(([k, v]) => unknown[s(k, 60)] = num(v)); return { name: s(p.name, 60) || 'Scan', kind: ['code', 'shot', 'figma'].includes(p.kind) ? p.kind : 'scan', w: num(p.w), h: num(p.h), items, unknown };
 }
 function addImport(raw, box) {
-  let d; try { d = JSON.parse(raw); } catch (_) { return say(box, 'That is not a complete scan. Copy it again and paste the whole text.', true); }
-  if (!d || d.tool !== 'carbon-mapper' || !Array.isArray(d.pages)) return say(box, 'That text did not come from the extension, the plugin or a saved project.', true);
-  const ps = d.pages.slice(0, 60).map(clean).filter(p => p.items.length || Object.keys(p.unknown).length); if (!ps.length) return say(box, 'The scan is empty.', true);
+  let d; try { d = JSON.parse(raw); } catch (_) { return say(box, 'That is not a complete scan. Use the .scan.json file, or copy the whole text again.', true); }
+  if (!d || d.tool !== 'carbon-mapper' || !Array.isArray(d.pages)) return say(box, 'That text did not come from Bob, the extension or the plugin.', true);
+  const ps = d.pages.slice(0, 60).map(p => { const c = clean(p); if (typeof p.img === 'string' && p.img.length < 2e7 && /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(p.img) && c.w && c.h) { c.img = p.img; c.rv = RV; } return c; }).filter(p => p.items.length || Object.keys(p.unknown).length); if (!ps.length) return say(box, 'The scan is empty.', true);
   snap(); ps.forEach(p => addScreen(p, true)); if (d.picks) for (const k in d.picks) { const v = d.picks[k]; if (v && (v.skip === true || Object.hasOwn(C, v.id))) S.picks[k] = v.skip ? { skip: true } : { id: v.id }; }
   if (ps.length > 1) S.active = 'all'; say(box, ''); $$('.imp').forEach(t => t.value = ''); panel(''); render(); scrollTo(0, 0); toast(ps.length + (ps.length === 1 ? ' screen added.' : ' screens added.'), true);
 }
@@ -325,7 +325,7 @@ const HOSTED = !!(window.claude && claude.use) || /claude/.test(location.hostnam
 async function put(filename, data) { if (!HOSTED) { const a = document.createElement('a'), u = URL.createObjectURL(data); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return true; } const d = await caps.downloads; if (!d) return false; try { await d.save({ filename, data }); return true; } catch (_) { return null; } }
 async function kit(k, box) {
   const m = t => box.innerHTML = `<div class="msg">${E(t)}</div>`; m('Preparing the download.');
-  try { const all = await (await fetch('kit.json')).json(), f = all.filter(x => x.kit === k).map(x => ({ name: `carbon-mapper-${k}/${x.name}`, text: x.text })); const r = await put(`carbon-mapper-${k}.zip`, zip(f)); m(r ? 'Downloaded. Unzip it before you load it.' : r === null ? 'The download was cancelled.' : 'Downloads are not available in this view. Open the page on claude.ai while signed in.'); } catch (_) { m('The download could not be prepared. Reload the page and try again.'); }
+  try { const all = await (await fetch('kit.json')).json(), f = all.filter(x => x.kit === k).map(x => ({ name: `carbon-mapper${k === 'bob' ? '' : '-' + k}/${x.name}`, text: x.text })); const r = await put(`carbon-mapper-${k}.zip`, zip(f)); m(r ? 'Downloaded. Unzip it before you load it.' : r === null ? 'The download was cancelled.' : 'Downloads are not available in this view. Open the page on claude.ai while signed in.'); } catch (_) { m('The download could not be prepared. Reload the page and try again.'); }
 }
 async function copy(t, b) { const was = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Copy blocked'; } setTimeout(() => b.textContent = was, 1500); }
 let tt; function toast(t, u) { back = null; let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:50;background:var(--ink);color:var(--bg);padding:4px 4px 4px 16px;display:flex;gap:12px;align-items:center;min-height:48px;max-width:calc(100vw - 32px)'; document.body.append(e); } e.innerHTML = `<span>${E(t)}</span>` + (u ? '<button id="undo" style="border:0;background:none;color:inherit;text-decoration:underline;min-height:44px;padding:0 12px">Undo</button>' : '<span></span>'); e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 6000); }
@@ -396,11 +396,11 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('aria-expanded')) open(key);
 });
 document.addEventListener('change', async e => {
-  const t = e.target; if (t.id === 'addid') return $('#addsave').disabled = !t.value; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'shotfile') return choose1(t.files);
+  const t = e.target; if (t.id === 'addid') return $('#addsave').disabled = !t.value; if (t.id === 'any' && t.value) return pick(t.closest('[data-g]').dataset.g, { id: t.value }); if (t.id === 'shotfile') return choose1(t.files); if (t.id === 'scanfile') { const f = t.files[0]; if (f) addImport(f.size < 3e7 ? await f.text() : '', '#p-bob .kitmsg'); return t.value = ''; }
   if (t.id === 'codefile') { const fs = Array.from(t.files).slice(0, 60); if (!fs.length) return; snap(); let n = 0; for (const f of fs) if (f.size < 2e6 && addCode(await f.text(), f.name)) n++; t.value = ''; if (!n) return say('#codemsg', 'No interface elements found in those files.', true); if (n > 1) S.active = 'all'; say('#codemsg', ''); panel(''); render(); toast(n + (n === 1 ? ' file mapped.' : ' files mapped.'), true); scrollTo(0, 0); }
 });
 $('#find').addEventListener('input', () => list(now)); $('#lq').addEventListener('input', () => { lookOpen = ''; look(); }); $('#code').addEventListener('input', e => { S.code = e.target.value; save(); });
-$('label[for=codefile]').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#codefile').click(); } });
+for (const id of ['codefile', 'scanfile']) $(`label[for=${id}]`).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#' + id).click(); } });
 const dz = $('#dropshot'); addEventListener('dragover', e => { if (Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); dz.classList.add('on'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); }); addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); location.hash = 'map'; dz.classList.remove('on'); choose1(e.dataTransfer.files); } });
 addEventListener('paste', e => { const f = Array.from(e.clipboardData.files || []).filter(f => /^image\//.test(f.type)); if (f.length && !$('#v-map').hidden) { e.preventDefault(); choose1(f); } });
 
