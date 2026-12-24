@@ -8,7 +8,7 @@
 Usage: python3 pack.py mapping.json [screenshot.png|jpg|webp]
 Uses only the standard library. Nothing is sent anywhere.
 """
-import base64, html, json, os, pathlib, struct, subprocess, sys, webbrowser
+import base64, html, json, os, pathlib, struct, subprocess, sys, urllib.parse, webbrowser
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -104,6 +104,22 @@ def picture(name, img, w, h, groups):
     return out
 
 
+def group(items):
+    """Matches gathered by component, in alphabetical order. The position is the number on the picture."""
+    groups = {}
+    for it in items:
+        groups.setdefault(it['id'], []).append(it)
+    return sorted(groups.items(), key=lambda x: CATALOG[x[0]]['name'].lower())
+
+
+def mapped(screenshot, w, h, ordered, to):
+    """Save the screenshot with every match drawn on it. Returns False if this file type cannot be drawn on."""
+    try:
+        return draw(screenshot, w, h, [[*x['box'], f"{n} {CATALOG[i]['name']}", x['conf'] < 75] for n, (i, g) in enumerate(ordered, 1) for x in g], to)
+    except Exception:
+        return False
+
+
 def show(picture, page):
     """Open the picture in the editor this runs in, or the page in the browser. Returns where it was sent."""
     if os.environ.get('CARBON_MAPPER_QUIET'):
@@ -153,10 +169,7 @@ def main():
         page['img'] = img
     scan = src.with_name(src.stem + '.scan.json')
     scan.write_text(json.dumps({'tool': 'carbon-mapper', 'version': 1, 'pages': [page]}))
-    groups = {}
-    for it in out:
-        groups.setdefault(it['id'], []).append(it)
-    ordered = sorted(groups.items(), key=lambda x: CATALOG[x[0]]['name'].lower())
+    ordered = group(out)
     cell = lambda s: str(s).replace('|', '\\|').replace('\n', ' ')
     rows = ['| No. | Carbon component | Uses | In the product | To check |', '|---|---|---|---|---|']
     for n, (i, g) in enumerate(ordered, 1):
@@ -165,17 +178,13 @@ def main():
         alts = ', '.join(dict.fromkeys(CATALOG[a]['name'] for x in low for a in x['alts']))
         rows.append(f"| {n} | {cell(c['name'])}{'' if c['package'] == '@carbon/react' else ' (' + (c['package'] or 'not in core Carbon') + ')'} | {len(g)} | {cell(labels)[:120]} | {('Could be ' + alts) if alts else 'Yes' if low else ''} |")
     md = src.with_name(src.stem + '.md')
-    md.write_text(f'# {name}: Carbon mapping\n\n' + '\n'.join(rows) + '\n')
-    print(f'{len(out)} elements, {len(groups)} components.\nSummary: {md}')
+    shot = src.with_name(src.stem + '-mapped.png').resolve()
+    made = bool(img) and mapped(sys.argv[2], w, h, ordered, shot)
+    md.write_text(f'# {name}: Carbon mapping\n\n' + (f'![Screenshot with every match marked]({urllib.parse.quote(shot.name)})\n\n' if made else '') + '\n'.join(rows) + '\n', encoding='utf-8')
+    print(f'{len(out)} elements, {len(ordered)} components.\nSummary: {md}')
     if img:
         view = src.with_name(src.stem + '.html').resolve()
         view.write_text(picture(name, img, w, h, ordered), encoding='utf-8')
-        shot = src.with_name(src.stem + '-mapped.png').resolve()
-        marks = [[*x['box'], f"{n} {CATALOG[i]['name']}", x['conf'] < 75] for n, (i, g) in enumerate(ordered, 1) for x in g]
-        try:
-            made = draw(sys.argv[2], w, h, marks, shot)
-        except Exception:
-            made = False
         where = show(shot if made else None, view)
         if made:
             print(f'PICTURE: {shot}')

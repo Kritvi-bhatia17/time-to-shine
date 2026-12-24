@@ -12,7 +12,7 @@ Uses only the standard library.
 import base64, http.server, json, os, pathlib, re, secrets, signal, subprocess, sys, time, urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from pack import check, size  # noqa: E402
+from pack import check, group, mapped, size  # noqa: E402
 
 PORT = int(os.environ.get('CARBON_MAPPER_PORT', '8765'))
 URL = f'http://localhost:{PORT}/'
@@ -159,7 +159,7 @@ def start():
             sys.exit(f'The page did not start. Port {PORT} may be in use. Set CARBON_MAPPER_PORT to another number and try again.')
     keep = DATA / '.gitignore'
     if not keep.exists():
-        keep.write_text('# Screenshots from the page stay on this computer\njobs/\nhistory/\nopen-in-bob.html\n')
+        keep.write_text('# Screenshots from the page stay on this computer\njobs/\nhistory/\nopen-in-bob.html\nlatest-mapped.png\n')
     DATA.joinpath('open-in-bob.html').write_text(f'<!DOCTYPE html><meta charset="utf-8"><title>Carbon component mapper</title><style>html,body,iframe{{margin:0;border:0;width:100%;height:100%;display:block}}</style><iframe src="{URL}" allow="clipboard-write" title="Carbon component mapper"></iframe>', encoding='utf-8')
     print(f'READY\nAddress: {URL}\nFile for Live Preview: {DATA / "open-in-bob.html"}')
 
@@ -191,12 +191,14 @@ def done(key, file):
     if not isinstance(items, list) or not items:
         sys.exit('The file needs an "items" list with at least one element.')
     w, h, _ = size(shot.read_bytes())
-    _, wrong = check(items, w, h)
+    good, wrong = check(items, w, h)
     if wrong:
         sys.exit('Fix these and run again:\n- ' + '\n- '.join(wrong))
     write(JOBS / f'{key}.result.json', items)
     (JOBS / f'{key}.taken').unlink(missing_ok=True)
-    print(f'DONE\n{len(items)} elements are now on the page. Run "next" to wait for the next screenshot.')
+    picture = DATA / 'latest-mapped.png'
+    made = mapped(shot, w, h, group(good), picture)
+    print(f'DONE\n{len(items)} elements are now on the page.' + (f'\nPICTURE: {picture}' if made else '') + '\nRun "next" to wait for the next screenshot.')
 
 
 def main():

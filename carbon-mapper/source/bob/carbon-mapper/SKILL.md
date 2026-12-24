@@ -22,7 +22,7 @@ The person uploads screenshots on a page and you read them. The page and this ch
 4. Say exactly this, then go straight on: "The page is ready. In the file list, open the `carbon-mapping` folder, right-click `open-in-bob.html` and choose **Show Preview** (or **Open with Live Preview**). Upload a screenshot there and press Submit. Keep this chat open. If you don't see that option, open http://localhost:8765 in your browser."
 5. Run `python3 <skill folder>/scripts/app.py next`. It waits up to 90 seconds, then prints one of these:
    - `WAITING`: run `next` again. Do not write anything in the chat. After 10 in a row, stop and say: "I've stopped waiting. Type go when you want me to carry on."
-   - `READ`: open the screenshot file it names with your file reading tool and look at it. If you cannot see the image, say so and ask the person to attach it to the chat with the + button. Map it with "Map the screen" and "Check yourself". Write the JSON to the path it gives, then run the `done` command it gives. If it lists problems, fix them and run it again. Then run `next` again. Do not repeat the results in the chat, because they are on the page.
+   - `READ`: open the screenshot file it names with your file reading tool and look at it. If you cannot see the image, say so and ask the person to attach it to the chat with the + button. Map it with "Map the screen" and "Check yourself". Write the JSON to the path it gives, then run the `done` command it gives. If it lists problems, fix them and run it again. Then say in one line: "Done. The result is on the page, and here as a picture: [Open the mapped screenshot](carbon-mapping/latest-mapped.png)", and run `next` again. Do not repeat the list in the chat.
    - `LESSONS`: follow "Learn from corrections", then run `next` again.
 6. When the person says "go", run `next` again. When they say they are finished, run `python3 <skill folder>/scripts/app.py stop`.
 
@@ -96,7 +96,7 @@ python3 <skill folder>/scripts/pack.py carbon-mapping/<screen-name>.json <screen
 
 The screenshot must be a file. If it was only pasted into the chat and you cannot find it on disk, ask the person to save it in the project folder and tell you its name.
 
-If the script reports a problem, fix the JSON and run it again. It draws every match on the screenshot and saves it as `<screen-name>-mapped.png`. It also writes an `.html` page and a `.md` summary, and tries to open the picture in the editor.
+If the script reports a problem, fix the JSON and run it again. It draws every match on the screenshot and saves it as `<screen-name>-mapped.png`. It also writes a `.md` summary that holds the picture and the table together, and an `.html` page, and tries to open the picture in the editor.
 
 **The picture is the main result. Never answer with only the table.** If there is no `-mapped.png` or `.html` file yet, you are not finished.
 
