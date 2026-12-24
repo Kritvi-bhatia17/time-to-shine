@@ -58,7 +58,7 @@ function past() {
   $('#pastlist').innerHTML = some.map(h => `<li><button data-open="${E(h.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(h.thumb) ? `<img src="${h.thumb}" alt="">` : `<span class="nopic"></span>`}<strong>${E(h.name)}</strong><span>${E(new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</span></button><button data-del="${E(h.id)}" aria-label="Delete ${E(h.name)}">✕</button></li>`).join(''); $('#pastall').hidden = histAll || l.length <= 3; $('#pastall').textContent = `Show all ${l.length}`;
 }
 /* leave the current mapping, which is already kept, and go back to the upload page */
-function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], picks: {}, active: 'all' }); undo = []; sampleOn = false; sel = null; flt = ''; ask = {}; tab(''); }
+function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], picks: {}, active: 'all' }); undo = []; sampleOn = false; sel = null; some.clear(); flt = ''; ask = {}; tab(''); }
 async function openPast(id, quiet) {
   if (busy) return toast('Wait for the current screenshot to finish.'); await flush(); let p; try { p = await tx('readonly', (m, d) => d.get(id)); } catch (_) {}
   if (!p || !Array.isArray(p.screens)) return quiet || toast('That one could not be opened.'); fresh(); Object.assign(S, p); lastSave = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id)]); tab(id); panel(''); $('#stage').innerHTML = ''; render(); if (!quiet) scrollTo(0, 0);
@@ -77,13 +77,23 @@ const sample = () => ({ id: 'sample', name: 'Sample screen', kind: 'sample', w: 
 let sampleOn = false, adding = false;
 const all = () => S.screens.length ? S.screens : sampleOn ? [sample()] : [];
 const shown = () => { const a = all(); return S.active === 'all' && a.length > 1 ? a : [a.find(s => s.id === S.active) || a[0]]; };
+/* One row per Carbon component. Choices are kept per element, so a corrected element joins the row it belongs to */
+const name = id => C[id].pkg === 'x' ? cap(id.replace('-', ' ')) : C[id].name;
+const FAM = [/button/, /notification|toast|callout/];
+function settle() { const old = Object.keys(S.picks).filter(k => k.includes('|')); if (!old.length) return; S.screens.forEach(s => s.items.forEach((it, i) => { const v = S.picks[[it.id, it.kind, it.from, it.carbon].join('|')], k = s.id + ':' + i; if (v && !S.picks[k]) S.picks[k] = v; })); old.forEach(k => delete S.picks[k]); }
 function groups(scr) {
-  const items = []; scr.forEach(s => s.items.forEach((it, i) => items.push({ ...it, i: s.id + ':' + i, where: it.where ? (scr.length > 1 ? s.name + ', ' : '') + it.where : scr.length > 1 ? s.name : '' })));
-  return M.group(items).map((g, k) => { const p = S.picks[g.key], orig = g.id; const r = { ...g, orig, order: k, set: !!p }; if (p) { if (p.skip) r.skip = true; else r.id = p.id; } r.st = r.skip ? 'skip' : p ? (C[r.id].pkg === 'x' ? 'custom' : 'set') : M.status(g); return r; });
+  settle(); const m = new Map();
+  scr.forEach(s => s.items.forEach((it, i) => {
+    const at = s.id + ':' + i, p = S.picks[at], skip = !!(p && p.skip), id = p && !skip ? p.id : it.id, same = id === it.id || FAM.some(f => f.test(id) && f.test(it.id)), kind = same ? it.kind : id === 'tag' ? it.hue || '' : '', key = (skip ? 'skip|' : '') + id + (it.carbon ? '|' + it.carbon : '');
+    let g = m.get(key); if (!g) m.set(key, g = { key, id, orig: it.id, order: m.size, n: 0, idx: [], mem: [], labels: [], froms: [], kinds: {}, why: [], alts: [], notes: [], where: [], conf: 100, carbon: it.carbon, skip, mine: 0, open: 0 });
+    const x = (a, v, n) => { if (v && !a.includes(v) && a.length < n) a.push(v); }; g.n++; g.idx.push(at); g.mem.push({ at, label: it.label, kind, id: it.id, set: !!p }); x(g.labels, it.label, 12); x(g.froms, it.from, 4); if (kind) g.kinds[kind] = (g.kinds[kind] || 0) + 1;
+    x(g.where, it.where ? (scr.length > 1 ? s.name + ', ' : '') + it.where : scr.length > 1 ? s.name : '', 30); if (p) { g.mine++; if (it.id !== id) x(g.alts, it.id, 8); } else { it.why.forEach(w => x(g.why, w, 4)); (it.notes || []).forEach(w => x(g.notes, w, 6)); g.conf = Math.min(g.conf, it.conf); if (M.status(it) === 'decide') g.open++; } it.alts.forEach(a => a !== id && x(g.alts, a, 8));
+  }));
+  return Array.from(m.values()).map(g => { const k = Object.entries(g.kinds).sort((a, b) => b[1] - a[1]); g.kind = k.length ? k[0][0] : ''; g.vars = g.n === 1 ? g.kind : k.map(([a, n]) => n + ' ' + a).join(', '); g.from = g.froms.join(', '); g.set = g.mine === g.n; g.st = g.skip ? 'skip' : C[g.id].pkg === 'x' ? 'custom' : g.carbon === 'v11' ? 'carbon' : g.open ? 'decide' : g.set ? 'set' : 'ready'; return g; });
 }
 const EFF = ['', 'Swap', 'Rework', 'Rebuild'];
 const eff = g => g.carbon === 'v11' ? 0 : C[g.id].effort;
-const title = g => { const f = g.id === g.orig && M.VAR[g.id]; return C[g.id].name + (f && g.kind ? ', ' + g.kind : ''); };
+const title = g => name(g.id) + (g.vars ? ' (' + g.vars + ')' : '');
 const STAT = { ready: 'Clear match', decide: 'Needs a decision', set: 'Confirmed', custom: 'Outside core Carbon', carbon: 'Already Carbon', skip: 'Ignored' };
 const ordered = (() => gs => { const by = { n: (a, b) => b.n - a.n, s: (a, b) => ({ decide: 0, custom: 1, ready: 2, set: 3, carbon: 4 }[a.st] - { decide: 0, custom: 1, ready: 2, set: 3, carbon: 4 }[b.st]) || b.n - a.n, e: (a, b) => eff(b) - eff(a) || b.n - a.n, p: () => 0 }[S.sort]; return gs.slice().sort((a, b) => (a.skip ? 1 : 0) - (b.skip ? 1 : 0) || by(a, b) || a.order - b.order); })();
 let now = [];
@@ -114,17 +124,17 @@ function stage(scr, gs) {
     lay.appendChild(Object.assign(document.createElement('div'), { className: 'bxs' }));
   }
   const area = b => b[2] * b[3]; $('#stage .lay').style.width = zoom * 100 + '%';
-  lay.querySelector('.bxs').innerHTML = s.items.map((it, i) => [it, i]).filter(x => x[0].box && x[0].box[2] > 2).sort((a, b) => area(b[0].box) - area(a[0].box)).map(([it, i], z) => { const [g, n] = by[s.id + ':' + i] || []; if (!g || g.skip) return ''; const b = it.box, p = (v, t) => (Math.max(0, Math.min(1, v / t)) * 100).toFixed(2) + '%'; return `<button class="bx s-${g.st}${g.key === sel ? ' on' : ''}${flt && flt !== g.st ? ' dim' : ''}${b[0] > s.w * .02 && b[1] > s.h * .02 ? ' sh' : ''}${b[2] < s.w * .05 ? (b[0] > s.w * .82 ? ' sm sl' : ' sm') : ''}" data-g="${E(g.key)}" title="${E(C[g.id].name + (it.label ? ': ' + it.label : ''))}" style="left:${p(b[0], s.w)};top:${p(b[1], s.h)};width:${p(b[2], s.w)};height:${p(b[3], s.h)};z-index:${z > 400 ? 3 : 1}">${n && b[2] < s.w * .08 ? '' : `<span>${g.no} ${E(C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name)}</span>`}${s.kind === 'sample' || s.img ? '' : `<em>${E(it.label || C[g.id].name)}</em>`}<b class="vh">${E(C[g.id].name)}</b></button>`; }).join('');
+  lay.querySelector('.bxs').innerHTML = s.items.map((it, i) => [it, i]).filter(x => x[0].box && x[0].box[2] > 2).sort((a, b) => area(b[0].box) - area(a[0].box)).map(([it, i], z) => { const [g, n] = by[s.id + ':' + i] || []; if (!g || g.skip) return ''; const b = it.box, p = (v, t) => (Math.max(0, Math.min(1, v / t)) * 100).toFixed(2) + '%'; return `<button class="bx s-${g.st}${g.key === sel ? ' on' : ''}${some.has(s.id + ':' + i) ? ' me' : ''}${flt && flt !== g.st ? ' dim' : ''}${b[0] > s.w * .02 && b[1] > s.h * .02 ? ' sh' : ''}${b[2] < s.w * .05 ? (b[0] > s.w * .82 ? ' sm sl' : ' sm') : ''}" data-g="${E(g.key)}" data-i="${E(s.id + ':' + i)}" title="${E(C[g.id].name + (it.label ? ': ' + it.label : ''))}" style="left:${p(b[0], s.w)};top:${p(b[1], s.h)};width:${p(b[2], s.w)};height:${p(b[3], s.h)};z-index:${z > 400 ? 3 : 1}">${n && b[2] < s.w * .08 ? '' : `<span>${g.no} ${E(C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name)}</span>`}${s.kind === 'sample' || s.img ? '' : `<em>${E(it.label || C[g.id].name)}</em>`}<b class="vh">${E(C[g.id].name)}</b></button>`; }).join('');
   $('#stagefoot').textContent = s.kind === 'sample' ? 'An invented product screen.' : s.img ? 'Read automatically, so check it before you rely on it.' : 'Outline of the scanned page.'; fit();
 }
 let zoom = 1; const urls = {};
 function setZoom(z) { const st = $('#stage'), l = st.querySelector('.lay'); if (!l) return; z = Math.max(1, Math.min(5, z)); const cx = (st.scrollLeft + st.clientWidth / 2) / l.offsetWidth, cy = (st.scrollTop + st.clientHeight / 2) / l.offsetHeight; zoom = z; l.style.width = z * 100 + '%'; st.scrollLeft = cx * l.offsetWidth - st.clientWidth / 2; st.scrollTop = cy * l.offsetHeight - st.clientHeight / 2; zui(); fit(); }
 function zui() { $('#zval').textContent = Math.round(zoom * 100) + '%'; $('#zout').disabled = $('#zfit').disabled = zoom <= 1; $('#zin').disabled = zoom >= 5; }
 /* bring the chosen element into view, closer if it is tiny */
-function focusBox() { const st = $('#stage'); let b = st.querySelector('.bx.on'); if (!b) return; if (b.offsetWidth < 110 && b.offsetHeight < 60 && zoom < 2) { setZoom(2); b = st.querySelector('.bx.on'); } const x = b.offsetLeft + b.offsetWidth / 2, y = b.offsetTop + b.offsetHeight / 2; st.scrollTo({ left: x - st.clientWidth / 2, top: y - st.clientHeight / 2, behavior: 'smooth' }); }
+function focusBox() { const st = $('#stage'); const the = () => st.querySelector('.bx.me[data-i="' + lastPick + '"]') || st.querySelector('.bx.me') || st.querySelector('.bx.on'); let b = the(); if (!b) return; if (b.offsetWidth < 110 && b.offsetHeight < 60 && zoom < 2) { setZoom(2); b = the(); } const x = b.offsetLeft + b.offsetWidth / 2, y = b.offsetTop + b.offsetHeight / 2; st.scrollTo({ left: x - st.clientWidth / 2, top: y - st.clientHeight / 2, behavior: 'smooth' }); }
 /* the real element, cut from the screenshot */
-function crop(g) {
-  const [sid, i] = String(g.idx[0]).split(':'), s = S.screens.find(s => s.id === sid), b = s && s.items[i] && s.items[i].box; if (!s || !s.img || !b) return M.glyph(g.id);
+function crop(at, id) {
+  const [sid, i] = String(at).split(':'), s = S.screens.find(s => s.id === sid), b = s && s.items[i] && s.items[i].box; if (!s || !s.img || !b) return id ? M.glyph(id) : '';
   if (!urls[sid]) { const [h, d] = s.img.split(','), bin = atob(d), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); urls[sid] = URL.createObjectURL(new Blob([a], { type: h.slice(5, h.indexOf(';')) })); }
   const k = Math.min(88 / b[2], 52 / b[3], 1.6), n = v => v.toFixed(1); return `<span class="crop"><i style="width:${n(b[2] * k)}px;height:${n(b[3] * k)}px;background-image:url(${urls[sid]});background-size:${n(s.w * k)}px ${n(s.h * k)}px;background-position:${n(-b[0] * k)}px ${n(-b[1] * k)}px"></i></span>`;
 }
@@ -137,28 +147,42 @@ function readSample(host) {
 }
 function list(gs) {
   const t = $('#find').value.trim().toLowerCase(), v = gs.filter(g => (!flt || g.st === flt) && (!t || (title(g) + ' ' + g.from + ' ' + g.labels.join(' ')).toLowerCase().includes(t)));
-  $('#list').innerHTML = v.map(g => `<div class="g${g.key === sel ? ' open' : ''}" data-g="${E(g.key)}"${g.skip ? ' style="opacity:.6"' : ''}><button aria-expanded="${g.key === sel}"><span class="no s-${g.st}"${g.skip ? ' style="background:var(--line2)"' : ''}>${g.no}</span>${crop(g)}<span><span class="nm">${E(title(g))}</span><span class="fr">${g.n > 1 ? g.n + ' of these' + (g.labels.length ? ': ' : '') : ''}${E(g.labels.slice(0, 3).join(', ') || (g.n > 1 ? '' : C[g.id].use))}</span><span class="st">${{ decide: 'Quick question', custom: 'No direct match', carbon: 'Already Carbon', skip: 'Ignored' }[g.st] || ''}</span></span></button>${g.key === sel ? detail(g) : ''}</div>`).join('') || `<div class="none">${gs.length ? 'Nothing fits this filter.' : 'No interface elements found here. If this is a full page, check that the markup was included.'}</div>`;
+  $('#list').innerHTML = v.map(g => `<div class="g${g.key === sel ? ' open' : ''}" data-g="${E(g.key)}"${g.skip ? ' style="opacity:.6"' : ''}><button aria-expanded="${g.key === sel}"><span class="no s-${g.st}"${g.skip ? ' style="background:var(--line2)"' : ''}>${g.no}</span>${crop(g.idx[0], g.id)}<span><span class="nm">${E(name(g.id))}</span><span class="fr">${g.n > 1 ? g.n + ' of these' + (g.labels.length ? ': ' : '') : ''}${E(g.labels.slice(0, 3).join(', ') || (g.n > 1 ? '' : C[g.id].use))}${g.n === 1 && g.kind ? (g.labels.length ? ', ' : ' ') + E(g.kind) : ''}</span><span class="st">${{ decide: 'Quick question', custom: 'No direct match', carbon: 'Already Carbon', skip: 'Ignored' }[g.st] || ''}</span></span></button>${g.key === sel ? detail(g) : ''}</div>`).join('') || `<div class="none">${gs.length ? 'Nothing fits this filter.' : 'No interface elements found here. If this is a full page, check that the markup was included.'}</div>`;
 }
 function sure(n) { return n >= 88 ? 'Strong evidence' : n >= 74 ? 'Good evidence' : n >= 60 ? 'Some evidence' : 'A guess from its shape'; }
 let ask = {};
-function detail(g) {
-  const c = C[g.id], G = C[g.orig].guide && GUIDES[C[g.orig].guide], node = G && G.nodes[ask[g.key] || G.start], sn = M.snippet(g.id, { ...g, label: g.labels[0] });
-  const alts = g.alts.concat(g.id !== g.orig ? g.orig : []).filter((a, i, r) => a !== g.id && r.indexOf(a) === i);
-  return `<div class="det">
-  ${node && !g.set && !g.skip && g.carbon !== 'v11' ? `<div class="ask"><p>${E(node[0])}</p><div class="ans">${node[1].map(([l, to]) => `<button data-to="${to}"><span>${E(l)}</span><small>${to[0] === '>' ? 'One more question' : E(C[to].name)}</small></button>`).join('')}</div></div>` : ''}
-  <div><p>${E(c.use)}</p>${c.pkg === 'p' ? '<p class="sm">Comes from @carbon/ibm-products, not the core package.</p>' : ''}${g.carbon === 'v10' ? '<p class="sm">This already uses Carbon v10, so it needs a version upgrade and not a new component.</p>' : ''}<p class="sm" style="margin-top:6px">${E([c.watch].concat(g.id === g.orig ? g.notes : []).filter(Boolean).join(' '))}</p></div>
-  <div>${sn ? `<details><summary>Code</summary><div class="sn"><pre><code>${E(sn)}</code></pre><button class="cp" data-copy>Copy</button></div></details>` : ''}
-  <details><summary>Not right? Change it</summary><div class="alt">${alts.slice(0, 4).map(a => `<button data-pick="${a}">${M.glyph(a)}${E(C[a].pkg === 'x' ? cap(a.replace('-', ' ')) : C[a].name)}</button>`).join('')}</div><label class="k" for="any">Any other component</label><select class="f" id="any" style="background:var(--bg)"><option value="">Choose</option>${Object.values(C).map(x => `<option value="${x.id}">${E(x.pkg === 'x' ? cap(x.id.replace('-', ' ')) + ' (outside core)' : x.name)}</option>`).join('')}</select>${g.skip ? '' : '<button class="lnk" data-act="skip">This is not a component</button>'}</details>
-  <details><summary>Why this match</summary><ul>${g.why.map(w => `<li>${E(w)}</li>`).join('')}</ul><p class="sm">${sure(g.conf)}. Looks like: ${E(g.from)}.${g.where.filter(Boolean).length ? ' Found at ' + E(Array.from(new Set(g.where.filter(Boolean))).slice(0, 6).join('; ')) + '.' : ''}</p></details></div>
-  <div class="row">${c.doc ? `<a class="b t" style="background:var(--bg);color:var(--link)" href="${c.doc}" target="_blank" rel="noopener">${c.pkg === 'r' ? 'Usage guidance' : 'Documentation'}</a>` : ''}${g.skip || g.set ? '<button class="b g" data-act="reset">Undo my choice</button>' : ''}</div></div>`;
+/* the elements picked inside the open row; with none picked, a change applies to the whole row */
+const some = new Set(); let lastPick = '';
+function members(g) {
+  if (g.n < 2) return ''; const k = g.idx.filter(i => some.has(i)).length;
+  return `<div class="mem"><p class="sm">${k ? `Changing ${k} of ${g.n}. <button class="lnk" data-none>Choose none</button>` : `Changes apply to all ${g.n}. Choose some to change only those.`}</p><div>${g.mem.slice(0, 80).map(m => `<button data-m="${E(m.at)}" aria-pressed="${some.has(m.at)}">${crop(m.at, '')}<span>${E(m.label || 'No label')}</span></button>`).join('')}</div></div>`;
 }
-function pick(key, v) { snap(); if (v) S.picks[key] = v; else delete S.picks[key]; delete ask[key]; render(); toast(v ? (v.skip ? 'Ignored.' : 'Saved as ' + C[v.id].name + '.') : 'Back to the suggestion.', true); }
-function open(key, scroll) { sel = sel === key && !scroll ? null : key; render(); if (sel && !scroll) { focusBox(); const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } if (scroll) { const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest' }); } }
+function detail(g) {
+  const c = C[g.id], G = C[g.orig].guide && GUIDES[C[g.orig].guide], node = G && G.nodes[ask[g.key] || G.start], sn = M.snippet(g.id, { ...g, label: g.labels[0] }), k = g.idx.some(i => some.has(i));
+  return `<div class="det">${members(g)}
+  ${node && g.st === 'decide' ? `<div class="ask"><p>${E(node[0])}</p><div class="ans">${node[1].map(([l, to]) => `<button data-to="${to}"><span>${E(l)}</span><small>${to[0] === '>' ? 'One more question' : E(C[to].name)}</small></button>`).join('')}</div></div>` : ''}
+  <div><p>${E(c.use)}</p>${g.n > 1 && g.vars ? `<p class="sm">Variants: ${E(g.vars)}.</p>` : ''}${c.pkg === 'p' ? '<p class="sm">Comes from @carbon/ibm-products, not the core package.</p>' : ''}${g.carbon === 'v10' ? '<p class="sm">This already uses Carbon v10, so it needs a version upgrade and not a new component.</p>' : ''}<p class="sm" style="margin-top:6px">${E([c.watch].concat(g.notes).filter(Boolean).join(' '))}</p></div>
+  <div>${sn ? `<details><summary>Code</summary><div class="sn"><pre><code>${E(sn)}</code></pre><button class="cp" data-copy>Copy</button></div></details>` : ''}
+  <details${k ? ' open' : ''}><summary>Not right? Change it</summary><div class="alt">${g.alts.filter(a => a !== g.id).slice(0, 4).map(a => `<button data-pick="${a}">${M.glyph(a)}${E(name(a))}</button>`).join('')}</div><label class="k" for="any">Any other component</label><select class="f" id="any" style="background:var(--bg)"><option value="">Choose</option>${Object.values(C).map(x => `<option value="${x.id}">${E(name(x.id) + (x.pkg === 'x' ? ' (outside core)' : ''))}</option>`).join('')}</select>${g.skip ? '' : '<button class="lnk" data-act="skip">This is not a component</button>'}</details>
+  <details><summary>Why this match</summary><ul>${g.why.map(w => `<li>${E(w)}</li>`).join('')}${g.mine ? `<li>You chose this${g.mine < g.n ? ' for ' + g.mine + ' of them' : ''}</li>` : ''}</ul><p class="sm">${g.set ? '' : sure(g.conf) + '. '}Looks like: ${E(g.from)}.${g.where.length ? ' Found at ' + E(g.where.slice(0, 6).join('; ')) + '.' : ''}</p></details></div>
+  <div class="row">${c.doc ? `<a class="b t" style="background:var(--bg);color:var(--link)" href="${c.doc}" target="_blank" rel="noopener">${c.pkg === 'r' ? 'Usage guidance' : 'Documentation'}</a>` : ''}${g.mine ? '<button class="b g" data-act="reset">Undo my choice</button>' : ''}</div></div>`;
+}
+const showRow = smooth => { const r = $('#list .open'); if (r) r.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' }); };
+function pick(key, v, answer) {
+  const g = now.find(g => g.key === key); if (!g) return; const on = g.idx.filter(i => some.has(i)); let t = on.length ? on : answer ? g.mem.filter(m => !m.set).map(m => m.at) : g.idx; if (!v) t = t.filter(i => S.picks[i]);
+  snap(); t.forEach(i => { if (v) S.picks[i] = v; else delete S.picks[i]; }); const what = t.length === 1 ? (g.mem.find(m => m.at === t[0]).label || 'It') : t.length + ' elements'; some.clear(); ask = {};
+  const to = groups(shown()).find(x => x.idx.includes(t[0])); sel = to ? to.key : null; render(); showRow(true);
+  if (!v) return toast('Back to the suggestion.', true); if (v.skip) return toast('Ignored.', true); const rest = to ? to.n - t.length : 0; toast(`${what} saved as ${name(v.id)}${rest > 0 ? `, together with ${rest} ${rest === 1 ? 'other' : 'others'}` : ''}.`, true);
+}
+function open(key, at) {
+  if (at) { sel = key; some.clear(); const g = now.find(g => g.key === key); if (g && g.n > 1) some.add(at); render(); return showRow(); }
+  sel = sel === key ? null : key; some.clear(); render(); if (sel) { focusBox(); showRow(true); }
+}
 
 /* ---------- plan ---------- */
 const FM = { md: ['Paste into a doc, ticket or pull request.', 'carbon-mapping.md'], csv: ['Opens in Excel or Google Sheets.', 'carbon-mapping.csv'], ai: ['For a coding assistant. Works best with Carbon MCP connected.', 'carbon-brief.md'], json: ['Paste it back under Live product to restore this project.', 'carbon-project.json'] };
 function text(f) {
-  const scr = all(), gs = ordered(groups(scr)).filter(g => !g.skip), nm = g => C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) + ': ' + C[g.id].name : title(g), w = g => Array.from(new Set(g.where.filter(Boolean))).slice(0, 8).join('; '), p = s => String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+  const scr = all(), gs = ordered(groups(scr)).filter(g => !g.skip), nm = g => C[g.id].pkg === 'x' ? name(g.id) + ': ' + C[g.id].name : title(g), w = g => Array.from(new Set(g.where.filter(Boolean))).slice(0, 8).join('; '), p = s => String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
   if (f === 'json') return JSON.stringify({ tool: 'carbon-mapper', version: 1, pages: scr.map(({ img, id, ...s }) => s), picks: S.picks }, null, 1);
   if (f === 'csv') { const q = s => { s = String(s == null ? '' : s); if (/^[=+\-@]/.test(s) && !s.startsWith('@carbon/')) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; return [['Current element', 'Example', 'Uses', 'Carbon component', 'Package', 'Effort', 'Status', 'Watch for', 'Where', 'Guidance']].concat(gs.map(g => [g.from, g.labels[0], g.n, nm(g), { r: '@carbon/react', p: '@carbon/ibm-products', x: '' }[C[g.id].pkg], EFF[eff(g)] || 'None', STAT[g.st], C[g.id].watch, w(g), C[g.id].doc])).map(r => r.map(q).join(',')).join('\n'); }
   const rows = '| Current element | Uses | Carbon component | Effort | Status |\n|---|---|---|---|---|\n' + gs.map(g => `| \`${p(g.from)}\`${g.labels[0] ? ' “' + p(g.labels[0]) + '”' : ''} | ${g.n} | ${p(nm(g))} | ${EFF[eff(g)] || 'None'} | ${STAT[g.st]} |`).join('\n');
@@ -167,12 +191,12 @@ function text(f) {
   return `Migrate this interface to the Carbon Design System (v11, @carbon/react).\n\nUse the mapping below. Before writing code for each component, look up its current props and usage in Carbon MCP if it is connected, or in the Carbon docs if not. Keep existing behaviour, labels and data flow. Use Carbon tokens for colour, type and spacing.\n\n${rows}\n\nRules\n${Array.from(new Set(gs.filter(g => g.st !== 'carbon').map(g => `- ${C[g.id].pkg === 'x' ? cap(g.id.replace('-', ' ')) : C[g.id].name}: ${C[g.id].watch}`))).join('\n')}\n${open.length ? `\nNot settled yet. Ask me before you build these:\n${open.map(g => `- ${g.from}${g.labels[0] ? ' “' + p(g.labels[0]) + '”' : ''}: ${nm(g)}, or ${g.alts.slice(0, 2).map(a => C[a].name).join(' or ') || 'something else'}`).join('\n')}\n` : ''}`;
 }
 /* ---------- adding screens ---------- */
-function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); if (!S.id) { S.id = uid(); tab(S.id); S.name = /^(image|screenshot|screen ?shot.*|pasted code 1)$/i.test(s.name) ? (s.kind === 'code' ? 'Code' : 'Screenshot') + ', ' + stamp(Date.now()) : s.name; } S.screens.push(s); S.active = s.id; sel = null; flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
+function addScreen(s, quiet) { if (!quiet) snap(); s.id = uid(); if (!S.id) { S.id = uid(); tab(S.id); S.name = /^(image|screenshot|screen ?shot.*|pasted code 1)$/i.test(s.name) ? (s.kind === 'code' ? 'Code' : 'Screenshot') + ', ' + stamp(Date.now()) : s.name; } S.screens.push(s); S.active = s.id; sel = null; some.clear(); flt = ''; ask = {}; if (!quiet) { panel(''); render(); scrollTo(0, 0); } }
 const say = (el, t, bad) => { $(el).innerHTML = t ? `<div class="msg${bad ? ' bad' : ''}">${E(t)}</div>` : ''; };
 function addCode(src, name) { const r = M.scanCode(src, document); if (!r.items.length && !Object.keys(r.unknown).length) return false; addScreen({ name, kind: 'code', items: r.items, unknown: r.unknown }, true); return true; }
 function clean(p) {
   const s = (v, n) => String(v == null ? '' : v).slice(0, n), arr = (a, n) => (Array.isArray(a) ? a : []).slice(0, n), num = v => Math.max(0, Math.min(1e5, +v || 0));
-  const items = arr(p.items, 3000).filter(i => i && Object.hasOwn(C, i.id)).map(i => ({ id: i.id, kind: s(i.kind, 20), from: s(i.from, 60) || 'element', label: s(i.label, 60), conf: Math.min(98, num(i.conf)), why: arr(i.why, 4).map(x => s(x, 160)), alts: arr(i.alts, 5).filter(a => Object.hasOwn(C, a) && a !== i.id), notes: arr(i.notes, 5).map(x => s(x, 200)), items: arr(i.items, 6).map(x => s(x, 40)), carbon: /^v1[01]$/.test(i.carbon) ? i.carbon : '', where: s(i.where, 80), ...(Array.isArray(i.box) && i.box.length === 4 ? { box: i.box.map(num) } : {}) }));
+  const items = arr(p.items, 3000).filter(i => i && Object.hasOwn(C, i.id)).map(i => ({ id: i.id, kind: s(i.kind, 20), from: s(i.from, 60) || 'element', label: s(i.label, 60), conf: Math.min(98, num(i.conf)), why: arr(i.why, 4).map(x => s(x, 160)), alts: arr(i.alts, 5).filter(a => Object.hasOwn(C, a) && a !== i.id), notes: arr(i.notes, 5).map(x => s(x, 200)), items: arr(i.items, 6).map(x => s(x, 40)), carbon: /^v1[01]$/.test(i.carbon) ? i.carbon : '', hue: /^(red|green|blue|magenta|gray)$/.test(i.hue) ? i.hue : '', where: s(i.where, 80), ...(Array.isArray(i.box) && i.box.length === 4 ? { box: i.box.map(num) } : {}) }));
   const unknown = {}; Object.entries(p.unknown || {}).slice(0, 100).forEach(([k, v]) => unknown[s(k, 60)] = num(v)); return { name: s(p.name, 60) || 'Scan', kind: ['code', 'shot', 'figma'].includes(p.kind) ? p.kind : 'scan', w: num(p.w), h: num(p.h), items, unknown };
 }
 function addImport(raw, box) {
@@ -290,7 +314,7 @@ document.addEventListener('click', e => {
   if (t.id === 'reset') { const had = S.screens.length; fresh(); panel(''); render(); scrollTo(0, 0); return; }
   if (d.kit) return kit(d.kit, t.closest('.pane').querySelector('.kitmsg'));
   if (d.imp) return addImport($('#' + d.imp).value.trim(), '#' + t.closest('.pane').id + ' .kitmsg');
-  if (d.s) { S.active = d.s; sel = null; flt = ''; return render(); }
+  if (d.s) { S.active = d.s; sel = null; some.clear(); flt = ''; return render(); }
   if (d.k) { flt = flt === d.k ? '' : d.k; return render(); }
   if (d.out) return copy(text(d.out), t);
   if (d.guide) { guide = d.guide; path = []; return choose(); }
@@ -310,10 +334,12 @@ document.addEventListener('click', e => {
   if (t.id === 'mapcode') { const v = $('#code').value; if (!v.trim()) return say('#codemsg', 'Paste some markup first.', true); snap(); if (!addCode(v, 'Pasted code ' + (S.screens.filter(s => s.kind === 'code').length + 1))) return say('#codemsg', 'No interface elements found. Paste the markup or JSX, not only styles or logic.', true); say('#codemsg', ''); panel(''); render(); return scrollTo(0, 0); }
   if (t.id === 'excode') { $('#code').value = REACT_EX; S.code = REACT_EX; return save(); }
   const g = t.closest('[data-g]'); if (!g) return; const key = g.dataset.g;
-  if (t.classList.contains('bx')) return open(key, true);
-  if (d.to) { if (d.to[0] === '>') { ask[key] = d.to.slice(1); return render(); } return pick(key, { id: d.to }); }
+  if (t.classList.contains('bx')) return open(key, d.i);
+  if (d.m) { some.has(d.m) ? some.delete(d.m) : some.add(d.m); lastPick = d.m; render(); if (some.has(d.m)) focusBox(); const b = $(`[data-m="${d.m}"]`); return b && b.focus({ preventScroll: true }); }
+  if ('none' in d) { some.clear(); return render(); }
+  if (d.to) { if (d.to[0] === '>') { ask[key] = d.to.slice(1); return render(); } return pick(key, { id: d.to }, true); }
   if (d.pick) return pick(key, { id: d.pick });
-  if (d.act) return pick(key, d.act === 'ok' ? { id: now.find(x => x.key === key).id } : d.act === 'skip' ? { skip: true } : null);
+  if (d.act) return pick(key, d.act === 'skip' ? { skip: true } : null);
   if (t.hasAttribute('aria-expanded')) open(key);
 });
 document.addEventListener('change', async e => {
