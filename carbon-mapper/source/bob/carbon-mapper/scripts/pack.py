@@ -57,6 +57,30 @@ document.onclick=e=>{const t=e.target.closest('[data-g]');if(!t)return;document.
 </script></body></html>'''
 
 
+def check(items, w, h):
+    """Clean items with pixel boxes, and a list of problems."""
+    wrong, out = [], []
+    for n, it in enumerate(items, 1):
+        where = f'item {n} ({it.get("label") or it.get("from") or "no label"})' if isinstance(it, dict) else f'item {n}'
+        if not isinstance(it, dict) or it.get('id') not in CATALOG:
+            wrong.append(f'{where}: id is not in references/catalog.md')
+            continue
+        new = {k: it.get(k, d) for k, d in {'id': '', 'kind': '', 'from': '', 'label': '', 'why': [], 'alts': [], 'where': ''}.items()}
+        new['conf'] = it.get('conf', 60)
+        bad = [a for a in new['alts'] if a not in CATALOG]
+        if bad:
+            wrong.append(f'{where}: unknown alts {", ".join(map(str, bad))}')
+        b = it.get('box')
+        if w:
+            ok = isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b)
+            if not ok or min(b) < 0 or b[2] <= 0 or b[3] <= 0 or b[0] + b[2] > 1010 or b[1] + b[3] > 1010:
+                wrong.append(f'{where}: box must be [left, top, width, height] in thousandths of the image')
+                continue
+            new['box'] = [round(b[0] * w / 1000), round(b[1] * h / 1000), round(b[2] * w / 1000), round(b[3] * h / 1000)]
+        out.append(new)
+    return out, wrong
+
+
 def picture(name, img, w, h, groups):
     e = lambda t: html.escape(str(t), quote=True)
     color = lambda low: '--c:' + ('#8e6a00' if low else '#0f62fe')
@@ -98,25 +122,7 @@ def main():
         if len(raw) > 12_000_000:
             sys.exit('The screenshot is over 12 MB. Save a smaller copy and try again.')
         img = f'data:image/{kind};base64,' + base64.b64encode(raw).decode()
-    wrong, out = [], []
-    for n, it in enumerate(items, 1):
-        where = f'item {n} ({it.get("label") or it.get("from") or "no label"})' if isinstance(it, dict) else f'item {n}'
-        if not isinstance(it, dict) or it.get('id') not in CATALOG:
-            wrong.append(f'{where}: id is not in references/catalog.md')
-            continue
-        new = {k: it.get(k, d) for k, d in {'id': '', 'kind': '', 'from': '', 'label': '', 'why': [], 'alts': [], 'where': ''}.items()}
-        new['conf'] = it.get('conf', 60)
-        bad = [a for a in new['alts'] if a not in CATALOG]
-        if bad:
-            wrong.append(f'{where}: unknown alts {", ".join(map(str, bad))}')
-        b = it.get('box')
-        if img:
-            ok = isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b)
-            if not ok or min(b) < 0 or b[2] <= 0 or b[3] <= 0 or b[0] + b[2] > 1010 or b[1] + b[3] > 1010:
-                wrong.append(f'{where}: box must be [left, top, width, height] in thousandths of the image')
-                continue
-            new['box'] = [round(b[0] * w / 1000), round(b[1] * h / 1000), round(b[2] * w / 1000), round(b[3] * h / 1000)]
-        out.append(new)
+    out, wrong = check(items, w, h)
     if wrong:
         sys.exit('Fix these and run again:\n- ' + '\n- '.join(wrong))
     name = str(data.get('name') or src.stem)

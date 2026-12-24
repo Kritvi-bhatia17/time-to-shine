@@ -1,11 +1,30 @@
 ---
 name: carbon-mapper
-description: Map an existing product's interface to Carbon Design System components. Use when someone shares a product screenshot, exported Figma frame or front-end code and asks which Carbon components to use, wants a UI audit or inventory, or is planning a migration to Carbon.
+description: Map an existing product's interface to Carbon Design System components. Use when someone shares a product screenshot, exported Figma frame or front-end code and asks which Carbon components to use, wants a UI audit or inventory, is planning a migration to Carbon, or asks to open the Carbon mapper website.
 ---
 
 # Carbon mapper
 
 Find every interface element on a screen, decide which Carbon component replaces it, and write a file the person can check on the image.
+
+## Two ways to work
+
+- **The website inside Bob.** Use this when the person asks to open the website, page or interface. Follow "Run the website" below.
+- **One screen in the chat.** Use this when they attach a screenshot. Follow the steps from "Before you start".
+
+## Run the website
+
+The person uploads screenshots on a page and you read them. The page and this chat talk through `<skill folder>/scripts/app.py`. Run every command from the project root.
+
+1. Read `references/catalog.md`, `references/choosing.md` and `references/lessons.md` once.
+2. Run `python3 <skill folder>/scripts/app.py start`. It prints an address and a file.
+3. You have no tool that opens a preview, so do not try. The person opens the page once, with a right-click.
+4. Say exactly this, then go straight on: "The page is ready. In the file list, open the `carbon-mapping` folder, right-click `open-in-bob.html` and choose **Show Preview** (or **Open with Live Preview**). Upload a screenshot there and press Submit. Keep this chat open. If you don't see that option, open http://localhost:8765 in your browser."
+5. Run `python3 <skill folder>/scripts/app.py next`. It waits up to 90 seconds, then prints one of these:
+   - `WAITING`: run `next` again. Do not write anything in the chat. After 10 in a row, stop and say: "I've stopped waiting. Type go when you want me to carry on."
+   - `READ`: open the screenshot file it names with your file reading tool and look at it. If you cannot see the image, say so and ask the person to attach it to the chat with the + button. Map it with "Map the screen" and "Check yourself". Write the JSON to the path it gives, then run the `done` command it gives. If it lists problems, fix them and run it again. Then run `next` again. Do not repeat the results in the chat, because they are on the page.
+   - `LESSONS`: follow "Learn from corrections", then run `next` again.
+6. When the person says "go", run `next` again. When they say they are finished, run `python3 <skill folder>/scripts/app.py stop`.
 
 ## Before you start
 
@@ -79,7 +98,7 @@ The screenshot must be a file. If it was only pasted into the chat and you canno
 
 If the script reports a problem, fix the JSON and run it again. It makes an `.html` page showing the screenshot with every match marked on it, opens it in the browser, and writes a `.md` summary.
 
-**Always make this page.** The person needs to see the matches on their own screen. A table alone is not enough. If the browser did not open, run `open <file>.html` on a Mac or `start <file>.html` on Windows.
+**Always make this page.** The person needs to see the matches on their own screen. A table alone is not enough. If the browser did not open, run `open <file>.html` on a Mac or `start <file>.html` on Windows. If the person wants to see it inside Bob, tell them to right-click the `.html` file and choose **Show Preview** or **Open with Live Preview**. You cannot open a preview yourself.
 
 ## Tell the person
 

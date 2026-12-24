@@ -37,6 +37,10 @@ let sel = null, flt = '', undo = [], sampleItems = null, caps = {}, busy = null,
 /* ---------- history: every mapping is kept in this browser until the person deletes it ---------- */
 const idb = new Promise((ok, no) => { const r = indexedDB.open('carbon-mapper', 1); r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'id' }); r.result.createObjectStore('data', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); }).catch(() => null);
 async function tx(mode, f) { const d = await idb; if (!d) throw new Error('no store'); return new Promise((ok, no) => { const t = d.transaction(['meta', 'data'], mode), out = f(t.objectStore('meta'), t.objectStore('data')); t.oncomplete = () => ok(out && out.result); t.onerror = t.onabort = () => no(t.error); }); }
+/* Inside IBM Bob the page runs from a small local server (app.py in the Bob skill), and history is kept in the project folder */
+const BOB = !!window.CM_BOB, api = async (path, body, signal) => { const r = await fetch('api/' + path, { method: body === undefined ? 'GET' : 'POST', signal, headers: { 'x-carbon-mapper': '1', 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }); if (!r.ok) throw new Error('api ' + r.status); return r.json(); };
+const store = BOB ? { list: () => api('history'), get: id => api('history/' + id), put: (h, p) => api('history', { meta: h, data: p }), del: id => api('forget', { id }) }
+  : { list: () => tx('readonly', m => m.getAll()), get: id => tx('readonly', (m, d) => d.get(id)), put: (h, p) => tx('readwrite', (m, d) => { m.put(h); d.put(p); }), del: id => tx('readwrite', (m, d) => { m.delete(id); d.delete(id); }) };
 let hist = [], histAll = false, timer = 0, lastSave = '', warned = false, chain = Promise.resolve();
 const stamp = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const count = p => p.screens.reduce((a, s) => a + s.items.length, 0);
@@ -46,9 +50,9 @@ function flush() {
   clearTimeout(timer); if (!S.id) return chain; const p = JSON.parse(JSON.stringify({ id: S.id, name: S.name, screens: S.screens, active: S.active, picks: S.picks })), key = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id + s.items.length + ':' + s.rv)]);
   if (key === lastSave) return chain; lastSave = key;
   chain = chain.then(async () => {
-    if (!p.screens.length) { await tx('readwrite', (m, d) => { m.delete(p.id); d.delete(p.id); }); hist = hist.filter(h => h.id !== p.id); return; }
+    if (!p.screens.length) { await store.del(p.id); hist = hist.filter(h => h.id !== p.id); return; }
     const old = hist.find(h => h.id === p.id), src = (p.screens.find(s => s.img) || {}).img, h = { id: p.id, name: p.name, at: Date.now(), n: count(p), learn: lessons(p), screens: p.screens.length, src: p.screens[0].id, thumb: old && old.src === p.screens[0].id ? old.thumb : src ? await thumb(src).catch(() => '') : '' };
-    await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = [h].concat(hist.filter(x => x.id !== p.id));
+    await store.put(h, p); hist = [h].concat(hist.filter(x => x.id !== p.id));
   }).then(past).catch(() => { lastSave = ''; if (!warned) { warned = true; toast('This could not be saved to your history. Your browser may be full or in private mode.'); } });
   return chain;
 }
@@ -61,12 +65,12 @@ function fresh() { flush(); Object.assign(S, { id: '', name: '', screens: [], pi
 /* the title goes back to the upload page; the work is already in Recent */
 function goHome() { if (busy) return toast('Wait for the current screenshot to finish.'); chosen = []; picks(); claudeUI(); drawMode(false); fresh(); panel('shot'); panel(''); $('#ways').hidden = true; $('#other').setAttribute('aria-expanded', 'false'); $('#shotmsg').innerHTML = ''; if (location.hash && location.hash !== '#map') location.hash = 'map'; else render(); scrollTo(0, 0); }
 async function openPast(id, quiet) {
-  if (busy) return toast('Wait for the current screenshot to finish.'); await flush(); let p; try { p = await tx('readonly', (m, d) => d.get(id)); } catch (_) {}
+  if (busy) return toast('Wait for the current screenshot to finish.'); await flush(); let p; try { p = await store.get(id); } catch (_) {}
   if (!p || !Array.isArray(p.screens)) return quiet || toast('That one could not be opened.'); fresh(); Object.assign(S, p); lastSave = JSON.stringify([p.id, p.name, p.active, p.picks, p.screens.map(s => s.id + s.items.length + ':' + s.rv)]); panel(''); $('#stage').innerHTML = ''; render(); if (!quiet) scrollTo(0, 0);
 }
 async function delPast(id) {
-  const h = hist.find(h => h.id === id); let p; try { p = await tx('readonly', (m, d) => d.get(id)); await tx('readwrite', (m, d) => { m.delete(id); d.delete(id); }); } catch (_) { return toast('That could not be deleted. Try again.'); }
-  hist = hist.filter(x => x.id !== id); if (S.id === id) { lastSave = ''; Object.assign(S, { id: '', screens: [], picks: {} }); } past(); toast('Deleted from your history.', true); back = async () => { await tx('readwrite', (m, d) => { m.put(h); d.put(p); }); hist = hist.concat(h).sort((a, b) => b.at - a.at); past(); };
+  const h = hist.find(h => h.id === id); let p; try { p = await store.get(id); await store.del(id); } catch (_) { return toast('That could not be deleted. Try again.'); }
+  hist = hist.filter(x => x.id !== id); if (S.id === id) { lastSave = ''; Object.assign(S, { id: '', screens: [], picks: {} }); } past(); toast('Deleted from your history.', true); back = async () => { await store.put(h, p); hist = hist.concat(h).sort((a, b) => b.at - a.at); past(); };
 }
 let back = null;
 const load = d => { if (d && Array.isArray(d.screens)) { Object.assign(S, d); S.picks = S.picks || {}; } };
@@ -112,7 +116,7 @@ function render() {
   $('#scr').hidden = a.length < 2; $('#scr').innerHTML = a.length < 2 ? '' : `<button data-s="all" aria-pressed="${scr.length > 1}">All screens</button>` + a.map(s => `<button data-s="${E(s.id)}" aria-pressed="${scr.length === 1 && scr[0].id === s.id}">${E(s.name)}</button>`).join('') + (scr.length === 1 ? '<button id="delscr" style="margin-left:auto">Remove this screen</button>' : '');
   const ask = live.filter(g => g.st === 'decide').length; if (!ask) flt = '';
   const smp = !S.screens.length; $('#rt').hidden = !smp; $('#name').parentNode.hidden = smp; if (!smp && document.activeElement !== $('#name')) $('#name').value = S.name;
-  $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '') + ((n => n ? ` ${n} matched from your past corrections.` : '')(scr.reduce((a, s) => a + s.items.filter(i => i.learned).length, 0))) + (!HOSTED && scr.length === 1 && scr[0].kind === 'shot' && scr[0].img && scr[0].by !== 'claude' && (useClaude() || scr[0].rv !== RV) ? (useClaude() ? ' Quick reading.' : ' The reader has improved since.') + ` <button class="lnk" id="again">Read again${useClaude() ? ' with Claude' : ''}</button>` : '');
+  $('#sum').innerHTML = `${tot} ${tot === 1 ? 'element' : 'elements'} found.` + (ask ? ` <button class="lnk" data-k="decide">${flt ? 'Show all' : ask + (ask === 1 ? ' needs' : ' need') + ' a quick answer'}</button>` : '') + ((n => n ? ` ${n} matched from your past corrections.` : '')(scr.reduce((a, s) => a + s.items.filter(i => i.learned).length, 0))) + (!HOSTED && scr.length === 1 && scr[0].kind === 'shot' && scr[0].img && scr[0].by !== 'claude' && (useClaude() || scr[0].rv !== RV) ? (useClaude() ? ' Quick reading.' : ' The reader has improved since.') + ` <button class="lnk" id="again">Read again${useClaude() ? ' with ' + (BOB ? 'Bob' : 'Claude') : ''}</button>` : '');
   $('#findbox').hidden = gs.length < 40 && !$('#find').value;
   $('#fixes').hidden = !scr.some(s => s.items.some((it, i) => it.added || (v => v && (v.skip || v.id !== it.id))(S.picks[s.id + ':' + i])));
   if (stage(scr, gs)) return; list(gs);
@@ -242,7 +246,7 @@ function fromReply(r, im, name) {
 let chosen = [];
 async function choose1(files) {
   files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)); $('#shotfile').value = ''; if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return;
-  panel('shot'); render(); chosen = chosen.concat(files).slice(0, 12); if (!HOSTED) CarbonReader.warm(); $('#shotmsg').innerHTML = ''; picks();
+  panel('shot'); render(); chosen = chosen.concat(files).slice(0, 12); if (!HOSTED && !BOB) CarbonReader.warm(); $('#shotmsg').innerHTML = ''; picks();
 }
 function picks() {
   const b = $('#shotpick'); b.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src)); b.hidden = !chosen.length; past(); if (!chosen.length) return b.innerHTML = '';
@@ -262,29 +266,34 @@ async function submit() {
    On claude.ai the page asks Claude directly. Elsewhere it uses a server set in config.js, or the visitor's own API key */
 const MODEL = 'claude-opus-5-6', SERVER = /^https:\/\//.test(window.CM_SERVER || '') ? window.CM_SERVER : '', KEYNAME = 'carbon-mapper-key';
 let apiKey = ''; for (const st of ['sessionStorage', 'localStorage']) try { apiKey = apiKey || window[st].getItem(KEYNAME) || ''; } catch (_) {}
-const useClaude = () => HOSTED || !!SERVER || !!apiKey, oops = code => Object.assign(new Error(code), { code });
+const useClaude = () => HOSTED || BOB || !!SERVER || !!apiKey, oops = code => Object.assign(new Error(code), { code });
 async function viaClaude(im, signal) {
   if (HOSTED) { const sm = await caps.sample; return sm.json(PROMPT(), { images: [im.blob], modelTier: 'complex', signal }); }
+  if (BOB) {
+    let id; try { ({ id } = await api('read', { image: im.data }, signal)); } catch (e) { throw signal.aborted ? e : oops('nobob'); }
+    for (;;) { await new Promise(r => setTimeout(r, 1000)); if (signal.aborted) { api('cancel', { id }).catch(() => {}); throw oops('stopped'); } const r = await api('result/' + id).catch(() => { throw oops('nobob'); }); bobIdle = !r.listening && !r.items; if (r.items) return r.items; }
+  }
   const image = im.data.split(',')[1]; let res;
   try { res = SERVER ? await fetch(SERVER, { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }) }) : await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: MODEL, max_tokens: 24000, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text: PROMPT() }] }] }) }); } catch (e) { throw signal.aborted ? e : oops('offline'); }
   const d = await res.json().catch(() => ({})); if (!res.ok) { const m = String(d.error && d.error.message || ''); throw oops(/credit|billing/i.test(m) ? 'credit' : /CORS requests are not allowed/i.test(m) ? 'blocked' : res.status === 401 || res.status === 403 ? 'key' : res.status === 429 ? 'rate_limited' : res.status === 529 ? 'busy' : 'failed'); }
   const t = (d.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); try { return JSON.parse(t.slice(t.indexOf('['), t.lastIndexOf(']') + 1)); } catch (_) { throw oops('unreadable'); }
 }
-const WHY = { not_granted: 'Permission to use Claude was not given', rate_limited: 'Claude is at its usage limit. Try again later', key: 'Claude did not accept the API key. Disconnect and add it again', credit: 'The Claude account has no credit left', blocked: 'This Claude organization does not allow requests from a web page, so it needs the server set-up', busy: 'Claude is busy. Try again in a minute', offline: 'Claude could not be reached. Your network may block it', unreadable: 'Claude’s answer was cut off. Try again' };
-const STOPS = /^(not_granted|rate_limited|key|credit|blocked|offline)$/;
+let bobIdle = false;
+const WHY = { nobob: 'The page lost its connection. Ask Bob to open the Carbon mapper website again', not_granted: 'Permission to use Claude was not given', rate_limited: 'Claude is at its usage limit. Try again later', key: 'Claude did not accept the API key. Disconnect and add it again', credit: 'The Claude account has no credit left', blocked: 'This Claude organization does not allow requests from a web page, so it needs the server set-up', busy: 'Claude is busy. Try again in a minute', offline: 'Claude could not be reached. Your network may block it', unreadable: 'Claude’s answer was cut off. Try again' };
+const STOPS = /^(nobob|not_granted|rate_limited|key|credit|blocked|offline)$/;
 function claudeUI(open) {
   if (HOSTED) return; const b = $('#brain'); b.hidden = false;
-  b.innerHTML = SERVER ? 'Read by Claude.' : apiKey ? 'Reading with Claude. <button class="lnk" id="keyoff">Disconnect</button>' : open ? `<form id="keyform" autocomplete="off"><p style="color:var(--ink)"><strong>Read screenshots with Claude</strong></p><ol><li>Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. It needs billing, separate from a Claude subscription.</li><li>Paste it here. Each screenshot is charged to your account.</li></ol><label class="k" for="apikey">Claude API key</label><input class="f" type="password" id="apikey" autocomplete="off" spellcheck="false" placeholder="sk-ant-"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="keykeep"> Remember on this device. Only on your own computer.</label><div class="row"><button class="b" type="submit">Connect</button><button class="b g" type="button" id="keyno">Cancel</button></div><p id="keymsg" role="status"></p></form>` : 'Quick reading: fast and private, but it often gets things wrong. <button class="lnk" id="keyon">Use Claude for better accuracy</button>';
-  $('#shotnote').textContent = useClaude() ? 'Your image is sent to Claude to be read. Hide customer data first.' : 'Your image stays in your browser. It is not uploaded anywhere.';
+  b.innerHTML = BOB ? 'Read by Bob. Keep the Bob chat open while you use this page.' : SERVER ? 'Read by Claude.' : apiKey ? 'Reading with Claude. <button class="lnk" id="keyoff">Disconnect</button>' : open ? `<form id="keyform" autocomplete="off"><p style="color:var(--ink)"><strong>Read screenshots with Claude</strong></p><ol><li>Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. It needs billing, separate from a Claude subscription.</li><li>Paste it here. Each screenshot is charged to your account.</li></ol><label class="k" for="apikey">Claude API key</label><input class="f" type="password" id="apikey" autocomplete="off" spellcheck="false" placeholder="sk-ant-"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="keykeep"> Remember on this device. Only on your own computer.</label><div class="row"><button class="b" type="submit">Connect</button><button class="b g" type="button" id="keyno">Cancel</button></div><p id="keymsg" role="status"></p></form>` : 'Quick reading: fast and private, but it often gets things wrong. <button class="lnk" id="keyon">Use Claude for better accuracy</button>';
+  $('#shotnote').textContent = BOB ? 'Results are saved in your project, in the carbon-mapping folder. Hide customer data first.' : useClaude() ? 'Your image is sent to Claude to be read. Hide customer data first.' : 'Your image stays in your browser. It is not uploaded anywhere.';
 }
 async function shots(files) {
   files = Array.from(files).filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)).slice(0, 12); if (!files.length) return say('#shotmsg', 'Choose a PNG, JPEG or WebP image.', true); if (busy) return;
-  panel('shot'); render(); busy = new AbortController(); await flush(); say('#shotmsg', 'Connecting to Claude.');
+  panel('shot'); render(); busy = new AbortController(); await flush(); say('#shotmsg', BOB ? 'Sending it to Bob.' : 'Connecting to Claude.');
   try {
     const sm = HOSTED && await caps.sample, lim = sm && await sm.limits(); if (HOSTED && (!sm || !lim.images)) return say('#shotmsg', 'Claude is not available in this view, so images cannot be read. Open the page on claude.ai while signed in, or use another way to start.', true);
     let done = 0, before = false; const fails = [];
     for (const [n, f] of files.entries()) {
-      const t0 = Date.now(), tick = () => { $('#shotmsg').innerHTML = `<div class="msg row" style="justify-content:space-between"><span>Reading ${E(f.name)}${files.length > 1 ? ` (${n + 1} of ${files.length})` : ''}, ${Math.round((Date.now() - t0) / 1000)} seconds</span><button class="b g" id="stopshot">Stop</button></div>`; }; tick(); const iv = setInterval(tick, 1000);
+      const t0 = Date.now(), tick = () => { $('#shotmsg').innerHTML = `<div class="msg row" style="justify-content:space-between"><span>${BOB ? 'Bob is reading' : 'Reading'} ${E(f.name || 'your screenshot')}${files.length > 1 ? ` (${n + 1} of ${files.length})` : ''}, ${Math.round((Date.now() - t0) / 1000)} seconds${BOB && bobIdle && Date.now() - t0 > 6000 ? '. <strong>If nothing happens, type “go” in the Bob chat</strong>' : ''}</span><button class="b g" id="stopshot">Stop</button></div>`; }; tick(); const iv = setInterval(tick, 1000);
       try {
         const im = await shrink(f); const r = await viaClaude(im, busy.signal), p = fromReply(r, im, (f.name || 'Screenshot').replace(/\.\w+$/, '')); p.by = 'claude'; applyLessons(p);
         if (!p.items.length) { fails.push(f.name + ': no components found'); continue; } if (!before) { snap(); before = true; } addScreen(p, true); done++;
@@ -398,6 +407,7 @@ document.addEventListener('click', e => {
   if (d.imp) return addImport($('#' + d.imp).value.trim(), '#' + t.closest('.pane').id + ' .kitmsg');
   if (d.s) { S.active = d.s; sel = null; some.clear(); flt = ''; return render(); }
   if (d.k) { flt = flt === d.k ? '' : d.k; return render(); }
+  if (d.out === 'fix' && BOB) return api('lessons', { text: text('fix') }).then(() => toast('Sent. Bob will ask you about them in the chat.'), () => toast(WHY.nobob + '.'));
   if (d.out) return copy(text(d.out), t);
   if (d.guide) { guide = d.guide; path = []; return choose(); }
   if (d.step) { path = path.slice(0, +d.step); path[+d.step] = +d.j; choose(); return $('#gq').lastElementChild.scrollIntoView({ block: 'nearest' }); }
@@ -438,14 +448,15 @@ $('#stage').addEventListener('pointerdown', drawStart); addEventListener('keydow
 /* ---------- start ---------- */
 const theme = v => { document.documentElement.dataset.theme = v; const b = $('#theme'); b.hidden = false; b.textContent = v === 'dark' ? 'Light theme' : 'Dark theme'; };
 if (!HOSTED) { let v = 'light'; try { v = localStorage.getItem('carbon-mapper-theme') || 'light'; } catch (_) {} theme(v === 'dark' ? 'dark' : 'light'); claudeUI(); }
+if (BOB) { $('#other').hidden = true; $('#fixes').textContent = 'Teach Bob these corrections'; }
 const use = n => window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null); caps = { sample: use('sample'), downloads: use('downloads') }; caps.downloads.then(d => { if (d || !HOSTED) $('#saveout').hidden = false; });
 const start = async d => { let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (_) {} if (old && old.code) S.code = old.code; if (d && d.screens) load(d); $('#code').value = S.code || ''; S.sort = 'n'; render(); route();
-  try { hist = (await tx('readonly', m => m.getAll())).sort((a, b) => b.at - a.at); } catch (_) {}
+  try { hist = (await store.list()).sort((a, b) => b.at - a.at); } catch (_) {}
   if (!S.id && old && Array.isArray(old.screens) && old.screens.length) { Object.assign(S, { screens: old.screens, picks: old.picks || {}, active: 'all', id: uid(), name: old.screens[0].name === 'image' ? 'Earlier screenshot' : old.screens[0].name }); fresh(); await chain; }
   past(); };
 $('#name').addEventListener('input', e => { S.name = e.target.value.trim().slice(0, 80) || 'Untitled'; save(); }); $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $('#name').addEventListener('blur', e => { e.target.value = S.name; });
 addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 /* GitHub lets browsers keep a page for ten minutes: fetch the current one and move to it if it differs */
-if (!HOSTED) fetch(location.pathname, { cache: 'reload' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/app\.js\?v=(\w+)/) || [])[1], mine = ($('script[src^="app.js"]').src.match(/v=(\w+)/) || [])[1]; let seen; try { seen = sessionStorage.getItem('cm-v'); sessionStorage.setItem('cm-v', v || ''); } catch (_) { return; } if (v && mine && v !== mine && seen !== v && !busy && !chosen.length) flush().then(() => location.reload()); }).catch(() => {});
+if (!HOSTED && !BOB) fetch(location.pathname, { cache: 'reload' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/app\.js\?v=(\w+)/) || [])[1], mine = ($('script[src^="app.js"]').src.match(/v=(\w+)/) || [])[1]; let seen; try { seen = sessionStorage.getItem('cm-v'); sessionStorage.setItem('cm-v', v || ''); } catch (_) { return; } if (v && mine && v !== mine && seen !== v && !busy && !chosen.length) flush().then(() => location.reload()); }).catch(() => {});
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => S); if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 }
