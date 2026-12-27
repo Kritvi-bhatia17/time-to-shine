@@ -134,31 +134,73 @@
   "cards": [
    {
     "a": "User outcome, product outcome, business outcome.",
-    "q": "What are the three rungs of the ladder, from the bottom?"
+    "q": "What are the three rungs of the ladder, from the bottom?",
+    "wrong": [
+     "Business, product, user",
+     "Product, user, business",
+     "User, business, product"
+    ],
+    "right": "User, product, business"
    },
    {
     "a": "Define, align, deliver, articulate.",
-    "q": "What four steps lead to a business outcome?"
+    "q": "What four steps lead to a business outcome?",
+    "wrong": [
+     "Research, sketch, test, launch",
+     "Define, design, develop, deploy",
+     "Align, estimate, build, measure"
+    ],
+    "right": "Define, align, deliver, articulate"
    },
    {
     "a": "Viable is the PM, feasible is code, desirable is UX.",
-    "q": "Viable, feasible, desirable: who looks after each?"
+    "q": "Viable, feasible, desirable: who looks after each?",
+    "wrong": [
+     "UX, PM, code, in that order",
+     "Code, UX, PM, in that order",
+     "PM, UX, code, in that order"
+    ],
+    "right": "PM, code, UX, in that order"
    },
    {
     "a": "OKRs are the map. KPIs are the compass.",
-    "q": "Which is the map and which is the compass?"
+    "q": "Which is the map and which is the compass?",
+    "wrong": [
+     "KPIs are the map, OKRs the compass",
+     "ROI is the map, NPS the compass",
+     "The user is the map, revenue the compass"
+    ],
+    "right": "OKRs are the map, KPIs the compass"
    },
    {
     "a": "Churn or retention, conversion and NPS.",
-    "q": "Name three measures of a product outcome."
+    "q": "Name three measures of a product outcome.",
+    "wrong": [
+     "Profit, revenue, market share",
+     "Page views, likes, followers",
+     "Sprint speed, bug count, uptime"
+    ],
+    "right": "Churn or retention, conversion, NPS"
    },
    {
     "a": "Profit, revenue, ROI and market share.",
-    "q": "Name four measures of a business outcome."
+    "q": "Name four measures of a business outcome.",
+    "wrong": [
+     "Churn, conversion, NPS, retention",
+     "Clicks, views, shares, sign-ups",
+     "Tasks done, time saved, errors, ratings"
+    ],
+    "right": "Profit, revenue, ROI, market share"
    },
    {
     "a": "Your user's goal, your product's business goal and the company's business goal.",
-    "q": "What three goals does your design work rest on?"
+    "q": "What three goals does your design work rest on?",
+    "wrong": [
+     "Your manager's, your team's and your own",
+     "The brand's, the market's and the press's",
+     "The developer's, the PM's and the tester's"
+    ],
+    "right": "The user's, the product's and the company's"
    }
   ],
   "created": 1798365527120,
@@ -313,27 +355,63 @@
   "cards": [
    {
     "a": "Pitch, problem solving, presentation and polish.",
-    "q": "What are the 4 Ps of a portfolio?"
+    "q": "What are the 4 Ps of a portfolio?",
+    "wrong": [
+     "Process, prototype, product, promotion",
+     "Purpose, people, pixels, performance",
+     "Plan, prioritise, produce, publish"
+    ],
+    "right": "Pitch, problem solving, presentation, polish"
    },
    {
     "a": "Who you are and why it matters.",
-    "q": "What should your pitch cover?"
+    "q": "What should your pitch cover?",
+    "wrong": [
+     "Every project you have worked on",
+     "The tools you use and for how long",
+     "Your process from start to finish"
+    ],
+    "right": "Who you are and why it matters"
    },
    {
     "a": "Your true personality.",
-    "q": "What should \"About me\" reflect?"
+    "q": "What should \"About me\" reflect?",
+    "wrong": [
+     "Your full work history",
+     "The company you want to join",
+     "Your list of design tools"
+    ],
+    "right": "Your true personality"
    },
    {
     "a": "Identifying the right problem in the first place.",
-    "q": "Problem solving isn't only about solving. What else is it about?"
+    "q": "Problem solving isn't only about solving. What else is it about?",
+    "wrong": [
+     "Making the solution look good",
+     "Finishing before the deadline",
+     "Using the newest tools"
+    ],
+    "right": "Identifying the right problem"
    },
    {
     "a": "Animations, user flows, graphs and high-fidelity screens.",
-    "q": "Name four ways to present your work."
+    "q": "Name four ways to present your work.",
+    "wrong": [
+     "Awards, logos, quotes, job titles",
+     "Meeting notes, tickets, emails, plans",
+     "Fonts, colours, icons, grids"
+    ],
+    "right": "Animations, user flows, graphs, high-fidelity screens"
    },
    {
     "a": "Taking a concept to production-ready execution.",
-    "q": "What does polish mean?"
+    "q": "What does polish mean?",
+    "wrong": [
+     "Adding more animation",
+     "Removing every colour but one",
+     "Writing a longer case study"
+    ],
+    "right": "Taking a concept to production-ready"
    }
   ],
   "created": 1798365281616,
@@ -611,35 +689,83 @@
   "cards": [
    {
     "a": "Know what to change, finish, go beyond the screen, trained taste, AI design systems, high-level thinking and pitching.",
-    "q": "What are the seven career skills for 2027?"
+    "q": "What are the seven career skills for 2027?",
+    "wrong": [
+     "Coding, research, branding, 3D, motion, copywriting, sales",
+     "Speed, trends, tools, networking, awards, social media, pricing",
+     "Wireframes, prototypes, testing, icons, grids, colour, type"
+    ],
+    "right": "Judgement, finish, range, taste, AI systems, big-picture thinking, pitching"
    },
    {
     "a": "Considering all the scenarios, not only the perfect one.",
-    "q": "What does obsessing over finish mean?"
+    "q": "What does obsessing over finish mean?",
+    "wrong": [
+     "Polishing the perfect case only",
+     "Adding detail until time runs out",
+     "Matching a trend exactly"
+    ],
+    "right": "Considering all the scenarios"
    },
    {
     "a": "Why it works, where it came from and when it would be the wrong choice.",
-    "q": "What can trained taste explain that basic taste can't?"
+    "q": "What can trained taste explain that basic taste can't?",
+    "wrong": [
+     "Which style is most popular",
+     "How long it took to make",
+     "Which tool it was made in"
+    ],
+    "right": "Why it works and when it would be wrong"
    },
    {
     "a": "Questions.",
-    "q": "What should you start with instead of inspiration?"
+    "q": "What should you start with instead of inspiration?",
+    "wrong": [
+     "A moodboard",
+     "A colour palette",
+     "A competitor list"
+    ],
+    "right": "Questions"
    },
    {
     "a": "Pixel, screen, flow, product, business.",
-    "q": "Name the five levels, from the smallest to the largest."
+    "q": "Name the five levels, from the smallest to the largest.",
+    "wrong": [
+     "Screen, pixel, product, flow, business",
+     "Pixel, flow, screen, business, product",
+     "Icon, button, page, app, brand"
+    ],
+    "right": "Pixel, screen, flow, product, business"
    },
    {
     "a": "Which three numbers it should move.",
-    "q": "What should you ask your PM about a feature?"
+    "q": "What should you ask your PM about a feature?",
+    "wrong": [
+     "Which colour they prefer",
+     "How many screens it needs",
+     "Who approved it first"
+    ],
+    "right": "Which three numbers it should move"
    },
    {
     "a": "Who is it for and what are they trying to do, what numbers move if it works, and what could it break one step away?",
-    "q": "Which three questions do you ask about any design?"
+    "q": "Which three questions do you ask about any design?",
+    "wrong": [
+     "Is it pretty, is it new, is it fast?",
+     "Who made it, when, and in which tool?",
+     "What does it cost, who pays, when is it due?"
+    ],
+    "right": "Who is it for, what numbers move, what could it break?"
    },
    {
     "a": "\"Can this person solve my problem?\" So lead with the outcome.",
-    "q": "What is a portfolio reader really asking?"
+    "q": "What is a portfolio reader really asking?",
+    "wrong": [
+     "\"Which tools does this person know?\"",
+     "\"How many projects have they done?\"",
+     "\"Do I like this visual style?\""
+    ],
+    "right": "\"Can this person solve my problem?\""
    }
   ],
   "created": 1798303800000,
@@ -808,35 +934,83 @@
   "cards": [
    {
     "a": "Making it work. Vibe code the idea and check it really works.",
-    "q": "What comes before any design work?"
+    "q": "What comes before any design work?",
+    "wrong": [
+     "Choosing the brand colours",
+     "Drawing the app icon",
+     "Building a design system"
+    ],
+    "right": "Making it work"
    },
    {
     "a": "One person: you.",
-    "q": "Who do you simplify the app for first?"
+    "q": "Who do you simplify the app for first?",
+    "wrong": [
+     "Everyone, from day one",
+     "Your biggest customer",
+     "Other designers"
+    ],
+    "right": "One person: you"
    },
    {
     "a": "It shows you what done looks like.",
-    "q": "Why borrow a design language from a real app?"
+    "q": "Why borrow a design language from a real app?",
+    "wrong": [
+     "It lets you skip testing",
+     "It makes the app load faster",
+     "It means you need no rules"
+    ],
+    "right": "It shows what done looks like"
    },
    {
     "a": "What went wrong, why, and what to do.",
-    "q": "What three things should an error screen say?"
+    "q": "What three things should an error screen say?",
+    "wrong": [
+     "The error code, the date and a logo",
+     "An apology, a joke and a picture",
+     "Who caused it, when, and how often"
+    ],
+    "right": "What went wrong, why, and what to do"
    },
    {
     "a": "Because the moodboard is for AI now too.",
-    "q": "Why put a moodboard's vibe into words?"
+    "q": "Why put a moodboard's vibe into words?",
+    "wrong": [
+     "Because pictures take up more space",
+     "Because words load faster",
+     "Because clients never open images"
+    ],
+    "right": "Because the moodboard is for AI now too"
    },
    {
     "a": "Go back to the real app you borrowed from.",
-    "q": "What do you do when a screen looks off?"
+    "q": "What do you do when a screen looks off?",
+    "wrong": [
+     "Add another colour",
+     "Start the whole app again",
+     "Ask for a bigger screen"
+    ],
+    "right": "Go back to the real app you borrowed from"
    },
    {
     "a": "If every button buzzes, none of it means anything. Never two at once.",
-    "q": "What are the two haptics rules?"
+    "q": "What are the two haptics rules?",
+    "wrong": [
+     "Buzz on every tap, and always in pairs",
+     "Only buzz at night, and never for errors",
+     "Match every sound, and buzz for longer"
+    ],
+    "right": "Too much buzzing means nothing, and never two at once"
    },
    {
     "a": "Brand it with an app icon.",
-    "q": "What is the last of the 14 steps?"
+    "q": "What is the last of the 14 steps?",
+    "wrong": [
+     "Make it work",
+     "Set the rules",
+     "Make a moodboard"
+    ],
+    "right": "Brand it with an app icon"
    }
   ],
   "created": 1798303500000,
@@ -1043,43 +1217,103 @@
   "cards": [
    {
     "a": "About 50 milliseconds, before anyone reads a word.",
-    "q": "How long does a first impression take?"
+    "q": "How long does a first impression take?",
+    "wrong": [
+     "About 5 seconds",
+     "About 500 milliseconds",
+     "About 1 minute"
+    ],
+    "right": "About 50 milliseconds"
    },
    {
     "a": "Quiet, Character, Atmosphere, Data and Loud.",
-    "q": "What are the five app genres?"
+    "q": "What are the five app genres?",
+    "wrong": [
+     "Calm, Playful, Serious, Smart, Bold",
+     "Work, Health, Money, Social, Games",
+     "Light, Dark, Flat, Glass, 3D"
+    ],
+    "right": "Quiet, Character, Atmosphere, Data, Loud"
    },
    {
     "a": "Quiet, with one accent colour on a neutral background.",
-    "q": "Someone opens your app to get something done. Which genre, and how many accent colours?"
+    "q": "Someone opens your app to get something done. Which genre, and how many accent colours?",
+    "wrong": [
+     "Loud, with five accent colours",
+     "Character, with no accent colour",
+     "Data, with three accent colours"
+    ],
+    "right": "Quiet, with one accent colour"
    },
    {
     "a": "Real emotions, rounded shapes, colours you own and big celebrations.",
-    "q": "What does Character add on top of the Quiet rules?"
+    "q": "What does Character add on top of the Quiet rules?",
+    "wrong": [
+     "Dark screens, slow motion, 3D, sound",
+     "Charts, scores, streak tables, labels",
+     "Huge type, themes, effects, big photos"
+    ],
+    "right": "Emotion, rounded shapes, own colours, celebrations"
    },
    {
     "a": "Atmosphere, with very little text.",
-    "q": "Which genre suits a sleep sounds app, and how much text should it have?"
+    "q": "Which genre suits a sleep sounds app, and how much text should it have?",
+    "wrong": [
+     "Quiet, with long instructions",
+     "Loud, with huge headlines",
+     "Data, with detailed labels"
+    ],
+    "right": "Atmosphere, with very little text"
    },
    {
     "a": "Don't just show the data. Tell people what it means.",
-    "q": "What is the standout rule for Data apps?"
+    "q": "What is the standout rule for Data apps?",
+    "wrong": [
+     "Show every number you have",
+     "Use a different colour per chart",
+     "Hide the data until they ask"
+    ],
+    "right": "Tell people what the data means"
    },
    {
     "a": "The user's own content, with huge expressive type and themes to pick.",
-    "q": "In a Loud app, what is the design made of?"
+    "q": "In a Loud app, what is the design made of?",
+    "wrong": [
+     "Stock photos",
+     "The brand logo",
+     "Empty space"
+    ],
+    "right": "The user's own content"
    },
    {
     "a": "Widget, then notification, then app.",
-    "q": "In what order should you build?"
+    "q": "In what order should you build?",
+    "wrong": [
+     "App, widget, notification",
+     "App, notification, widget",
+     "Notification, app, widget"
+    ],
+    "right": "Widget, notification, app"
    },
    {
     "a": "It is specific, well timed and human.",
-    "q": "What three things make a good notification?"
+    "q": "What three things make a good notification?",
+    "wrong": [
+     "Short, urgent and in capitals",
+     "Funny, frequent and colourful",
+     "Formal, detailed and early"
+    ],
+    "right": "Specific, well timed and human"
    },
    {
     "a": "One font family, one icon set and one spacing scale.",
-    "q": "What does \"one system\" mean?"
+    "q": "What does \"one system\" mean?",
+    "wrong": [
+     "One screen, one button and one colour",
+     "One designer, one tool and one file",
+     "One theme, one photo and one layout"
+    ],
+    "right": "One font family, icon set and spacing scale"
    }
   ],
   "created": 1798300921000,
