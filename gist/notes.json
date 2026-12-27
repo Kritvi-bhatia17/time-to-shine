@@ -1,0 +1,1104 @@
+[
+ {
+  "id": "business-acumen",
+  "art": "chart",
+  "blocks": [
+   {
+    "items": [
+     {
+      "detail": "Profit, revenue, ROI, market share. Measured with KPIs.",
+      "name": "Business outcome"
+     },
+     {
+      "detail": "Churn or retention, conversion, NPS. Written as OKRs.",
+      "name": "Product outcome"
+     },
+     {
+      "detail": "What gets better for the person using it.",
+      "name": "User outcome"
+     }
+    ],
+    "shape": "ladder",
+    "sub": "How to explain your work to leaders. Start at the bottom rung and climb.",
+    "tip": "For example: paying takes fewer taps, so more people finish checkout, so revenue goes up.",
+    "title": "Ladder up",
+    "type": "stack"
+   },
+   {
+    "items": [
+     {
+      "detail": "Decide which outcome you want.",
+      "name": "Define"
+     },
+     {
+      "detail": "Agree on it with your PM and leaders.",
+      "name": "Align"
+     },
+     {
+      "detail": "Do the work.",
+      "name": "Deliver"
+     },
+     {
+      "detail": "Explain what it changed.",
+      "name": "Articulate"
+     }
+    ],
+    "start": 1,
+    "sub": "Together they lead to a business outcome that PMs, executives and other leaders care about.",
+    "tip": "",
+    "title": "Four steps to an outcome",
+    "type": "steps"
+   },
+   {
+    "items": [
+     {
+      "detail": "PM",
+      "name": "Viable"
+     },
+     {
+      "detail": "Code",
+      "name": "Feasible"
+     },
+     {
+      "detail": "UX",
+      "name": "Desirable"
+     }
+    ],
+    "sub": "A good product sits where all three circles meet.",
+    "tip": "Viable means it makes sense for the business. You boxed this one, and it's the circle designers are least often asked about.",
+    "title": "Is it viable?",
+    "type": "venn"
+   },
+   {
+    "items": [
+     {
+      "detail": "",
+      "name": "Your design work"
+     },
+     {
+      "detail": "",
+      "name": "Your user's goal"
+     },
+     {
+      "detail": "",
+      "name": "Your product's business goal"
+     },
+     {
+      "detail": "",
+      "name": "The company's business goal"
+     }
+    ],
+    "shape": "pyramid",
+    "sub": "Your design work should connect to every level below it.",
+    "tip": "",
+    "title": "Your work rests on goals",
+    "type": "stack"
+   },
+   {
+    "items": [
+     {
+      "art": "map",
+      "line": "The map. It shows where you want to go.",
+      "name": "OKR",
+      "points": [],
+      "tags": [],
+      "tip": "Short for objectives and key results.",
+      "tone": "yellow"
+     },
+     {
+      "art": "clock",
+      "line": "The compass. It shows if you're on course.",
+      "name": "KPI",
+      "points": [],
+      "tags": [],
+      "tip": "Short for key performance indicator.",
+      "tone": "sky"
+     }
+    ],
+    "sub": "Write the goal as an OKR, then track it with KPIs.",
+    "title": "OKRs and KPIs",
+    "type": "cards"
+   },
+   {
+    "text": "Outcomes over output.",
+    "tone": "yellow",
+    "type": "quote"
+   },
+   {
+    "text": "Could there be something else for Dev Mode? Maybe a plugin.",
+    "tip": "Dev Mode is the part of Figma made for developers.",
+    "title": "Idea to come back to",
+    "type": "text"
+   }
+  ],
+  "cards": [
+   {
+    "a": "User outcome, product outcome, business outcome.",
+    "q": "What are the three rungs of the ladder, from the bottom?"
+   },
+   {
+    "a": "Define, align, deliver, articulate.",
+    "q": "What four steps lead to a business outcome?"
+   },
+   {
+    "a": "Viable is the PM, feasible is code, desirable is UX.",
+    "q": "Viable, feasible, desirable: who looks after each?"
+   },
+   {
+    "a": "OKRs are the map. KPIs are the compass.",
+    "q": "Which is the map and which is the compass?"
+   },
+   {
+    "a": "Churn or retention, conversion and NPS.",
+    "q": "Name three measures of a product outcome."
+   },
+   {
+    "a": "Profit, revenue, ROI and market share.",
+    "q": "Name four measures of a business outcome."
+   },
+   {
+    "a": "Your user's goal, your product's business goal and the company's business goal.",
+    "q": "What three goals does your design work rest on?"
+   }
+  ],
+  "created": 1798365527120,
+  "hook": "Outcomes matter more than output. Tie your design work to a goal that leaders care about.",
+  "pages": [],
+  "questions": [
+   "Help me ladder up my latest design project",
+   "Turn a product goal into an OKR with KPIs",
+   "How does this fit with my portfolio and career notes?"
+  ],
+  "source": "",
+  "tab": "Business",
+  "tags": [
+   "design",
+   "career",
+   "business"
+  ],
+  "title": "Business acumen for designers",
+  "tone": "orange",
+  "unread": false
+ },
+ {
+  "id": "portfolio-26",
+  "art": "book",
+  "blocks": [
+   {
+    "items": [
+     {
+      "art": "people",
+      "line": "Tell them who you are and why it matters.",
+      "name": "Pitch",
+      "points": [
+       "Say who you are",
+       "Say why it matters",
+       "Let \"About me\" show your true personality"
+      ],
+      "tags": [],
+      "tip": "",
+      "tone": "lilac"
+     },
+     {
+      "art": "bulb",
+      "line": "Show how you found the problem, not only how you solved it.",
+      "name": "Problem solving",
+      "points": [
+       "Start from what users need",
+       "Finish with real impact"
+      ],
+      "tags": [],
+      "tip": "",
+      "tone": "yellow"
+     },
+     {
+      "art": "chart",
+      "line": "Show your work in more than one way.",
+      "name": "Presentation",
+      "points": [
+       "Animations",
+       "User flows",
+       "Graphs",
+       "High-fidelity screens"
+      ],
+      "tags": [],
+      "tip": "",
+      "tone": "sky"
+     },
+     {
+      "art": "eye",
+      "line": "Take the idea all the way.",
+      "name": "Polish",
+      "points": [
+       "From a concept to something ready for production"
+      ],
+      "tags": [],
+      "tip": "",
+      "tone": "pink"
+     }
+    ],
+    "sub": "",
+    "title": "The 4 Ps",
+    "type": "cards"
+   },
+   {
+    "items": [
+     {
+      "detail": "",
+      "name": "Find what users need"
+     },
+     {
+      "detail": "Spotting the right problem is half the skill.",
+      "name": "Name their problem"
+     },
+     {
+      "detail": "",
+      "name": "Analyse it"
+     },
+     {
+      "detail": "One with real impact.",
+      "name": "Design a solution"
+     }
+    ],
+    "start": 1,
+    "sub": "Tell each project's story in this order.",
+    "tip": "",
+    "title": "Show how you solve problems",
+    "type": "steps"
+   },
+   {
+    "text": "It's not just about solving the problem. It's also about identifying one.",
+    "tone": "lilac",
+    "type": "quote"
+   },
+   {
+    "items": [
+     {
+      "detail": "",
+      "name": "It says who I am and why it matters"
+     },
+     {
+      "detail": "",
+      "name": "\"About me\" sounds like me"
+     },
+     {
+      "detail": "",
+      "name": "Each project shows how I found the problem"
+     },
+     {
+      "detail": "",
+      "name": "Each project shows its real impact"
+     },
+     {
+      "detail": "",
+      "name": "I used flows, graphs, animations and finished screens"
+     },
+     {
+      "detail": "",
+      "name": "The work looks ready for production"
+     }
+    ],
+    "sub": "Go through this before you share it.",
+    "tip": "",
+    "title": "Portfolio check",
+    "type": "checklist"
+   },
+   {
+    "text": "Your career note says a portfolio reader is asking, \"Can this person solve my problem?\" It tells you to lead with the outcome, show how you got there, and add a link for everything.",
+    "tip": "Put the two together: open each project with its impact, then tell the four-step story.",
+    "title": "Fits with your career note",
+    "type": "text"
+   }
+  ],
+  "cards": [
+   {
+    "a": "Pitch, problem solving, presentation and polish.",
+    "q": "What are the 4 Ps of a portfolio?"
+   },
+   {
+    "a": "Who you are and why it matters.",
+    "q": "What should your pitch cover?"
+   },
+   {
+    "a": "Your true personality.",
+    "q": "What should \"About me\" reflect?"
+   },
+   {
+    "a": "Identifying the right problem in the first place.",
+    "q": "Problem solving isn't only about solving. What else is it about?"
+   },
+   {
+    "a": "Animations, user flows, graphs and high-fidelity screens.",
+    "q": "Name four ways to present your work."
+   },
+   {
+    "a": "Taking a concept to production-ready execution.",
+    "q": "What does polish mean?"
+   }
+  ],
+  "created": 1798365281616,
+  "hook": "A strong portfolio needs a pitch, problem solving, presentation and polish.",
+  "pages": [],
+  "questions": [
+   "Write a short \"About me\" that sounds natural",
+   "Turn a project into the four-step story",
+   "How do the 4 Ps fit with my career note?"
+  ],
+  "source": "",
+  "tab": "Portfolio",
+  "tags": [
+   "design",
+   "career",
+   "portfolio"
+  ],
+  "title": "Portfolio '26: the 4 Ps",
+  "tone": "lilac",
+  "unread": false
+ },
+ {
+  "id": "uiux-career-2027",
+  "art": "people",
+  "blocks": [
+   {
+    "items": [
+     {
+      "detail": "Making is easy now. Choosing is the skill.",
+      "name": "Know what to change"
+     },
+     {
+      "detail": "Think through every scenario, not just the perfect one.",
+      "name": "Obsess over finish"
+     },
+     {
+      "detail": "Stack skills around your design work.",
+      "name": "Go beyond the screen"
+     },
+     {
+      "detail": "Be able to say why something works.",
+      "name": "Train your taste"
+     },
+     {
+      "detail": "Set up your files so AI can use them well.",
+      "name": "Build AI design systems"
+     },
+     {
+      "detail": "Zoom out from the pixel to the business.",
+      "name": "Think at a higher level"
+     },
+     {
+      "detail": "Show that you solve problems.",
+      "name": "Pitch your work"
+     }
+    ],
+    "start": 1,
+    "sub": "",
+    "tip": "",
+    "title": "The seven skills",
+    "type": "steps"
+   },
+   {
+    "items": [
+     {
+      "detail": "Logo animation",
+      "name": "Logo"
+     },
+     {
+      "detail": "Launch video",
+      "name": "App"
+     },
+     {
+      "detail": "Announcement",
+      "name": "Feature"
+     }
+    ],
+    "sub": "Skill 3. Take each thing you design one step further.",
+    "tip": "",
+    "title": "Go beyond the screen",
+    "type": "pairs"
+   },
+   {
+    "items": [
+     {
+      "art": "eye",
+      "line": "\"It looks nice.\"",
+      "name": "Basic taste",
+      "points": [
+       "Stops at a feeling"
+      ],
+      "tags": [],
+      "tip": "The mere-exposure effect means we tend to like things more just because we have seen them before. So choose what you look at.",
+      "tone": "sand"
+     },
+     {
+      "art": "bulb",
+      "line": "\"Here is why.\"",
+      "name": "Trained taste",
+      "points": [
+       "Why it works",
+       "Where it came from",
+       "When it would be the wrong choice"
+      ],
+      "tags": [],
+      "tip": "",
+      "tone": "yellow"
+     }
+    ],
+    "sub": "Skill 4. The difference is what you can say about a design.",
+    "title": "Train your taste",
+    "type": "cards"
+   },
+   {
+    "items": [
+     {
+      "art": "people",
+      "line": "Who and what you want to keep up with.",
+      "name": "People and studies",
+      "points": [],
+      "tags": [],
+      "tip": "",
+      "tone": "sky"
+     },
+     {
+      "art": "code",
+      "line": "What you could work with.",
+      "name": "Tools",
+      "points": [],
+      "tags": [],
+      "tip": "",
+      "tone": "orange"
+     },
+     {
+      "art": "map",
+      "line": "Examples from beyond the screen.",
+      "name": "Nothing to do with design",
+      "points": [],
+      "tags": [],
+      "tip": "",
+      "tone": "lilac"
+     }
+    ],
+    "sub": "Then sort what you collect into three groups.",
+    "title": "Start with questions, not inspiration",
+    "type": "cards"
+   },
+   {
+    "items": [
+     {
+      "detail": "You starred this one.",
+      "name": "Describe every component"
+     },
+     {
+      "detail": "",
+      "name": "Use variables for everything"
+     },
+     {
+      "detail": "",
+      "name": "Name your layers"
+     },
+     {
+      "detail": "",
+      "name": "Use auto layout everywhere"
+     },
+     {
+      "detail": "",
+      "name": "Set up Code Connect"
+     },
+     {
+      "detail": "",
+      "name": "Create a rule file"
+     },
+     {
+      "detail": "",
+      "name": "Check the AI's work every week"
+     }
+    ],
+    "sub": "Skill 5. Tick these off for each file.",
+    "tip": "Code Connect is a Figma feature that links the components in your design file to the real ones in code.",
+    "title": "Get your design system ready for AI",
+    "type": "checklist"
+   },
+   {
+    "items": [
+     {
+      "detail": "",
+      "name": "Pixel"
+     },
+     {
+      "detail": "",
+      "name": "Screen"
+     },
+     {
+      "detail": "",
+      "name": "Flow"
+     },
+     {
+      "detail": "",
+      "name": "Product"
+     },
+     {
+      "detail": "",
+      "name": "Business"
+     }
+    ],
+    "sub": "Skill 6. Every level sits inside a bigger one.",
+    "tip": "Try naming the level you're working at before you give feedback. A business problem rarely has a pixel answer.",
+    "title": "Zoom out from the pixel",
+    "type": "rings"
+   },
+   {
+    "items": [
+     {
+      "detail": "Which three numbers should this feature move?",
+      "name": "Ask your PM"
+     },
+     {
+      "detail": "",
+      "name": "Sit in on a business review"
+     },
+     {
+      "detail": "",
+      "name": "Read the quarterly results"
+     }
+    ],
+    "sub": "Three ways to reach the outer circles.",
+    "tip": "",
+    "title": "Learn the business",
+    "type": "checklist"
+   },
+   {
+    "items": [
+     {
+      "detail": "And what are they trying to get done?",
+      "name": "Who is this for?"
+     },
+     {
+      "detail": "Name the numbers.",
+      "name": "What moves if it works?"
+     },
+     {
+      "detail": "Look one step away.",
+      "name": "What could this break?"
+     }
+    ],
+    "start": 1,
+    "sub": "",
+    "tip": "",
+    "title": "Three questions to ask every time",
+    "type": "steps"
+   },
+   {
+    "items": [
+     {
+      "detail": "",
+      "name": "Lead with the outcome"
+     },
+     {
+      "detail": "",
+      "name": "Show how you got there"
+     },
+     {
+      "detail": "",
+      "name": "Add a link for everything"
+     }
+    ],
+    "start": 1,
+    "sub": "Skill 7. The person reading your portfolio is asking, \"Can this person solve my problem?\"",
+    "tip": "",
+    "title": "Pitch your work",
+    "type": "steps"
+   }
+  ],
+  "cards": [
+   {
+    "a": "Know what to change, finish, go beyond the screen, trained taste, AI design systems, high-level thinking and pitching.",
+    "q": "What are the seven career skills for 2027?"
+   },
+   {
+    "a": "Considering all the scenarios, not only the perfect one.",
+    "q": "What does obsessing over finish mean?"
+   },
+   {
+    "a": "Why it works, where it came from and when it would be the wrong choice.",
+    "q": "What can trained taste explain that basic taste can't?"
+   },
+   {
+    "a": "Questions.",
+    "q": "What should you start with instead of inspiration?"
+   },
+   {
+    "a": "Pixel, screen, flow, product, business.",
+    "q": "Name the five levels, from the smallest to the largest."
+   },
+   {
+    "a": "Which three numbers it should move.",
+    "q": "What should you ask your PM about a feature?"
+   },
+   {
+    "a": "Who is it for and what are they trying to do, what numbers move if it works, and what could it break one step away?",
+    "q": "Which three questions do you ask about any design?"
+   },
+   {
+    "a": "\"Can this person solve my problem?\" So lead with the outcome.",
+    "q": "What is a portfolio reader really asking?"
+   }
+  ],
+  "created": 1798303800000,
+  "hook": "AI can make the screens, so your judgement is what counts.",
+  "pages": [],
+  "questions": [
+   "Which of these skills should I work on first?",
+   "Rewrite my portfolio intro to lead with the outcome",
+   "How do these skills connect to my other notes?"
+  ],
+  "source": "https://youtu.be/eCKihdfJtlg",
+  "tab": "Career",
+  "tags": [
+   "design",
+   "career",
+   "ai"
+  ],
+  "title": "2027 UI/UX career survival skills",
+  "tone": "pink",
+  "unread": false
+ },
+ {
+  "id": "apps-ai-world",
+  "art": "code",
+  "blocks": [
+   {
+    "items": [
+     {
+      "detail": "Vibe code the idea to check that it really works.",
+      "name": "Make it work"
+     },
+     {
+      "detail": "That person is you. This is your first design pass.",
+      "name": "Simplify for one person"
+     }
+    ],
+    "start": 1,
+    "sub": "Don't invest until you know it works.",
+    "tip": "",
+    "title": "Prove the idea",
+    "type": "steps"
+   },
+   {
+    "items": [
+     {
+      "detail": "Pick a real app you admire. It shows you what done looks like.",
+      "name": "Borrow a design language"
+     },
+     {
+      "detail": "Write the rule book for your app.",
+      "name": "Lock the basics into a system"
+     },
+     {
+      "detail": "Don't leave the name to AI.",
+      "name": "Name it yourself"
+     },
+     {
+      "detail": "Start with the moments when something goes wrong.",
+      "name": "Design the screens nobody designs"
+     }
+    ],
+    "start": 3,
+    "sub": "Decide what good looks like before you design more screens.",
+    "tip": "",
+    "title": "Set the rules",
+    "type": "steps"
+   },
+   {
+    "bad": "Something went wrong. Please try again.",
+    "good": "Your photo didn't upload because you're offline. It's saved here, so tap Send again when you're back.",
+    "items": [
+     {
+      "detail": "In plain words.",
+      "name": "What went wrong"
+     },
+     {
+      "detail": "The real cause, if you know it.",
+      "name": "Why"
+     },
+     {
+      "detail": "One clear next step.",
+      "name": "What to do"
+     }
+    ],
+    "sub": "Step 6 in practice.",
+    "title": "What an error screen should say",
+    "type": "formula"
+   },
+   {
+    "items": [
+     {
+      "detail": "The words are what you hand to AI.",
+      "name": "Make a moodboard, then put the vibe into words"
+     },
+     {
+      "detail": "Then combine your favourites.",
+      "name": "Explore directions"
+     },
+     {
+      "detail": "Use Paper Shaders.",
+      "name": "Build your background"
+     },
+     {
+      "detail": "Compare with the one you borrowed from.",
+      "name": "Looks off? Go back to the real app"
+     },
+     {
+      "detail": "Then let them grow.",
+      "name": "Use two fonts"
+     }
+    ],
+    "start": 7,
+    "sub": "A moodboard is for AI now too, so it has to work in words as well as pictures.",
+    "tip": "Paper Shaders is a library of ready-made animated backgrounds from the makers of the Paper design tool.",
+    "title": "Find your taste",
+    "type": "steps"
+   },
+   {
+    "items": [
+     {
+      "detail": "Haptics help, if you use them sparingly.",
+      "name": "Make it feel premium"
+     },
+     {
+      "detail": "No loose ends.",
+      "name": "Make it feel safe and finished"
+     },
+     {
+      "detail": "It's the first thing people see.",
+      "name": "Brand it with an app icon"
+     }
+    ],
+    "start": 12,
+    "sub": "",
+    "tip": "",
+    "title": "Finish it well",
+    "type": "steps"
+   },
+   {
+    "text": "If every button buzzes, none of it means anything.",
+    "tone": "yellow",
+    "type": "quote"
+   },
+   {
+    "items": [
+     {
+      "detail": "If everything buzzes, nothing stands out.",
+      "name": "Only the moments that matter buzz"
+     },
+     {
+      "detail": "One action, one buzz.",
+      "name": "Never two at once"
+     }
+    ],
+    "sub": "",
+    "title": "Haptics check",
+    "type": "checklist"
+   },
+   {
+    "text": "This note says to use two fonts and let them grow. Your premium note says one font family.",
+    "tip": "Both can work. Use one family for everything people read, and bring in the second only for big titles.",
+    "title": "One font or two?",
+    "type": "text"
+   }
+  ],
+  "cards": [
+   {
+    "a": "Making it work. Vibe code the idea and check it really works.",
+    "q": "What comes before any design work?"
+   },
+   {
+    "a": "One person: you.",
+    "q": "Who do you simplify the app for first?"
+   },
+   {
+    "a": "It shows you what done looks like.",
+    "q": "Why borrow a design language from a real app?"
+   },
+   {
+    "a": "What went wrong, why, and what to do.",
+    "q": "What three things should an error screen say?"
+   },
+   {
+    "a": "Because the moodboard is for AI now too.",
+    "q": "Why put a moodboard's vibe into words?"
+   },
+   {
+    "a": "Go back to the real app you borrowed from.",
+    "q": "What do you do when a screen looks off?"
+   },
+   {
+    "a": "If every button buzzes, none of it means anything. Never two at once.",
+    "q": "What are the two haptics rules?"
+   },
+   {
+    "a": "Brand it with an app icon.",
+    "q": "What is the last of the 14 steps?"
+   }
+  ],
+  "created": 1798303500000,
+  "hook": "Prove the idea first, then give it taste.",
+  "pages": [],
+  "questions": [
+   "Which step am I on if my app works but looks plain?",
+   "Write a moodboard in words for a calm finance app",
+   "Combine this with my premium note into one plan"
+  ],
+  "source": "https://youtu.be/VlMj58MTz0Q",
+  "tab": "Making apps",
+  "tags": [
+   "design",
+   "apps",
+   "ai"
+  ],
+  "title": "Making apps in an AI world",
+  "tone": "sky",
+  "unread": false
+ },
+ {
+  "id": "vibe-premium",
+  "art": "loud",
+  "blocks": [
+   {
+    "label": "is all you get. People feel \"premium\" or \"cheap\" before they read a word, so the first screen has to look right at a glance.",
+    "tip": "The figure comes from a 2006 study by Gitte Lindgaard and colleagues on how quickly people judge a web page's looks.",
+    "tone": "yellow",
+    "type": "stat",
+    "value": "50 ms"
+   },
+   {
+    "items": [
+     {
+      "art": "quiet",
+      "line": "Opened to get something done.",
+      "name": "Quiet",
+      "points": [
+       "Neutral background, one accent colour",
+       "Type does all the work, no decoration",
+       "Big numbers, small labels",
+       "A lot of empty space"
+      ],
+      "tags": [
+       "Productivity",
+       "Planners",
+       "Finance",
+       "Travel",
+       "Tools"
+      ],
+      "tip": "Things and Linear feel like this.",
+      "tone": "sand"
+     },
+     {
+      "art": "character",
+      "line": "Needs you to come back every single day.",
+      "name": "Character",
+      "points": [
+       "Start from the Quiet rules",
+       "Show real emotions",
+       "Rounded shapes and colours you own",
+       "Celebrate wins in a big way"
+      ],
+      "tags": [
+       "Wellness",
+       "Habits",
+       "Learning",
+       "Companions",
+       "Kids"
+      ],
+      "tip": "Duolingo is the classic example.",
+      "tone": "sky"
+     },
+     {
+      "art": "night",
+      "line": "You don't really use it. You sit inside it.",
+      "name": "Atmosphere",
+      "points": [
+       "Full-screen imagery or 3D",
+       "Dark or soft colour, slow motion",
+       "Very little text",
+       "Sound that is designed, not added",
+       "Find one object nobody else owns"
+      ],
+      "tags": [
+       "Sleep",
+       "Meditation",
+       "Focus",
+       "Mood"
+      ],
+      "tip": "Calm built itself around a mountain lake.",
+      "tone": "night"
+     },
+     {
+      "art": "chart",
+      "line": "Don't just show data. Tell them what it means.",
+      "name": "Data",
+      "points": [
+       "Say the meaning first, then show the chart",
+       "For everything else, follow the premium rules below"
+      ],
+      "tags": [
+       "Fitness",
+       "Health",
+       "Sleep tracking",
+       "Money tracking"
+      ],
+      "tip": "\"You slept better than usual\" is useful. \"7h 12m\" on its own is homework.",
+      "tone": "yellow"
+     },
+     {
+      "art": "loud",
+      "line": "The user's taste is the product.",
+      "name": "Loud",
+      "points": [
+       "Huge, expressive type",
+       "Their content is the design",
+       "Copy with personality",
+       "Themes and effects to pick from"
+      ],
+      "tags": [
+       "Social",
+       "Events",
+       "Dating",
+       "Creators"
+      ],
+      "tip": "Partiful's event invites are a good reference.",
+      "tone": "orange"
+     }
+    ],
+    "sub": "Ask why someone opens the app. The answer decides how it should look.",
+    "title": "Pick your genre first",
+    "type": "cards"
+   },
+   {
+    "items": [
+     {
+      "detail": "Forces you to choose the one thing worth showing.",
+      "name": "Widget"
+     },
+     {
+      "detail": "The screen that brings people back.",
+      "name": "Notification"
+     },
+     {
+      "detail": "Comes last, once you know what matters.",
+      "name": "App"
+     }
+    ],
+    "sub": "Your most important screen is the notification, because people see it far more often than the app.",
+    "title": "Build it in this order",
+    "type": "steps"
+   },
+   {
+    "bad": "Don't forget to log your habits today!",
+    "good": "Six days in a row. Ten minutes before dinner makes it a week.",
+    "items": [
+     {
+      "detail": "About this person and this moment.",
+      "name": "Specific"
+     },
+     {
+      "detail": "Arrives when they can act on it.",
+      "name": "Well timed"
+     },
+     {
+      "detail": "Sounds like a person wrote it.",
+      "name": "Human"
+     }
+    ],
+    "sub": "",
+    "title": "Write a notification worth opening",
+    "type": "formula"
+   },
+   {
+    "items": [
+     {
+      "detail": "If a screen does two things, make it two screens.",
+      "name": "One job per screen"
+     },
+     {
+      "detail": "One font family, one icon set, one spacing scale.",
+      "name": "One system"
+     },
+     {
+      "detail": "Things arrive and come to rest. Nothing keeps wiggling.",
+      "name": "Motion that settles"
+     },
+     {
+      "detail": "Read it aloud. If you wouldn't say it, rewrite it.",
+      "name": "Copy like a person"
+     },
+     {
+      "detail": "Empty, loading, error, first use and success.",
+      "name": "Design the moments AI skips"
+     }
+    ],
+    "sub": "The same five rules hold in every genre. Tick them off for each project.",
+    "title": "The premium check",
+    "type": "checklist"
+   }
+  ],
+  "cards": [
+   {
+    "a": "About 50 milliseconds, before anyone reads a word.",
+    "q": "How long does a first impression take?"
+   },
+   {
+    "a": "Quiet, Character, Atmosphere, Data and Loud.",
+    "q": "What are the five app genres?"
+   },
+   {
+    "a": "Quiet, with one accent colour on a neutral background.",
+    "q": "Someone opens your app to get something done. Which genre, and how many accent colours?"
+   },
+   {
+    "a": "Real emotions, rounded shapes, colours you own and big celebrations.",
+    "q": "What does Character add on top of the Quiet rules?"
+   },
+   {
+    "a": "Atmosphere, with very little text.",
+    "q": "Which genre suits a sleep sounds app, and how much text should it have?"
+   },
+   {
+    "a": "Don't just show the data. Tell people what it means.",
+    "q": "What is the standout rule for Data apps?"
+   },
+   {
+    "a": "The user's own content, with huge expressive type and themes to pick.",
+    "q": "In a Loud app, what is the design made of?"
+   },
+   {
+    "a": "Widget, then notification, then app.",
+    "q": "In what order should you build?"
+   },
+   {
+    "a": "It is specific, well timed and human.",
+    "q": "What three things make a good notification?"
+   },
+   {
+    "a": "One font family, one icon set and one spacing scale.",
+    "q": "What does \"one system\" mean?"
+   }
+  ],
+  "created": 1798300921000,
+  "hook": "Decide what kind of app it is, then follow that genre's rules.",
+  "pages": [],
+  "questions": [
+   "Which genre fits a notes app like this one?",
+   "Write three notifications for a budgeting app",
+   "How would a Data app look if it borrowed from Quiet?"
+  ],
+  "source": "https://youtu.be/w7k7Z-6Cg44",
+  "summary": "Pick the genre your app belongs to, follow that genre's rules, and treat the notification as your most important screen.",
+  "tab": "Premium look",
+  "tags": [
+   "design",
+   "apps"
+  ],
+  "title": "How to make vibe coded designs feel premium",
+  "tone": "lilac",
+  "unread": false
+ }
+]
