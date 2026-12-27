@@ -205,7 +205,16 @@
   ],
   "created": 1798365527120,
   "hook": "Outcomes matter more than output. Tie your design work to a goal that leaders care about.",
-  "pages": [],
+  "pages": [
+   {
+    "img": "business-acumen-1.jpg",
+    "text": "## Business acumen\nThe Business of [?Define?]\n1. Define\n2. Align\n3. Deliver\n4. Articulate\nAll four → **Business outcome** (PM <> Executive, **Leaders**)\nDiagram: three overlapping circles. Viable (PM), Feasible (Code), Desirable (UX).\nViable?\n> This is about outcomes over output\nIdea ★: Think something else for Dev Mode? Some plugin"
+   },
+   {
+    "img": "business-acumen-3.jpg",
+    "text": "Diagram: a ladder. From the bottom: User outcome → Product outcome → Business outcome.\n- Business outcome (KPI): Profit, Revenue, ROI, Market share\n- Product outcome (OKR): Churn/Retention, Conversion, NPS"
+   }
+  ],
   "questions": [
    "Help me ladder up my latest design project",
    "Turn a product goal into an OKR with KPIs",
@@ -416,7 +425,12 @@
   ],
   "created": 1798365281616,
   "hook": "A strong portfolio needs a pitch, problem solving, presentation and polish.",
-  "pages": [],
+  "pages": [
+   {
+    "img": "portfolio-26-1.jpg",
+    "text": "## Portfolio '26\n# 4 P's\n## Pitch\n- Who you are\n- Why it matters\n- \"About me\" → reflect **your true personality**\n## Problem solving\n- Not just about solving the problem, it is also about **identifying one**\n- How you identify users' needs, their problems, analyse and devise a solution with real impact\n## Presentation\n- Animations, user flows, graphs, high fidelity screens\n## Polish\n- Concept → production ready execution"
+   }
+  ],
   "questions": [
    "Write a short \"About me\" that sounds natural",
    "Turn a project into the four-step story",
@@ -770,7 +784,24 @@
   ],
   "created": 1798303800000,
   "hook": "AI can make the screens, so your judgement is what counts.",
-  "pages": [],
+  "pages": [
+   {
+    "img": "uiux-career-2027-1.jpg",
+    "text": "## 2027 UI/UX career survival skills\n1. **Know what to change**\n2. **Obsessing over finish**\n(considering all the scenarios)\n3. **Beyond the screen / stack skills**\n- Logo → Logo animation\n- App → Launch video\n- Feature → Announcement"
+   },
+   {
+    "img": "uiux-career-2027-2.jpg",
+    "text": "4. **Trained taste** (Mere-exposure effect)\n- Basic taste: \"It looks nice\"\n- Trained taste: \"Why it works\", \"Where it came from\", \"When it would be wrong to choose\"\n> Start with the questions, not inspiration.\nThen put it under 3 categories:\n1. People & studies (I wanna keep up with)\n2. Tools\n3. Nothing to do with designs (examples beyond the screens)\n5. **AI design systems**\n- Variables for everything\n- Name your layers\n- Auto layout everywhere\n- Describe every component ★\n- Set up Code Connect"
+   },
+   {
+    "img": "uiux-career-2027-3.jpg",
+    "text": "- Create a rule file\n- Check the AI's work weekly\n6. **High level design thinking**\nDiagram: five circles, one inside another. From the centre out: Pixel, Screen, Flow, Product, Business.\n- Ask your PM: which 3 numbers should this feature move?\n- Sit in on a business review\n- Read the quarterly results"
+   },
+   {
+    "img": "uiux-career-2027-4.jpg",
+    "text": "- Who is this for, and what are they trying to get done?\n- What numbers move if this works?\n- What could this break, one step away?\n7. **Pitching your work**\n> \"Can this person solve my problem?\"\nPortfolio:\n- Lead with the outcome\n- Then show how you got it\n- Add link for all"
+   }
+  ],
   "questions": [
    "Which of these skills should I work on first?",
    "Rewrite my portfolio intro to lead with the outcome",
@@ -1015,7 +1046,16 @@
   ],
   "created": 1798303500000,
   "hook": "Prove the idea first, then give it taste.",
-  "pages": [],
+  "pages": [
+   {
+    "img": "apps-ai-world-1.jpg",
+    "text": "## Making apps in AI world (24/12)\n1. **Make it work**\n(idea actually works before investing: vibe coding the idea)\n2. **Simplify for one person** (me)\n(first design pass)\n3. **Borrow a design language from a real app**\n(what done looks like)\n4. **Lock the basics into a system**\n(rule book for the app)\n5. **Name it yourself**\n6. **Designing the screens that nobody designs**\n(what went wrong, why, what to do)"
+   },
+   {
+    "img": "apps-ai-world-2.jpg",
+    "text": "7. **Make a moodboard, then put the vibe into words** (TASTE)\n(Since now moodboard is for AI as well)\n8. **Explore directions, then combine your favorites**\n9. Build your background with paper shaders\n10. When it looks off, go back to real app\n11. Use two fonts, and let them grow\n12. **Make it feel \"Premium\"**\nHaptics\n- Rule 1: if every button buzzes, none of it means anything\n- Rule 2: Never two at once\n13. Make it feel safe and finished\n14. Brand it with app icon"
+   }
+  ],
   "questions": [
    "Which step am I on if my app works but looks plain?",
    "Write a moodboard in words for a calm finance app",
@@ -1318,7 +1358,20 @@
   ],
   "created": 1798300921000,
   "hook": "Decide what kind of app it is, then follow that genre's rules.",
-  "pages": [],
+  "pages": [
+   {
+    "img": "vibe-premium-1.jpg",
+    "text": "## First impression\nFirst impression → **50 ms**\n## Quiet\nApps that you open to **get something done**\n- A **neutral** bg\n- **One accent** color\n- The **type** does all the work (no decorations)\n- **Big numbers**, small labels\n- A lot of **space**\nFor: Productivity, Planners, Finance, Travel, Tools\n## Character\nApps that need you to **come back every single day**\nRules: [?Same?] as Quiet\n- Real emotions\n- Rounded shapes\n- Owned colours\n- Big celebrations\nFor: Wellness, Habits, Learnings, Companions, Kids"
+   },
+   {
+    "img": "vibe-premium-2.jpg",
+    "text": "## Atmosphere\nApp you don't really use\n- Full-screen imagery or 3D\n- Dark or soft colour\n- Slow motion\n- Very little text\n- Sound, by design\n> \"[?Found?] one object that nobody owns\"\nFor: Sleep, Meditation, Focus, Mood\n## Data\nStandout: Don't just show data, tell them what it means.\nGeneric rules\nFor: Fitness, Health, Sleep tracking, [?Money tracking?]\n## Loud\nApp where the user's taste is the product\n- Huge, expressive type\n- Your content is the design\n- Copy with personality\n- Themes and effects to pick\nFor: Social, Events, Dating, Creators"
+   },
+   {
+    "img": "vibe-premium-3.jpg",
+    "text": "## Build order\nYour most important screen is notification\n1. Widget\n2. Notification\n3. App\n## Premium rules for every genre\n**Premium job** in all genres is SAME:\n1. One job per screen\n2. One system (one font family, one icon set, one spacing scale)\n3. Motion that settles\n4. Copy like a person\n5. Design the moment that AI skips\n## Notification format\nSpecific + Well timed + Human"
+   }
+  ],
   "questions": [
    "Which genre fits a notes app like this one?",
    "Write three notifications for a budgeting app",
