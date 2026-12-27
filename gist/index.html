@@ -24,7 +24,11 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;backgr
 .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sb{justify-content:space-between}
 .s{font-size:15px;color:var(--soft)}[hidden]{display:none!important}mark{background:var(--hit);color:inherit;border-radius:3px}svg{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.look{flex:none;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 17px 0 14px;border-radius:23px;background:#ffffff1f;color:#fff;text-decoration:none;font-size:16px;transition:background .2s}.look:hover{background:#ffffff33}.bar1 .look{border-radius:10px}html{overflow-x:clip}.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.look:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.look{flex:none;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 17px 0 14px;border-radius:23px;background:#ffffff1f;color:#fff;text-decoration:none;font-size:16px;transition:background .2s}.look:hover{background:#ffffff33}.bar1 .look{border-radius:10px}
+/* search rests as a round icon and opens when tapped */
+#top .one #find:not(.wide):not(:focus-within) svg{left:15px}
+#top .one #find{max-width:46px;transition:max-width .3s cubic-bezier(.2,.8,.2,1)}#top .one #find.wide,#top .one #find:focus-within{max-width:420px}#top .one #find:not(.wide):not(:focus-within) #q{padding:0;color:transparent;cursor:pointer;background:#ffffff1f}#top .one #find:not(.wide):not(:focus-within) #q::placeholder{color:transparent}#top .one #find:not(.wide):not(:focus-within) #q:hover{background:#ffffff33}#top .one{gap:8px}#top .one #find.wide{margin-left:10px}@media(min-width:700px){#top .one #find.wide{margin-left:auto}}
+html{overflow-x:clip}#hits{margin-top:0!important}#hits .hit:first-child{border-top:0;padding-top:4px}.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.look:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @view-transition{navigation:auto}
 </style></head><body>
 <style>
@@ -230,7 +234,7 @@ let finding=false;
 $('q').addEventListener('focus',()=>{if(finding||!notes)return;finding=true;drawQuick()});
 document.addEventListener('pointerdown',e=>{if(finding&&!e.target.closest('#top')){finding=false;if(notes&&!q)drawQuick()}});
 $('top').addEventListener('keydown',e=>{if(e.key==='Escape'&&finding&&!q){finding=false;$('q').blur();drawQuick()}});
-function drawQuick(){const l=notes.length>1&&(finding||q)?quick():[];$('qk').hidden=!l.length;$('qk').innerHTML=l.map(w=>`<button data-q="${esc(w)}" aria-pressed="${q.trim().toLowerCase()===w}">${esc(w[0].toUpperCase()+w.slice(1))}</button>`).join('')}
+function drawQuick(){$('find').classList.toggle('wide',finding||!!q);const l=notes.length>1&&(finding||q)?quick():[];$('qk').hidden=!l.length;$('qk').innerHTML=l.map(w=>`<button data-q="${esc(w)}" aria-pressed="${q.trim().toLowerCase()===w}">${esc(w[0].toUpperCase()+w.slice(1))}</button>`).join('')}
 $('qk').onclick=e=>{const w=e.target.closest('button')?.dataset.q;if(!w)return;$('q').value=q=q.trim().toLowerCase()===w?'':w;ctl?.abort();draw();$('qk').querySelector(`[data-q="${CSS.escape(w)}"]`)?.focus({preventScroll:true})};
 function drawHome(){drawQuick();const ws=words();$('clr').hidden=!q;
  if(!notes.length){V.innerHTML='<div class="w"><div class="sheet empty"><h2>Start with one page</h2><p>Take a photo of any page in your notebook. Sideways or messy is fine. It becomes a folder of clear notes, with the photo kept inside.</p><button class="k" data-do="add">Add photos</button></div></div>';return}
