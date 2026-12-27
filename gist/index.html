@@ -6,8 +6,11 @@
 <meta name="description" content="Clear notes made from handwritten pages.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2c5247">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fonts/rubik-400.woff2" crossorigin>
 <style>
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(fonts/rubik-400.woff2)}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(fonts/rubik-500.woff2)}
+
 /* One colour per note, one section open at a time. Weight 500 is for titles only. */
 :root{color-scheme:light dark;--desk:light-dark(#2c5247,#152a24);--od:#fff;--paper:light-dark(#fff,#1e1f1d);--ink:light-dark(#1d1c1a,#f1eee8);--soft:light-dark(#5f5b54,#b5b0a6);--line:light-dark(#e4e0d8,#393a36);--go:light-dark(#24584a,#9fd3bf);--ongo:light-dark(#fff,#12231e);--hit:light-dark(#fbe7a8,#5d4a10);--bg:var(--paper);--fill:light-dark(#f3f1ec,#2a2b28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,12 +27,8 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;backgr
 .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sb{justify-content:space-between}
 .s{font-size:15px;color:var(--soft)}[hidden]{display:none!important}mark{background:var(--hit);color:inherit;border-radius:3px}svg{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.look{flex:none;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 17px 0 14px;border-radius:23px;background:#ffffff1f;color:#fff;text-decoration:none;font-size:16px;transition:background .2s}.look:hover{background:#ffffff33}
-/* search rests as a round icon and opens when tapped */
-#top .one #find:not(.wide):not(:focus-within) svg{left:15px}
-#top .one #find{max-width:46px;transition:max-width .3s cubic-bezier(.2,.8,.2,1)}#top .one #find.wide,#top .one #find:focus-within{max-width:420px}#top .one #find:not(.wide):not(:focus-within) #q{padding:0;color:transparent;cursor:pointer;background:#ffffff1f}#top .one #find:not(.wide):not(:focus-within) #q::placeholder{color:transparent}#top .one #find:not(.wide):not(:focus-within) #q:hover{background:#ffffff33}#top .one{gap:8px}#top .one #find.wide{margin-left:10px}@media(min-width:700px){#top .one #find.wide{margin-left:auto}}
-html{overflow-x:clip}#hits{margin-top:0!important}#hits .hit:first-child{border-top:0;padding-top:4px}.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.look:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@view-transition{navigation:auto}
+.look{background:#ffffff1f;color:#fff}.look:hover{background:#ffffff33}:root{--fab:22px!important}html{overflow-x:clip}#hits{margin-top:0!important}#hits .hit:first-child{border-top:0;padding-top:4px}.look{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:112px;height:46px;border-radius:23px;text-decoration:none;font-size:16px;line-height:1;transition:background .2s}.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.look:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
 </style></head><body>
 <style>
 #top{padding:26px 0 22px;color:var(--od)}#top h1{font-size:34px}#top button{background:none;color:var(--od)}#top #add{background:#fff;color:#1d1c1a}#top :focus-visible{outline-color:#fff}
@@ -139,6 +138,27 @@ fieldset{border:0;padding:0;margin:0 0 16px}.opt{display:flex;gap:12px;align-ite
 #qk{margin-top:12px}#q:placeholder-shown{padding-right:14px}.one #q:focus-visible{outline-width:2px;outline-offset:0}
 /* the top bar keeps the same place, height and button shape on every screen */
 html{scrollbar-gutter:stable}#top,.bar1{padding-top:22px;padding-bottom:20px}.one,.bar1{min-height:88px;box-sizing:border-box}.one{min-height:46px}.bar1{flex-wrap:nowrap}.bar1 .bk{height:46px}.bar1 .ib,.bar1 .em summary{border-radius:50%}
+/* two named areas */
+.duo{display:grid;gap:30px}.hh{font-size:17px;font-weight:400;color:var(--od);margin:0 0 12px}.ls{margin-top:0;padding-top:4px}.ls li:first-child{border-top:0}
+@media(min-width:760px){.duo{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px}}#V{padding-bottom:130px}
+/* the round button and its chat */
+:root{--fab:84px}.fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:var(--fab);z-index:30;width:54px;height:54px;padding:0;border-radius:50%;display:grid;place-items:center;background:#fdf9ef;color:#24584a;box-shadow:0 8px 22px -6px #000a;transition:scale .2s}.fab:hover{scale:1.05}.fab:active{scale:.96}.fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.fab .cx,.fab[aria-expanded=true] svg{display:none}.fab[aria-expanded=true] .cx{display:block}.fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bot{color-scheme:light;--ink:#28261f;--soft:#625d52;--go:#24584a;--ongo:#fff;--fill:#e9e2d2;position:fixed;right:20px;bottom:calc(var(--fab) + 68px);z-index:30;width:min(360px,calc(100vw - 40px));max-height:calc(100dvh - var(--fab) - 90px);overflow:auto;background:#fdf9ef;color:var(--ink);border-radius:20px;box-shadow:0 24px 60px -14px #000c;transform-origin:bottom right;animation:pop .22s cubic-bezier(.2,.9,.3,1)}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+.bh{padding:18px 20px 14px;border-bottom:1px solid #e6dfce}.bh h2{font-size:18px}.bh p{font-size:15px;color:var(--soft)}#bot #deck{padding:18px 16px 16px}#bot .deck{min-height:0;gap:10px;align-items:flex-start}#bot .deck>.s{display:none}#bot .deck>p.s{display:block;font-size:15px;padding:0 4px}
+#bot .qq,#bot .aa{max-width:88%;padding:12px 16px;border-radius:18px;font-size:17px;line-height:1.4;animation:pop .22s}#bot .qq{background:#ece5d5;border-bottom-left-radius:5px}#bot .aa{background:#dcebe3;color:#1f3a31;border-bottom-left-radius:5px}#bot .deck .r{align-self:flex-end;justify-content:flex-end;gap:8px;margin-top:8px}#bot .deck button{border-radius:22px;font-size:16px;padding:0 18px}
+/* ONE top bar, the same in both looks and on every screen: same frame, same line, round 46px buttons */
+html{scrollbar-gutter:stable;overflow-x:clip}
+:root{--edge:max(16px,calc((100% - 960px)/2))}
+#top,.bar1{padding:22px var(--edge) 20px;margin:0;max-width:none;width:auto}
+#top>.w{padding:0;margin:0;max-width:none}
+.one,.bar,.bar1{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
+.one,.bar{min-height:46px}.bar1{min-height:88px;box-sizing:border-box}
+#top h1{flex:none;font-size:24px!important;font-weight:400!important;line-height:46px;letter-spacing:-.01em;margin-right:auto}
+.bar1 .bk,.bar1 .bk:hover,.bar1 .bk:active{display:inline-flex;align-items:center;gap:10px;height:46px;min-height:0;padding:0;background:none;box-shadow:none;border-radius:8px;font-size:17px;line-height:1;margin-right:auto}.bk svg{width:18px;height:auto;flex:none;rotate:none}
+#V .w{max-width:none;padding-left:var(--edge);padding-right:var(--edge)}#V .w:has(>.open){max-width:786px;margin:auto;padding-left:16px;padding-right:16px}
+.bar1 .r{gap:8px;flex-wrap:nowrap}.ib,.em summary{border-radius:50%!important}
+/* search rests as a round icon and opens when tapped */
+#top .one #find{flex:1;margin:0 0 0 auto;max-width:46px;transition:max-width .3s cubic-bezier(.2,.8,.2,1)}#top .one #find.wide,#top .one #find:focus-within{max-width:420px}#top .one #find:not(.wide):not(:focus-within) #q{padding:0;color:transparent;cursor:pointer;background:#ffffff1f}#top .one #find:not(.wide):not(:focus-within) #q::placeholder{color:transparent}#top .one #find:not(.wide):not(:focus-within) #q:hover{background:#ffffff33}#top .one #find:not(.wide):not(:focus-within) svg{left:15px}#qk{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
 </style>
 <main id="V"><div class="w"><div class="wait" aria-label="Opening your notes"></div></div></main>
 <dialog id="tray"><h2 id="trayT"></h2><div id="thumbs"></div><fieldset id="how"><label class="opt"><input type="radio" name="how" id="howOne" checked>These pages belong together</label><label class="opt"><input type="radio" name="how" id="howEach">Each photo is its own note</label></fieldset><div id="srcBox"><label class="f" for="tU" style="margin-top:0">Where is it from? Paste a video or page link (optional)</label><input id="tU" type="url" inputmode="url" placeholder="https://" style="margin-bottom:20px"></div><div class="r"><button class="k" id="go">Make my notes</button><button id="no" class="bare">Cancel</button></div></dialog>
@@ -236,7 +256,7 @@ let finding=false;
 $('q').addEventListener('focus',()=>{if(finding||!notes)return;finding=true;drawQuick()});
 document.addEventListener('pointerdown',e=>{if(finding&&!e.target.closest('#top')){finding=false;if(notes&&!q)drawQuick()}});
 $('top').addEventListener('keydown',e=>{if(e.key==='Escape'&&finding&&!q){finding=false;$('q').blur();drawQuick()}});
-function drawQuick(){$('find').classList.toggle('wide',finding||!!q);const l=notes.length>1&&(finding||q)?quick():[];$('qk').hidden=!l.length;$('qk').innerHTML=l.map(w=>`<button data-q="${esc(w)}" aria-pressed="${q.trim().toLowerCase()===w}">${esc(w[0].toUpperCase()+w.slice(1))}</button>`).join('')}
+function drawQuick(){const l=notes.length>1&&(finding||q)?quick():[];$('qk').hidden=!l.length;$('find').classList.toggle('wide',finding||!!q);$('qk').innerHTML=l.map(w=>`<button data-q="${esc(w)}" aria-pressed="${q.trim().toLowerCase()===w}">${esc(w[0].toUpperCase()+w.slice(1))}</button>`).join('')}
 $('qk').onclick=e=>{const w=e.target.closest('button')?.dataset.q;if(!w)return;$('q').value=q=q.trim().toLowerCase()===w?'':w;ctl?.abort();draw();$('qk').querySelector(`[data-q="${CSS.escape(w)}"]`)?.focus({preventScroll:true})};
 function drawHome(){drawQuick();const ws=words();$('clr').hidden=!q;
  if(!notes.length){V.innerHTML='<div class="w"><div class="sheet empty"><h2>Start with one page</h2><p>Take a photo of any page in your notebook. Sideways or messy is fine. It becomes a folder of clear notes, with the photo kept inside.</p><button class="k" data-do="add">Add photos</button></div></div>';return}
@@ -247,14 +267,20 @@ function drawHome(){drawQuick();const ws=words();$('clr').hidden=!q;
  const read=notes.filter(n=>state(n.id).at).sort((a,b)=>state(b.id).at-state(a.id).at)[0],top=read||notes[0];
  const rest=notes.filter(n=>tag?(n.tags||[]).includes(tag):n!==top).sort((a,b)=>(state(b.id).pin?1:0)-(state(a.id).pin?1:0)||b.created-a.created);
  const ds=notes.filter(n=>due(n).length),q1=ses&&get(ses.id)||ds[Math.floor(Date.now()/DAY)%(ds.length||1)];
- V.innerHTML=`<div class="w"><div class="now">${front(top,!!read)}${q1?`<div class="rc" id="deck">${deck(q1.id)}</div>`:''}</div>
- ${rest.length||tag?`<section class="ls"><h2>${tag||!top?'Notes':'Your other notes'}</h2>${many?`<div class="r chips">${['',...tags].map(t=>`<button data-tag="${esc(t)}" aria-pressed="${t===tag}">${esc(t?t==='ai'?'AI':t[0].toUpperCase()+t.slice(1):'All')}</button>`).join('')}</div>`:''}<ul>${rest.map(n=>`<li data-t="${tone(n.tone)}"><button data-open="${esc(n.id)}"><i></i><span>${esc(n.title)}</span>${chev}</button></li>`).join('')}</ul></section>`:''}
+ V.innerHTML=`<div class="w"><div class="duo"><section><h2 class="hh">${read?'Continue reading':'Start reading'}</h2><div>${front(top,!!read)}</div></section>
+ ${rest.length||tag?`<section><h2 class="hh">${tag||!top?'Notes':'Your other notes'}</h2><div class="ls">${many?`<div class="r chips">${['',...tags].map(t=>`<button data-tag="${esc(t)}" aria-pressed="${t===tag}">${esc(t?t==='ai'?'AI':t[0].toUpperCase()+t.slice(1):'All')}</button>`).join('')}</div>`:''}<ul>${rest.map(n=>`<li data-t="${tone(n.tone)}"><button data-open="${esc(n.id)}"><i></i><span>${esc(n.title)}</span>${chev}</button></li>`).join('')}</ul></div></section>`:''}</div>${q1?bot(q1.id):''}
  </div>`}
+/* quick recall waits behind a small round button and opens like a chat */
+let chat=false;
+const bot=id=>`<button class="fab" data-do="chat" aria-expanded="${chat}" aria-controls="bot" aria-label="Quick recall" title="Quick recall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 11.500a8 8 0 0 1-8.300 7.700c-1.100 0-2.200-.2-3.200-.6L4 20l1.400-4.100a7.300 7.300 0 0 1-1.200-4.400 8 8 0 0 1 8-7.700 8 8 0 0 1 8.300 7.700z"/><path d="M10 9.700a2.300 2.300 0 1 1 3.300 2c-.7.4-1 .8-1 1.500M12.300 15.700v.01"/></svg><svg class="cx" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><section id="bot" role="dialog" aria-label="Quick recall" ${chat?'':'hidden'}><div class="bh"><h2>Quick recall</h2><p>Questions from your notes</p></div><div id="deck" aria-live="polite">${deck(id)}</div></section>`;
+function talk(on,back){const b=$('bot');if(!b||chat===on)return;chat=on;b.hidden=!on;const f=V.querySelector('.fab');f.setAttribute('aria-expanded',on);if(on)b.querySelector('.k')?.focus({preventScroll:true});else if(back)f.focus()}
+document.addEventListener('pointerdown',e=>{if(chat&&!e.target.closest('#bot,.fab'))talk(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chat)talk(false,true)});
 /* the folder you were last reading, with that page sticking out of it */
 function front(n,read){const bs=n.blocks||[],i=Math.min(state(n.id).last||0,Math.max(0,bs.length-1)),b=bs[i],nm=b&&label(b);
  /* a line of text makes an empty-looking page, so the paper shows the note's first real picture or list instead */
  const rich=x=>x&&!['text','quote','stat'].includes(x.type),k=rich(b)?i:Math.max(0,bs.findIndex(rich)),pb=bs[k];
- return`<article class="fo feat" data-t="${tone(n.tone)}">${b?`<div class="peek" inert aria-hidden="true"><div class="ph">${esc(label(pb))}</div><div class="mini">${block(pb,k,n).replace(/ id="[^"]*"/g,'')}</div></div>`:''}<div class="tab">${esc(nick(n))}</div><div class="fb"><div class="lb">${read?'Carry on reading':'Newest note'}</div><h2><button data-open="${esc(n.id)}" ${b?`data-at="b${i}"`:''}>${esc(n.title)}</button></h2><p class="two">${b?`${read?`Section ${i+1} of ${bs.length}: `:'Starts with: '}${esc(nm)}`:esc(n.hook||(n.unread?'Photos saved, not read yet':''))}</p></div></article>`}
+ return`<article class="fo feat" data-t="${tone(n.tone)}">${b?`<div class="peek" inert aria-hidden="true"><div class="ph">${esc(label(pb))}</div><div class="mini">${block(pb,k,n).replace(/ id="[^"]*"/g,'')}</div></div>`:''}<div class="tab">${esc(nick(n))}</div><div class="fb"><h2><button data-open="${esc(n.id)}" data-sec0="${i}">${esc(n.title)}</button></h2><p class="two">${b?`${read?`Section ${i+1} of ${bs.length}: `:'Starts with: '}${esc(nm)}`:esc(n.hook||(n.unread?'Photos saved, not read yet':''))}</p></div></article>`}
 /* remember the place, quietly */
 async function mark(){const n=cur&&get(cur);if(!n||draft||tab!=='notes'||!n.blocks?.[sec])return;const x={...JSON.parse(JSON.stringify(state(n.id))),last:sec,at:Date.now()};st[n.id]=x;try{await db.doc('state/'+n.id).set(x)}catch{}}
 /* E: one line of text, editable in place while editing */
@@ -281,7 +307,7 @@ const divider=(i,name,body,ed)=>{const on=!!draft||sec===i;return`<section class
 function drawNote(n){const has=(n.blocks||[]).length,ps=n.pages||[],cs=n.cards||[];if(tab==='recall'&&!cs.length)tab='notes';
  const secs=has?n.blocks.map((b,i)=>divider(i,label(b),block(b,i,n),b.title===undefined||b.type==='stat'||b.type==='quote'?esc(label(b)):E('span',`blocks.${i}.title`,b.title))).join(''):'';
  const askB=sample&&has&&!draft?divider(n.blocks.length,'Ask this note',`<div class="r" style="flex-wrap:nowrap"><input id="nq" aria-label="Your question" placeholder="Type a question"><button class="k" data-askn>Ask</button></div><div class="ans md" aria-live="polite" hidden></div><div class="qs">${(n.questions||[]).map(x=>`<button data-sq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`):'';
- V.innerHTML=`<div class="w" data-t="${tone(n.tone)}"><nav class="bar1 r sb">${draft?'<span style="padding:9px 4px">Tap any line to change it</span>':`<button data-do="home" class="bk"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M18 8H2M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All notes</button><div class="r"><button data-do="pin" class="ib" aria-label="Pin to top" title="${state(n.id).pin?'Unpin':'Pin to top'}" aria-pressed="${!!state(n.id).pin}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M9 3.500h6l-.8 6.300 3.300 3.200v2.200h-11V13l3.300-3.200z"/><path d="M12 15.200V21"/></svg></button><a class="look" href="linen.html" data-look="linen" aria-label="Switch to the Linen look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/></svg>Linen</a></div>`}</nav>
+ V.innerHTML=`<nav class="bar1 r sb">${draft?'<span style="padding:9px 4px">Tap any line to change it</span>':`<button data-do="home" class="bk"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M18 8H2M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All notes</button><div class="r"><button data-do="pin" class="ib" aria-label="Pin to top" title="${state(n.id).pin?'Unpin':'Pin to top'}" aria-pressed="${!!state(n.id).pin}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl" d="M9 3.500h6l-.8 6.300 3.300 3.200v2.200h-11V13l3.300-3.200z"/><path d="M12 15.200V21"/></svg></button><a class="look" href="linen.html" data-look="linen" aria-label="Switch to the Linen look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/></svg>Linen</a></div>`}</nav><div class="w" data-t="${tone(n.tone)}">
  <div class="tab">${draft?E('span','tab',nick(n)):esc(nick(n))}</div><div class="open"><div class="hd">${E('h1','title',n.title)}${E('p','hook',n.hook||n.summary,'hook')}${draft?`<label class="f" for="sU">Link to the source, such as a video</label><input id="sU" type="url" inputmode="url" placeholder="https://" value="${esc(n.source)}">`:`<div class="nav" role="tablist">${[['notes','Notes'],...(cs.length?[['recall','Recall']]:[]),...(ps.length?[['pages',ps.some(p=>p.img)?'Photos':'Original']]:[])].map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${t}</button>`).join('')}${watch(n)}</div>`}</div>`+
  (draft||tab==='notes'?(has?`<div>${secs}${askB}</div>`:`<div class="sheet"><div class="empty"><h2>${n.unread?'The photos are saved':'Not turned into notes yet'}</h2><p>${n.unread?'Claude still has to read them.':'The text is typed up. Claude can now arrange it into clear notes.'}</p><button class="k" data-do="make">Make the notes</button></div><div class="md" style="margin-top:22px">${md(raw(n))}</div></div>`):
   tab==='recall'?`<div class="sheet" id="deck">${deck(n.id)}</div>`:
@@ -294,8 +320,8 @@ function fresh(){V.innerHTML=`<div class="w" style="padding-top:24px"><div class
 const walk=(o,p)=>{const k=p.split('.'),l=k.pop();return[k.reduce((a,b)=>a[b],o),l]};
 V.addEventListener('input',e=>{const t=e.target;if(!draft)return;if(t.id==='fT')draft.title=t.value;else if(t.id==='fX')draft.text=t.value;else if(t.id==='fU')draft.source=t.value;else if(t.id==='sU')draft.source=t.value;else if(t.dataset.p){const[o,k]=walk(draft,t.dataset.p);o[k]=t.textContent}});
 V.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='nq')askIn(e.target.closest('section'),e.target.value);if(e.target.dataset.p&&!/\.text$/.test(e.target.dataset.p)){e.preventDefault();e.target.blur()}});
-const jump=at=>$(at)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-function open(id,at,t){cur=id;sec=at?.[0]==='b'?parseInt(at.slice(1)):0;ses=null;tab=at?.[0]==='p'?'pages':t||'notes';if(location.hash!=='#n-'+id)location.hash='n-'+id;draw();scrollTo(0,0);if(at&&!/^b0?$/.test(at)&&at!=='b0')jump(at);mark()}
+const jump=at=>$(at)?.scrollIntoView({block:'start',behavior:'auto'});
+function open(id,at,t,s0){chat=false;cur=id;sec=at?.[0]==='b'?parseInt(at.slice(1)):+s0||0;ses=null;tab=at?.[0]==='p'?'pages':t||'notes';if(location.hash!=='#n-'+id)location.hash='n-'+id;draw();scrollTo(0,0);if(at&&!/^b0?$/.test(at)&&at!=='b0')jump(at);mark()}
 function home(){if(!busy)say('');cur=null;ses=null;if(location.hash)location.hash='';draw();scrollTo(0,0)}
 addEventListener('hashchange',()=>{const id=location.hash.startsWith('#n-')?location.hash.slice(3):null;if(id!==cur&&!draft){cur=id;tab='notes';sec=0;ses=null;draw();scrollTo(0,0)}});
 
@@ -397,6 +423,7 @@ async function act(w,b){const n=get(cur);
  if(w==='untick'){keep(cur,s=>{s.ticks={}});V.querySelectorAll('[data-tick]').forEach(i=>i.checked=false)}
  if(w==='copy'){try{await navigator.clipboard.writeText(asText(n));b.textContent='Copied';setTimeout(()=>b.textContent='Copy text',1600)}catch{say('Copying was blocked. Select the text and copy it by hand.',1)}}
  if(w==='del'){if(b.dataset.sure){b.disabled=true;const im=n.pages.map(p=>p.img).filter(Boolean);try{await db.doc('notes/'+n.id).delete();home();say('Deleted.');db.doc('state/'+n.id).delete().catch(()=>{});for(const i of im)try{await assets?.delete(i)}catch{}}catch{b.disabled=false;say('That didn\'t delete. Please try again.',1)}}else{b.dataset.sure=1;b.textContent='Delete note and photos for good?';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent='Delete'}},5000)}}
+ if(w==='chat')talk(!chat);
  if(w==='flip'){ses.flip=true;redeck()}
  if(w==='got'||w==='miss'){const c=ses.list[ses.i],k=key(c.q);if(w==='got')ses.got++;ses.i++;ses.flip=false;keep(ses.id,s=>{const step=w==='got'?Math.min((s.cards[k]?.step||0)+1,GAP.length):0;s.cards[k]={step,due:Date.now()+(step?GAP[step-1]*DAY:6e5)}});redeck()}
  if(w==='again'){ses={id:ses.id,list:[...get(ses.id).cards],i:0,flip:false,got:0};redeck()}}
@@ -409,7 +436,7 @@ document.addEventListener('toggle',e=>{const x=!e.target.open&&e.target.matches(
 document.addEventListener('click',e=>{if(!e.target.closest('.em')||e.target.closest('[data-do=change],[data-do=more],#add,#write'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()?.querySelector('summary').focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!V.contains(b))return;const d=b.dataset;
- if(d.do)act(d.do,b);else if(d.open)open(d.open,d.at,d.view);else if(d.sec)setSec(+d.sec);else if(d.tab){tab=d.tab;ses=null;draw()}else if('tag'in d){tag=d.tag;draw()}
+ if(d.do)act(d.do,b);else if(d.open)open(d.open,d.at,d.view,d.sec0);else if(d.sec)setSec(+d.sec);else if(d.tab){tab=d.tab;ses=null;draw()}else if('tag'in d){tag=d.tag;draw()}
  else if('ask'in d)askIn(b.parentElement,q);else if('askn'in d)askIn(b.closest('section'),$('nq').value);else if(d.sq){$('nq').value=d.sq;askIn(b.closest('section'),d.sq)}
  else if(d.rm){const[o,k]=walk(draft,d.rm);o.splice(+k,1);draw()}
  else if(d.more){const[o,k]=walk(draft,d.more);o[k].push(k==='points'?'New point':{name:'New line',detail:''});draw()}

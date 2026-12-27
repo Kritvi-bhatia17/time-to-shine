@@ -5,8 +5,12 @@
 <meta name="description" content="Clear notes made from handwritten pages.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f2f3">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fonts/figtree-400.woff2" crossorigin>
 <style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2)}
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(fonts/figtree-500.woff2)}
+
 /* Soft white cards on a pale page. Serif for reading, a small sans for buttons, one dusty violet. */
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f3,#18191c);--paper:light-dark(#fff,#232428);--ink:light-dark(#2e3037,#e9e8ea);--soft:light-dark(#686b75,#a7a8b0);--line:light-dark(#e6e6ea,#35363c);--v:light-dark(#625c8c,#b8b2e0);--wash:light-dark(#e3e1ef,#3a3850);--hit:light-dark(#e6e2f6,#4a4570);--sh:0 1px 2px light-dark(#22233008,#0003),0 12px 34px -14px light-dark(#2a2b4030,#000a);--go:var(--ink);--f:var(--wash);--serif:Newsreader,Georgia,serif;--vz:var(--wash);--vs:light-dark(#a19cc0,#77719f);--vb:var(--paper)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -79,8 +83,18 @@ fieldset{border:0;padding:0;margin:0 0 14px}.opt{display:flex;gap:12px;align-ite
 @media(max-width:719px){.grid .mini{height:190px}.grid .mini:has(.stat){height:auto}.bites{margin-top:52px}}
 /* the top bar keeps the same place on every screen */
 html{scrollbar-gutter:stable}.bar1{padding:18px clamp(18px,4vw,48px) 0}.bar,.bar1{flex-wrap:nowrap}.bar{min-height:44px}
-.look{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:var(--sh);text-decoration:none;font-size:16px;transition:background .2s}.look:hover{background:var(--wash)}html{overflow-x:clip}#hits{margin-top:0!important}#hits .hit:first-child{border-top:0;padding-top:4px}.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.look:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@view-transition{navigation:auto}
+/* ONE top bar, the same in both looks and on every screen: same frame, same line, round 46px buttons */
+html{scrollbar-gutter:stable;overflow-x:clip}
+:root{--edge:max(16px,calc((100% - 960px)/2))}
+#top,.bar1{padding:22px var(--edge) 20px;margin:0;max-width:none;width:auto}
+#top>.w{padding:0;margin:0;max-width:none}
+.one,.bar,.bar1{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
+.one,.bar{min-height:46px}.bar1{min-height:88px;box-sizing:border-box}
+#top h1{flex:none;font-size:24px!important;font-weight:400!important;line-height:46px;letter-spacing:-.01em;margin-right:auto}
+.bar1 .bk,.bar1 .bk:hover,.bar1 .bk:active{display:inline-flex;align-items:center;gap:10px;height:46px;min-height:0;padding:0;background:none;box-shadow:none;border-radius:8px;font-size:17px;line-height:1;margin-right:auto}.bk svg{width:18px;height:auto;flex:none;rotate:none}
+#top .bar,#top h1,.bar1,.bar1 button{color:var(--ink)}.home,.wall{padding-left:var(--edge);padding-right:var(--edge)}#top .bar .r button{min-height:46px;border-radius:23px}.bar1>span{color:var(--soft)}
+.look{background:var(--paper);color:var(--ink);box-shadow:var(--sh)}.look:hover{background:var(--wash)}:root{--fab:22px!important}html{overflow-x:clip}#hits{margin-top:0!important}#hits .hit:first-child{border-top:0;padding-top:4px}.look{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:112px;height:46px;border-radius:23px;text-decoration:none;font-size:16px;line-height:1;transition:background .2s}.look svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.look:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
 </style></head><body>
 <header id="top"><div class="r sb bar"><h1>Gist</h1><a class="look" href="index.html" data-look="manila" aria-label="Switch to the Manila look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/></svg>Manila</a></div>
 <div id="find"><input id="q" type="search" placeholder="Search your notes" aria-label="Search your notes" autocomplete="off"><button id="clr" hidden>Clear</button></div></header>
@@ -207,7 +221,7 @@ const divider=(i,name,body,ed)=>{const on=!!draft||sec===i;return`<section class
 function drawNote(n){const has=(n.blocks||[]).length,ps=n.pages||[],cs=n.cards||[];if(tab==='recall'&&!cs.length)tab='notes';
  const secs=has?n.blocks.map((b,i)=>divider(i,label(b),block(b,i,n),b.title===undefined||b.type==='stat'||b.type==='quote'?esc(label(b)):E('span',`blocks.${i}.title`,b.title))).join(''):'';
  const askB=sample&&has&&!draft?divider(n.blocks.length,'Ask this note',`<div class="r" style="flex-wrap:nowrap"><input id="nq" aria-label="Your question" placeholder="Type a question"><button class="k" data-askn>Ask</button></div><div class="ans md" aria-live="polite" hidden></div><div class="qs">${(n.questions||[]).map(x=>`<button data-sq="${esc(x)}"><span>${esc(x)}</span>${chev}</button>`).join('')}</div>`):'';
- V.innerHTML=`<nav class="bar1 r sb">${draft?'<span style="padding:9px 4px">Tap any line to change it</span>':`<button data-do="home" class="bk">${chev}All notes</button><a class="look" href="index.html" data-look="manila" aria-label="Switch to the Manila look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/></svg>Manila</a>`}</nav><div class="w" data-t="${tone(n.tone)}">
+ V.innerHTML=`<nav class="bar1 r sb">${draft?'<span style="padding:9px 4px">Tap any line to change it</span>':`<button data-do="home" class="bk"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M18 8H2M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All notes</button><a class="look" href="index.html" data-look="manila" aria-label="Switch to the Manila look"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/></svg>Manila</a>`}</nav><div class="w" data-t="${tone(n.tone)}">
  <div class="open"><div class="hd">${E('h1','title',n.title)}${E('p','hook',n.hook||n.summary,'hook')}${draft?`<label class="f" for="sU">Link to the source, such as a video</label><input id="sU" type="url" inputmode="url" placeholder="https://" value="${esc(n.source)}">`:`<div class="nav" role="tablist">${[['notes','Notes'],...(cs.length?[['recall','Recall']]:[]),...(ps.length?[['pages',ps.some(p=>p.img)?'Photos':'Original']]:[])].map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${t}</button>`).join('')}${watch(n)}</div>`}</div>`+
  (draft||tab==='notes'?(has?`<div>${secs}${askB}</div>`:`<div class="sheet"><div class="empty"><h2>${n.unread?'The photos are saved':'Not turned into notes yet'}</h2><p>${n.unread?'Claude still has to read them.':'The text is typed up. Claude can now arrange it into clear notes.'}</p><button class="k" data-do="make">Make the notes</button></div><div class="md" style="margin-top:22px">${md(raw(n))}</div></div>`):
   tab==='recall'?`<div class="pad" id="deck">${deck(n.id)}</div>`:
@@ -220,7 +234,7 @@ function fresh(){V.innerHTML=`<div class="w" style="padding-top:40px"><div class
 const walk=(o,p)=>{const k=p.split('.'),l=k.pop();return[k.reduce((a,b)=>a[b],o),l]};
 V.addEventListener('input',e=>{const t=e.target;if(!draft)return;if(t.id==='fT')draft.title=t.value;else if(t.id==='fX')draft.text=t.value;else if(t.id==='fU')draft.source=t.value;else if(t.id==='sU')draft.source=t.value;else if(t.dataset.p){const[o,k]=walk(draft,t.dataset.p);o[k]=t.textContent}});
 V.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='nq')askIn(e.target.closest('section'),e.target.value);if(e.target.dataset.p&&!/\.text$/.test(e.target.dataset.p)){e.preventDefault();e.target.blur()}});
-const jump=at=>$(at)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const jump=at=>$(at)?.scrollIntoView({block:'start',behavior:'auto'});
 function open(id,at,t){cur=id;sec=at?.[0]==='b'?parseInt(at.slice(1)):0;ses=null;tab=at?.[0]==='p'?'pages':t||'notes';if(location.hash!=='#n-'+id)location.hash='n-'+id;draw();scrollTo(0,0);if(at)jump(at)}
 function home(){if(!busy)say('');cur=null;ses=null;if(location.hash)location.hash='';draw();scrollTo(0,0)}
 addEventListener('hashchange',()=>{const id=location.hash.startsWith('#n-')?location.hash.slice(3):null;if(id!==cur&&!draft){cur=id;tab='notes';sec=0;ses=null;draw();scrollTo(0,0)}});
