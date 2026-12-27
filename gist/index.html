@@ -247,10 +247,12 @@ function drawHome(){drawQuick();const ws=words();$('clr').hidden=!q;
  const ds=notes.filter(n=>due(n).length),q1=ses&&get(ses.id)||ds[Math.floor(Date.now()/DAY)%(ds.length||1)];
  V.innerHTML=`<div class="w"><div class="now">${front(top,!!read)}${q1?`<div class="rc" id="deck">${deck(q1.id)}</div>`:''}</div>
  ${rest.length||tag?`<section class="ls"><h2>${tag||!top?'Notes':'Your other notes'}</h2>${many?`<div class="r chips">${['',...tags].map(t=>`<button data-tag="${esc(t)}" aria-pressed="${t===tag}">${esc(t?t==='ai'?'AI':t[0].toUpperCase()+t.slice(1):'All')}</button>`).join('')}</div>`:''}<ul>${rest.map(n=>`<li data-t="${tone(n.tone)}"><button data-open="${esc(n.id)}"><i></i><span>${esc(n.title)}</span>${chev}</button></li>`).join('')}</ul></section>`:''}
- <button class="wr" data-do="write">Write a note without a photo</button></div>`}
+ </div>`}
 /* the folder you were last reading, with that page sticking out of it */
 function front(n,read){const bs=n.blocks||[],i=Math.min(state(n.id).last||0,Math.max(0,bs.length-1)),b=bs[i],nm=b&&label(b);
- return`<article class="fo feat" data-t="${tone(n.tone)}">${b?`<div class="peek" inert aria-hidden="true"><div class="ph">${esc(nm)}</div><div class="mini">${block(b,i,n).replace(/ id="[^"]*"/g,'')}</div></div>`:''}<div class="tab">${esc(nick(n))}</div><div class="fb"><div class="lb">${read?'Carry on reading':'Newest note'}</div><h2><button data-open="${esc(n.id)}" ${b?`data-at="b${i}"`:''}>${esc(n.title)}</button></h2><p class="two">${b?`${read?`Section ${i+1} of ${bs.length}: `:'Starts with: '}${esc(nm)}`:esc(n.hook||(n.unread?'Photos saved, not read yet':''))}</p></div></article>`}
+ /* a line of text makes an empty-looking page, so the paper shows the note's first real picture or list instead */
+ const rich=x=>x&&!['text','quote','stat'].includes(x.type),k=rich(b)?i:Math.max(0,bs.findIndex(rich)),pb=bs[k];
+ return`<article class="fo feat" data-t="${tone(n.tone)}">${b?`<div class="peek" inert aria-hidden="true"><div class="ph">${esc(label(pb))}</div><div class="mini">${block(pb,k,n).replace(/ id="[^"]*"/g,'')}</div></div>`:''}<div class="tab">${esc(nick(n))}</div><div class="fb"><div class="lb">${read?'Carry on reading':'Newest note'}</div><h2><button data-open="${esc(n.id)}" ${b?`data-at="b${i}"`:''}>${esc(n.title)}</button></h2><p class="two">${b?`${read?`Section ${i+1} of ${bs.length}: `:'Starts with: '}${esc(nm)}`:esc(n.hook||(n.unread?'Photos saved, not read yet':''))}</p></div></article>`}
 /* remember the place, quietly */
 async function mark(){const n=cur&&get(cur);if(!n||draft||tab!=='notes'||!n.blocks?.[sec])return;const x={...JSON.parse(JSON.stringify(state(n.id))),last:sec,at:Date.now()};st[n.id]=x;try{await db.doc('state/'+n.id).set(x)}catch{}}
 /* E: one line of text, editable in place while editing */
