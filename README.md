@@ -7,28 +7,24 @@ Small web projects I've designed and built: a shelf of thrifted books, my design
 <td width="50%" valign="top">
 <a href="https://kritvi-bhatia17.github.io/time-to-shine/books/"><img src="docs/screenshots/books.jpg" alt="Screenshot of Books I judged by their covers"></a>
 <br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/books/">Books I judged by their covers</a></b><br>
-My thrifted books as a pile you can shuffle, tidy or group by genre.<br>
-<a href="books/">Code</a>
+My thrifted books as a pile you can shuffle, tidy or group by genre.
 </td>
 <td width="50%" valign="top">
 <a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/"><img src="docs/screenshots/gist.jpg" alt="Screenshot of Gist"></a>
 <br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/">Gist</a></b><br>
-My design notes, with the original notebook pages. Two looks: Manila and Linen.<br>
-<a href="gist/">Code</a>
+My design notes, with the original notebook pages. Two looks: Manila and Linen.
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/"><img src="docs/screenshots/carbon-mapper.jpg" alt="Screenshot of Carbon component mapper"></a>
 <br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/">Carbon component mapper</a></b><br>
-Matches an existing interface to Carbon components. Includes a browser extension and a Figma plugin. An independent helper, not an official IBM or Carbon tool.<br>
-<a href="carbon-mapper/">Code</a>
+Matches an existing interface to Carbon components. Includes a browser extension and a Figma plugin. An independent helper, not an official IBM or Carbon tool.
 </td>
 <td width="50%" valign="top">
 <a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/"><img src="docs/screenshots/feedback-form.jpg" alt="Screenshot of How am I doing?"></a>
 <br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/">How am I doing?</a></b><br>
-A playful peer feedback form that sends answers to Notion.<br>
-<a href="feedback-form/">Code</a>
+A playful peer feedback form that sends answers to Notion.
 </td>
 </tr>
 </table>
