@@ -20,14 +20,14 @@ Things I've designed and built for work and for fun. You'll find Carbon Design S
 <tr>
 <td width="50%" valign="top" align="left">
 <br>
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/books/"><img src="docs/screenshots/books.jpg" alt="Screenshot of Books I judged by their covers" width="100%"></a>
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/books/"><img src="docs/screenshots/books-tidy.jpg" alt="Screenshot of Books I judged by their covers" width="100%"></a>
 <p><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/books/">Books I judged by their covers</a></b></p>
 <p>My thrifted books as a pile you can shuffle, tidy or group by genre.</p>
 <br>
 </td>
 <td width="50%" valign="top" align="left">
 <br>
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/"><img src="docs/screenshots/gist.jpg" alt="Screenshot of Gist" width="100%"></a>
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/"><img src="docs/screenshots/gist-manila.jpg" alt="Screenshot of Gist" width="100%"></a>
 <p><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/">Gist</a></b></p>
 <p>My design notes, with the original notebook pages. Two looks: Manila and Linen.</p>
 <br>
@@ -48,7 +48,7 @@ Things I've designed and built for work and for fun. You'll find Carbon Design S
 </td>
 <td width="50%" valign="top" align="left">
 <br>
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/"><img src="docs/screenshots/feedback-form.jpg" alt="Screenshot of How am I doing?" width="100%"></a>
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/"><img src="docs/screenshots/feedback-form-dark.jpg" alt="Screenshot of How am I doing?" width="100%"></a>
 <p><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/">How am I doing?</a></b></p>
 <p>A playful peer feedback form that sends answers to Notion.</p>
 <br>
