@@ -1,11 +1,58 @@
-# Projects
+# Time to Shine ✨
 
-- `feedback-form/` : peer feedback form (`index.html`; `silly.html` and `questions.html` just redirect to it). Sends to Notion through a Zapier webhook.
-- `carbon-wrapped/` : Carbon Wrapped 2025-2026 dashboard.
-- `carbon-recap/` : enter any GitHub username to see their Carbon Design System activity year by year. Add `#username` to the link to open someone's recap directly.
-- `carbon-year/` : enter a GitHub username to get a 2026 reflection (compared with 2025) and draft 2027 goals in three categories: Business outcomes, Skills and Behaviour. "About you" answers tailor the goals; "Write it with Claude" hands everything to Claude for a personal version. Add `#username` to open it directly.
-- `books/` : my thrifted book collection ("Books I judged by their covers"): a pile of covers to shuffle, tidy up or group by genre, with a page for each book. Books live in `books/books.json` and cover images in `books/covers/`.
-- `carbon-mapper/` : Carbon component mapper. Matches an existing product's interface to Carbon components from a live page, a Figma file, screenshots or code. Includes a browser extension and a Figma plugin.
-- `gist/` : my design notes, in two looks: Manila (`index.html`) and Linen (`linen.html`), with a button to switch. Notes live in `gist/notes.json`.
+Small web projects I've designed and built: a shelf of thrifted books, my design notes, and a few tools for life around the Carbon Design System. Click a picture to try it.
 
-The root `index.html` and `silly.html` only redirect to `feedback-form/` so earlier shared links keep working.
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/books/"><img src="docs/screenshots/books.jpg" alt="Screenshot of Books I judged by their covers"></a>
+<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/books/">Books I judged by their covers</a></b><br>
+My thrifted books as a pile you can shuffle, tidy or group by genre.<br>
+<a href="books/">Code</a>
+</td>
+<td width="50%" valign="top">
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/"><img src="docs/screenshots/gist.jpg" alt="Screenshot of Gist"></a>
+<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/">Gist</a></b><br>
+My design notes, with the original notebook pages. Two looks: Manila and Linen.<br>
+<a href="gist/">Code</a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/"><img src="docs/screenshots/carbon-mapper.jpg" alt="Screenshot of Carbon component mapper"></a>
+<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/">Carbon component mapper</a></b><br>
+Matches an existing interface to Carbon components. Includes a browser extension and a Figma plugin. An independent helper, not an official IBM or Carbon tool.<br>
+<a href="carbon-mapper/">Code</a>
+</td>
+<td width="50%" valign="top">
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/"><img src="docs/screenshots/feedback-form.jpg" alt="Screenshot of How am I doing?"></a>
+<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/">How am I doing?</a></b><br>
+A playful peer feedback form that sends answers to Notion.<br>
+<a href="feedback-form/">Code</a>
+</td>
+</tr>
+</table>
+
+## More Carbon tools
+
+| Project | What it does |
+| --- | --- |
+| [Carbon recap](https://kritvi-bhatia17.github.io/time-to-shine/carbon-recap/) | Any GitHub user's Carbon Design System activity, year by year. Add `#username` to the link to open it directly. |
+| [Carbon year and goals](https://kritvi-bhatia17.github.io/time-to-shine/carbon-year/) | A 2026 reflection compared with 2025, plus draft 2027 goals. Also takes `#username`. |
+| [Carbon Wrapped](https://kritvi-bhatia17.github.io/time-to-shine/carbon-wrapped/) | Carbon Wrapped 2025-2026 dashboard. |
+
+## Run it locally
+
+```sh
+git clone https://github.com/Kritvi-bhatia17/time-to-shine.git
+cd time-to-shine
+python3 -m http.server
+```
+
+Then open http://localhost:8000/books/ (or any other folder name).
+
+## Notes
+
+- Books live in `books/books.json`, covers in `books/covers/`.
+- Design notes live in `gist/notes.json`.
+- The root `index.html` and `silly.html` redirect to `feedback-form/` so earlier shared links keep working.
