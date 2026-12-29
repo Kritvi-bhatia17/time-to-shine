@@ -1,6 +1,6 @@
 # Time to Shine ✨
 
-Small web projects I've designed and built: a shelf of thrifted books, my design notes, and a few tools for life around the Carbon Design System. Click a picture to try it.
+Things I've designed and built for work and for fun. You'll find Carbon Design System projects, my thrifted books, design notes and a feedback form, with a few experiments in the Sandbox. Pick a card and have a play.
 
 <table>
 <tr>
