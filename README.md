@@ -4,54 +4,58 @@ Small web projects I've designed and built: a shelf of thrifted books, my design
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-wrapped/"><img src="docs/screenshots/carbon-wrapped.jpg" alt="Screenshot of Carbon Year Wrapped"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-wrapped/">Carbon Year Wrapped</a></b><br>
-A 2026 look back at what Carbon shipped, then your own year.
-</td>
-<td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/books/"><img src="docs/screenshots/books.jpg" alt="Screenshot of Books I judged by their covers"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/books/">Books I judged by their covers</a></b><br>
-My thrifted books as a pile you can shuffle, tidy or group by genre.
+<td colspan="2" valign="top">
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-wrapped/"><img src="docs/screenshots/carbon-wrapped.jpg" alt="Screenshot of Carbon Year Wrapped" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-wrapped/">Carbon Year Wrapped</a></h3>
+<p>A 2026 look back at what Carbon shipped, then your own year.</p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/"><img src="docs/screenshots/gist.jpg" alt="Screenshot of Gist"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/">Gist</a></b><br>
-My design notes, with the original notebook pages. Two looks: Manila and Linen.
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/books/"><img src="docs/screenshots/books.jpg" alt="Screenshot of Books I judged by their covers" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/books/">Books I judged by their covers</a></h3>
+<p>My thrifted books as a pile you can shuffle, tidy or group by genre.</p>
 </td>
 <td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/"><img src="docs/screenshots/carbon-mapper.jpg" alt="Screenshot of Carbon component mapper"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/">Carbon component mapper</a></b> <code>WIP</code><br>
-Matches an existing interface to Carbon components. Includes a browser extension and a Figma plugin. An independent helper, not an official IBM or Carbon tool.
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/"><img src="docs/screenshots/gist.jpg" alt="Screenshot of Gist" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/gist/">Gist</a></h3>
+<p>My design notes, with the original notebook pages. Two looks: Manila and Linen.</p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/"><img src="docs/screenshots/feedback-form.jpg" alt="Screenshot of How am I doing?"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/">How am I doing?</a></b><br>
-A playful peer feedback form that sends answers to Notion.
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/"><img src="docs/screenshots/carbon-mapper.jpg" alt="Screenshot of Carbon component mapper" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-mapper/">Carbon component mapper</a> <code>WIP</code></h3>
+<p>Matches an existing interface to Carbon components. An independent helper, not an official IBM or Carbon tool.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/"><img src="docs/screenshots/feedback-form.jpg" alt="Screenshot of How am I doing?" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/feedback-form/">How am I doing?</a></h3>
+<p>A playful peer feedback form that sends answers to Notion.</p>
 </td>
 </tr>
 </table>
+
+<br>
 
 ## Sandbox
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-recap/"><img src="docs/screenshots/carbon-recap.jpg" alt="Screenshot of Carbon recap"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-recap/">Carbon recap</a></b><br>
-Any GitHub user's Carbon Design System activity, year by year. Add <code>#username</code> to the link to open it directly.
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-recap/"><img src="docs/screenshots/carbon-recap.jpg" alt="Screenshot of Carbon recap" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-recap/">Carbon recap</a></h3>
+<p>Any GitHub user's Carbon Design System activity, year by year. Add <code>#username</code> to the link to open it directly.</p>
 </td>
 <td width="50%" valign="top">
-<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-year/"><img src="docs/screenshots/carbon-year.jpg" alt="Screenshot of Carbon year and goals"></a>
-<br><b><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-year/">Carbon year and goals</a></b><br>
-A 2026 reflection compared with 2025, plus draft 2027 goals. Also takes <code>#username</code>.
+<a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-year/"><img src="docs/screenshots/carbon-year.jpg" alt="Screenshot of Carbon year and goals" width="100%"></a>
+<h3><a href="https://kritvi-bhatia17.github.io/time-to-shine/carbon-year/">Carbon year and goals</a></h3>
+<p>A 2026 reflection compared with 2025, plus draft 2027 goals. Also takes <code>#username</code>.</p>
 </td>
 </tr>
 </table>
+
+<br>
 
 ## Run it locally
 
